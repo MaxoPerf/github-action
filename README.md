@@ -89,6 +89,7 @@ Complete workflows (PR gate, after deploy, nightly, matrix, reusable, and more) 
 | `kind`, `resource` | no | | `export`: the resource kind (or URI) and name/id |
 | `config-overrides` | no | | Per-run config values, one `KEY=VALUE` per line |
 | `wait` | no | `true` | Wait for runs to finish |
+| `cancel-on-abort` | no | `true` | `run`: cancel the runs this step started when the workflow is cancelled |
 | `fail-on` | no | `criteria` | `criteria` fails the job on a failed run; `never` never does |
 | `timeout-minutes` | no | `60` | Max minutes to wait per run |
 | `pr-comment` | no | `false` | Post or update one sticky PR comment |

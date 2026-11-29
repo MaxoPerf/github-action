@@ -81,6 +81,10 @@ inputs:
     description: "Wait for runs to finish"
     required: false
     default: "true"
+  cancel-on-abort:
+    description: "run: cancel the runs this step started when the job is cancelled"
+    required: false
+    default: "true"
   fail-on:
     description: "criteria | never"
     required: false

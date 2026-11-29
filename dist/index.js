@@ -1362,9 +1362,9 @@ var require_timers = __commonJS({
       }
     }
     var Timeout = class {
-      constructor(callback, delay, opaque) {
+      constructor(callback, delay2, opaque) {
         this.callback = callback;
-        this.delay = delay;
+        this.delay = delay2;
         this.opaque = opaque;
         this.state = -2;
         this.refresh();
@@ -1383,8 +1383,8 @@ var require_timers = __commonJS({
       }
     };
     module2.exports = {
-      setTimeout(callback, delay, opaque) {
-        return delay < 1e3 ? setTimeout(callback, delay, opaque) : new Timeout(callback, delay, opaque);
+      setTimeout(callback, delay2, opaque) {
+        return delay2 < 1e3 ? setTimeout(callback, delay2, opaque) : new Timeout(callback, delay2, opaque);
       },
       clearTimeout(timeout) {
         if (timeout instanceof Timeout) {
@@ -4023,8 +4023,8 @@ var require_util2 = __commonJS({
     function createDeferredPromise() {
       let res;
       let rej;
-      const promise2 = new Promise((resolve7, reject) => {
-        res = resolve7;
+      const promise2 = new Promise((resolve9, reject) => {
+        res = resolve9;
         rej = reject;
       });
       return { promise: promise2, resolve: res, reject: rej };
@@ -5528,8 +5528,8 @@ Content-Type: ${value2.type || "application/octet-stream"}\r
                 });
               }
             });
-            const busboyResolve = new Promise((resolve7, reject) => {
-              busboy.on("finish", resolve7);
+            const busboyResolve = new Promise((resolve9, reject) => {
+              busboy.on("finish", resolve9);
               busboy.on("error", (err) => reject(new TypeError(err)));
             });
             if (this.body !== null) for await (const chunk of consumeBody(this[kState].body)) busboy.write(chunk);
@@ -6063,9 +6063,9 @@ var require_dispatcher_base = __commonJS({
       }
       close(callback) {
         if (callback === void 0) {
-          return new Promise((resolve7, reject) => {
+          return new Promise((resolve9, reject) => {
             this.close((err, data3) => {
-              return err ? reject(err) : resolve7(data3);
+              return err ? reject(err) : resolve9(data3);
             });
           });
         }
@@ -6103,12 +6103,12 @@ var require_dispatcher_base = __commonJS({
           err = null;
         }
         if (callback === void 0) {
-          return new Promise((resolve7, reject) => {
+          return new Promise((resolve9, reject) => {
             this.destroy(err, (err2, data3) => {
               return err2 ? (
                 /* istanbul ignore next: should never error */
                 reject(err2)
-              ) : resolve7(data3);
+              ) : resolve9(data3);
             });
           });
         }
@@ -7168,16 +7168,16 @@ var require_client = __commonJS({
         return this[kNeedDrain] < 2;
       }
       async [kClose]() {
-        return new Promise((resolve7) => {
+        return new Promise((resolve9) => {
           if (!this[kSize]) {
-            resolve7(null);
+            resolve9(null);
           } else {
-            this[kClosedResolve] = resolve7;
+            this[kClosedResolve] = resolve9;
           }
         });
       }
       async [kDestroy](err) {
-        return new Promise((resolve7) => {
+        return new Promise((resolve9) => {
           const requests = this[kQueue].splice(this[kPendingIdx]);
           for (let i = 0; i < requests.length; i++) {
             const request = requests[i];
@@ -7188,7 +7188,7 @@ var require_client = __commonJS({
               this[kClosedResolve]();
               this[kClosedResolve] = null;
             }
-            resolve7();
+            resolve9();
           };
           if (this[kHTTP2Session] != null) {
             util.destroy(this[kHTTP2Session], err);
@@ -7768,7 +7768,7 @@ var require_client = __commonJS({
         });
       }
       try {
-        const socket = await new Promise((resolve7, reject) => {
+        const socket = await new Promise((resolve9, reject) => {
           client[kConnector]({
             host,
             hostname: hostname2,
@@ -7780,7 +7780,7 @@ var require_client = __commonJS({
             if (err) {
               reject(err);
             } else {
-              resolve7(socket2);
+              resolve9(socket2);
             }
           });
         });
@@ -8404,12 +8404,12 @@ upgrade: ${upgrade}\r
           cb();
         }
       }
-      const waitForDrain = () => new Promise((resolve7, reject) => {
+      const waitForDrain = () => new Promise((resolve9, reject) => {
         assert2(callback === null);
         if (socket[kError]) {
           reject(socket[kError]);
         } else {
-          callback = resolve7;
+          callback = resolve9;
         }
       });
       if (client[kHTTPConnVersion] === "h2") {
@@ -8754,8 +8754,8 @@ var require_pool_base = __commonJS({
         if (this[kQueue].isEmpty()) {
           return Promise.all(this[kClients].map((c) => c.close()));
         } else {
-          return new Promise((resolve7) => {
-            this[kClosedResolve] = resolve7;
+          return new Promise((resolve9) => {
+            this[kClosedResolve] = resolve9;
           });
         }
       }
@@ -9333,7 +9333,7 @@ var require_readable = __commonJS({
         if (this.closed) {
           return Promise.resolve(null);
         }
-        return new Promise((resolve7, reject) => {
+        return new Promise((resolve9, reject) => {
           const signalListenerCleanup = signal ? util.addAbortListener(signal, () => {
             this.destroy();
           }) : noop;
@@ -9342,7 +9342,7 @@ var require_readable = __commonJS({
             if (signal && signal.aborted) {
               reject(signal.reason || Object.assign(new Error("The operation was aborted"), { name: "AbortError" }));
             } else {
-              resolve7(null);
+              resolve9(null);
             }
           }).on("error", noop).on("data", function(chunk) {
             limit -= chunk.length;
@@ -9364,11 +9364,11 @@ var require_readable = __commonJS({
         throw new TypeError("unusable");
       }
       assert2(!stream[kConsume]);
-      return new Promise((resolve7, reject) => {
+      return new Promise((resolve9, reject) => {
         stream[kConsume] = {
           type: type2,
           stream,
-          resolve: resolve7,
+          resolve: resolve9,
           reject,
           length: 0,
           body: []
@@ -9403,12 +9403,12 @@ var require_readable = __commonJS({
       }
     }
     function consumeEnd(consume2) {
-      const { type: type2, body: body9, resolve: resolve7, stream, length } = consume2;
+      const { type: type2, body: body9, resolve: resolve9, stream, length } = consume2;
       try {
         if (type2 === "text") {
-          resolve7(toUSVString(Buffer.concat(body9)));
+          resolve9(toUSVString(Buffer.concat(body9)));
         } else if (type2 === "json") {
-          resolve7(JSON.parse(Buffer.concat(body9)));
+          resolve9(JSON.parse(Buffer.concat(body9)));
         } else if (type2 === "arrayBuffer") {
           const dst = new Uint8Array(length);
           let pos = 0;
@@ -9416,12 +9416,12 @@ var require_readable = __commonJS({
             dst.set(buf, pos);
             pos += buf.byteLength;
           }
-          resolve7(dst.buffer);
+          resolve9(dst.buffer);
         } else if (type2 === "blob") {
           if (!Blob2) {
             Blob2 = require("buffer").Blob;
           }
-          resolve7(new Blob2(body9, { type: stream[kContentType] }));
+          resolve9(new Blob2(body9, { type: stream[kContentType] }));
         }
         consumeFinish(consume2);
       } catch (err) {
@@ -9676,9 +9676,9 @@ var require_api_request = __commonJS({
     };
     function request(opts, callback) {
       if (callback === void 0) {
-        return new Promise((resolve7, reject) => {
+        return new Promise((resolve9, reject) => {
           request.call(this, opts, (err, data3) => {
-            return err ? reject(err) : resolve7(data3);
+            return err ? reject(err) : resolve9(data3);
           });
         });
       }
@@ -9851,9 +9851,9 @@ var require_api_stream = __commonJS({
     };
     function stream(opts, factory, callback) {
       if (callback === void 0) {
-        return new Promise((resolve7, reject) => {
+        return new Promise((resolve9, reject) => {
           stream.call(this, opts, factory, (err, data3) => {
-            return err ? reject(err) : resolve7(data3);
+            return err ? reject(err) : resolve9(data3);
           });
         });
       }
@@ -10134,9 +10134,9 @@ var require_api_upgrade = __commonJS({
     };
     function upgrade(opts, callback) {
       if (callback === void 0) {
-        return new Promise((resolve7, reject) => {
+        return new Promise((resolve9, reject) => {
           upgrade.call(this, opts, (err, data3) => {
-            return err ? reject(err) : resolve7(data3);
+            return err ? reject(err) : resolve9(data3);
           });
         });
       }
@@ -10225,9 +10225,9 @@ var require_api_connect = __commonJS({
     };
     function connect(opts, callback) {
       if (callback === void 0) {
-        return new Promise((resolve7, reject) => {
+        return new Promise((resolve9, reject) => {
           connect.call(this, opts, (err, data3) => {
-            return err ? reject(err) : resolve7(data3);
+            return err ? reject(err) : resolve9(data3);
           });
         });
       }
@@ -10488,7 +10488,7 @@ var require_mock_utils = __commonJS({
       if (mockDispatch2.data.callback) {
         mockDispatch2.data = { ...mockDispatch2.data, ...mockDispatch2.data.callback(opts) };
       }
-      const { data: { statusCode, data: data3, headers, trailers, error: error40 }, delay, persist } = mockDispatch2;
+      const { data: { statusCode, data: data3, headers, trailers, error: error40 }, delay: delay2, persist } = mockDispatch2;
       const { timesInvoked, times } = mockDispatch2;
       mockDispatch2.consumed = !persist && timesInvoked >= times;
       mockDispatch2.pending = timesInvoked < times;
@@ -10497,10 +10497,10 @@ var require_mock_utils = __commonJS({
         handler.onError(error40);
         return true;
       }
-      if (typeof delay === "number" && delay > 0) {
+      if (typeof delay2 === "number" && delay2 > 0) {
         setTimeout(() => {
           handleReply(this[kDispatches]);
-        }, delay);
+        }, delay2);
       } else {
         handleReply(this[kDispatches]);
       }
@@ -13449,7 +13449,7 @@ var require_fetch = __commonJS({
       }
       if (fetchParams.processResponseConsumeBody != null) {
         const processBody = (nullOrBytes) => fetchParams.processResponseConsumeBody(response, nullOrBytes);
-        const processBodyError = (failure) => fetchParams.processResponseConsumeBody(response, failure);
+        const processBodyError = (failure2) => fetchParams.processResponseConsumeBody(response, failure2);
         if (response.body == null) {
           queueMicrotask(() => processBody(null));
         } else {
@@ -13849,7 +13849,7 @@ var require_fetch = __commonJS({
       async function dispatch({ body: body9 }) {
         const url2 = requestCurrentURL(request);
         const agent = fetchParams.controller.dispatcher;
-        return new Promise((resolve7, reject) => agent.dispatch(
+        return new Promise((resolve9, reject) => agent.dispatch(
           {
             path: url2.pathname + url2.search,
             origin: url2.origin,
@@ -13925,7 +13925,7 @@ var require_fetch = __commonJS({
                   }
                 }
               }
-              resolve7({
+              resolve9({
                 status,
                 statusText,
                 headersList: headers[kHeadersList],
@@ -13968,7 +13968,7 @@ var require_fetch = __commonJS({
                 const val2 = headersList[n + 1].toString("latin1");
                 headers[kHeadersList].append(key, val2);
               }
-              resolve7({
+              resolve9({
                 status,
                 statusText: STATUS_CODES[status],
                 headersList: headers[kHeadersList],
@@ -17322,11 +17322,11 @@ var require_lib = __commonJS({
     };
     var __awaiter = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
       function adopt(value2) {
-        return value2 instanceof P ? value2 : new P(function(resolve7) {
-          resolve7(value2);
+        return value2 instanceof P ? value2 : new P(function(resolve9) {
+          resolve9(value2);
         });
       }
-      return new (P || (P = Promise))(function(resolve7, reject) {
+      return new (P || (P = Promise))(function(resolve9, reject) {
         function fulfilled(value2) {
           try {
             step(generator.next(value2));
@@ -17342,7 +17342,7 @@ var require_lib = __commonJS({
           }
         }
         function step(result) {
-          result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+          result.done ? resolve9(result.value) : adopt(result.value).then(fulfilled, rejected);
         }
         step((generator = generator.apply(thisArg, _arguments || [])).next());
       });
@@ -17428,26 +17428,26 @@ var require_lib = __commonJS({
       }
       readBody() {
         return __awaiter(this, void 0, void 0, function* () {
-          return new Promise((resolve7) => __awaiter(this, void 0, void 0, function* () {
+          return new Promise((resolve9) => __awaiter(this, void 0, void 0, function* () {
             let output = Buffer.alloc(0);
             this.message.on("data", (chunk) => {
               output = Buffer.concat([output, chunk]);
             });
             this.message.on("end", () => {
-              resolve7(output.toString());
+              resolve9(output.toString());
             });
           }));
         });
       }
       readBodyBuffer() {
         return __awaiter(this, void 0, void 0, function* () {
-          return new Promise((resolve7) => __awaiter(this, void 0, void 0, function* () {
+          return new Promise((resolve9) => __awaiter(this, void 0, void 0, function* () {
             const chunks = [];
             this.message.on("data", (chunk) => {
               chunks.push(chunk);
             });
             this.message.on("end", () => {
-              resolve7(Buffer.concat(chunks));
+              resolve9(Buffer.concat(chunks));
             });
           }));
         });
@@ -17656,14 +17656,14 @@ var require_lib = __commonJS({
        */
       requestRaw(info3, data3) {
         return __awaiter(this, void 0, void 0, function* () {
-          return new Promise((resolve7, reject) => {
+          return new Promise((resolve9, reject) => {
             function callbackForResult(err, res) {
               if (err) {
                 reject(err);
               } else if (!res) {
                 reject(new Error("Unknown error"));
               } else {
-                resolve7(res);
+                resolve9(res);
               }
             }
             this.requestRawWithCallback(info3, data3, callbackForResult);
@@ -17845,12 +17845,12 @@ var require_lib = __commonJS({
         return __awaiter(this, void 0, void 0, function* () {
           retryNumber = Math.min(ExponentialBackoffCeiling, retryNumber);
           const ms = ExponentialBackoffTimeSlice * Math.pow(2, retryNumber);
-          return new Promise((resolve7) => setTimeout(() => resolve7(), ms));
+          return new Promise((resolve9) => setTimeout(() => resolve9(), ms));
         });
       }
       _processResponse(res, options) {
         return __awaiter(this, void 0, void 0, function* () {
-          return new Promise((resolve7, reject) => __awaiter(this, void 0, void 0, function* () {
+          return new Promise((resolve9, reject) => __awaiter(this, void 0, void 0, function* () {
             const statusCode = res.message.statusCode || 0;
             const response = {
               statusCode,
@@ -17858,7 +17858,7 @@ var require_lib = __commonJS({
               headers: {}
             };
             if (statusCode === HttpCodes.NotFound) {
-              resolve7(response);
+              resolve9(response);
             }
             function dateTimeDeserializer(key, value2) {
               if (typeof value2 === "string") {
@@ -17897,7 +17897,7 @@ var require_lib = __commonJS({
               err.result = response.result;
               reject(err);
             } else {
-              resolve7(response);
+              resolve9(response);
             }
           }));
         });
@@ -17914,11 +17914,11 @@ var require_auth = __commonJS({
     "use strict";
     var __awaiter = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
       function adopt(value2) {
-        return value2 instanceof P ? value2 : new P(function(resolve7) {
-          resolve7(value2);
+        return value2 instanceof P ? value2 : new P(function(resolve9) {
+          resolve9(value2);
         });
       }
-      return new (P || (P = Promise))(function(resolve7, reject) {
+      return new (P || (P = Promise))(function(resolve9, reject) {
         function fulfilled(value2) {
           try {
             step(generator.next(value2));
@@ -17934,7 +17934,7 @@ var require_auth = __commonJS({
           }
         }
         function step(result) {
-          result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+          result.done ? resolve9(result.value) : adopt(result.value).then(fulfilled, rejected);
         }
         step((generator = generator.apply(thisArg, _arguments || [])).next());
       });
@@ -18018,11 +18018,11 @@ var require_oidc_utils = __commonJS({
     "use strict";
     var __awaiter = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
       function adopt(value2) {
-        return value2 instanceof P ? value2 : new P(function(resolve7) {
-          resolve7(value2);
+        return value2 instanceof P ? value2 : new P(function(resolve9) {
+          resolve9(value2);
         });
       }
-      return new (P || (P = Promise))(function(resolve7, reject) {
+      return new (P || (P = Promise))(function(resolve9, reject) {
         function fulfilled(value2) {
           try {
             step(generator.next(value2));
@@ -18038,7 +18038,7 @@ var require_oidc_utils = __commonJS({
           }
         }
         function step(result) {
-          result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+          result.done ? resolve9(result.value) : adopt(result.value).then(fulfilled, rejected);
         }
         step((generator = generator.apply(thisArg, _arguments || [])).next());
       });
@@ -18116,11 +18116,11 @@ var require_summary = __commonJS({
     "use strict";
     var __awaiter = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
       function adopt(value2) {
-        return value2 instanceof P ? value2 : new P(function(resolve7) {
-          resolve7(value2);
+        return value2 instanceof P ? value2 : new P(function(resolve9) {
+          resolve9(value2);
         });
       }
-      return new (P || (P = Promise))(function(resolve7, reject) {
+      return new (P || (P = Promise))(function(resolve9, reject) {
         function fulfilled(value2) {
           try {
             step(generator.next(value2));
@@ -18136,7 +18136,7 @@ var require_summary = __commonJS({
           }
         }
         function step(result) {
-          result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+          result.done ? resolve9(result.value) : adopt(result.value).then(fulfilled, rejected);
         }
         step((generator = generator.apply(thisArg, _arguments || [])).next());
       });
@@ -18482,11 +18482,11 @@ var require_io_util = __commonJS({
     };
     var __awaiter = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
       function adopt(value2) {
-        return value2 instanceof P ? value2 : new P(function(resolve7) {
-          resolve7(value2);
+        return value2 instanceof P ? value2 : new P(function(resolve9) {
+          resolve9(value2);
         });
       }
-      return new (P || (P = Promise))(function(resolve7, reject) {
+      return new (P || (P = Promise))(function(resolve9, reject) {
         function fulfilled(value2) {
           try {
             step(generator.next(value2));
@@ -18502,7 +18502,7 @@ var require_io_util = __commonJS({
           }
         }
         function step(result) {
-          result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+          result.done ? resolve9(result.value) : adopt(result.value).then(fulfilled, rejected);
         }
         step((generator = generator.apply(thisArg, _arguments || [])).next());
       });
@@ -18655,11 +18655,11 @@ var require_io = __commonJS({
     };
     var __awaiter = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
       function adopt(value2) {
-        return value2 instanceof P ? value2 : new P(function(resolve7) {
-          resolve7(value2);
+        return value2 instanceof P ? value2 : new P(function(resolve9) {
+          resolve9(value2);
         });
       }
-      return new (P || (P = Promise))(function(resolve7, reject) {
+      return new (P || (P = Promise))(function(resolve9, reject) {
         function fulfilled(value2) {
           try {
             step(generator.next(value2));
@@ -18675,7 +18675,7 @@ var require_io = __commonJS({
           }
         }
         function step(result) {
-          result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+          result.done ? resolve9(result.value) : adopt(result.value).then(fulfilled, rejected);
         }
         step((generator = generator.apply(thisArg, _arguments || [])).next());
       });
@@ -18903,11 +18903,11 @@ var require_toolrunner = __commonJS({
     };
     var __awaiter = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
       function adopt(value2) {
-        return value2 instanceof P ? value2 : new P(function(resolve7) {
-          resolve7(value2);
+        return value2 instanceof P ? value2 : new P(function(resolve9) {
+          resolve9(value2);
         });
       }
-      return new (P || (P = Promise))(function(resolve7, reject) {
+      return new (P || (P = Promise))(function(resolve9, reject) {
         function fulfilled(value2) {
           try {
             step(generator.next(value2));
@@ -18923,7 +18923,7 @@ var require_toolrunner = __commonJS({
           }
         }
         function step(result) {
-          result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+          result.done ? resolve9(result.value) : adopt(result.value).then(fulfilled, rejected);
         }
         step((generator = generator.apply(thisArg, _arguments || [])).next());
       });
@@ -19151,7 +19151,7 @@ var require_toolrunner = __commonJS({
             this.toolPath = path.resolve(process.cwd(), this.options.cwd || process.cwd(), this.toolPath);
           }
           this.toolPath = yield io.which(this.toolPath, true);
-          return new Promise((resolve7, reject) => __awaiter(this, void 0, void 0, function* () {
+          return new Promise((resolve9, reject) => __awaiter(this, void 0, void 0, function* () {
             this._debug(`exec tool: ${this.toolPath}`);
             this._debug("arguments:");
             for (const arg of this.args) {
@@ -19234,7 +19234,7 @@ var require_toolrunner = __commonJS({
               if (error40) {
                 reject(error40);
               } else {
-                resolve7(exitCode);
+                resolve9(exitCode);
               }
             });
             if (this.options.input) {
@@ -19387,11 +19387,11 @@ var require_exec = __commonJS({
     };
     var __awaiter = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
       function adopt(value2) {
-        return value2 instanceof P ? value2 : new P(function(resolve7) {
-          resolve7(value2);
+        return value2 instanceof P ? value2 : new P(function(resolve9) {
+          resolve9(value2);
         });
       }
-      return new (P || (P = Promise))(function(resolve7, reject) {
+      return new (P || (P = Promise))(function(resolve9, reject) {
         function fulfilled(value2) {
           try {
             step(generator.next(value2));
@@ -19407,7 +19407,7 @@ var require_exec = __commonJS({
           }
         }
         function step(result) {
-          result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+          result.done ? resolve9(result.value) : adopt(result.value).then(fulfilled, rejected);
         }
         step((generator = generator.apply(thisArg, _arguments || [])).next());
       });
@@ -19498,11 +19498,11 @@ var require_platform = __commonJS({
     };
     var __awaiter = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
       function adopt(value2) {
-        return value2 instanceof P ? value2 : new P(function(resolve7) {
-          resolve7(value2);
+        return value2 instanceof P ? value2 : new P(function(resolve9) {
+          resolve9(value2);
         });
       }
-      return new (P || (P = Promise))(function(resolve7, reject) {
+      return new (P || (P = Promise))(function(resolve9, reject) {
         function fulfilled(value2) {
           try {
             step(generator.next(value2));
@@ -19518,7 +19518,7 @@ var require_platform = __commonJS({
           }
         }
         function step(result) {
-          result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+          result.done ? resolve9(result.value) : adopt(result.value).then(fulfilled, rejected);
         }
         step((generator = generator.apply(thisArg, _arguments || [])).next());
       });
@@ -19617,11 +19617,11 @@ var require_core = __commonJS({
     };
     var __awaiter = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
       function adopt(value2) {
-        return value2 instanceof P ? value2 : new P(function(resolve7) {
-          resolve7(value2);
+        return value2 instanceof P ? value2 : new P(function(resolve9) {
+          resolve9(value2);
         });
       }
-      return new (P || (P = Promise))(function(resolve7, reject) {
+      return new (P || (P = Promise))(function(resolve9, reject) {
         function fulfilled(value2) {
           try {
             step(generator.next(value2));
@@ -19637,7 +19637,7 @@ var require_core = __commonJS({
           }
         }
         function step(result) {
-          result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+          result.done ? resolve9(result.value) : adopt(result.value).then(fulfilled, rejected);
         }
         step((generator = generator.apply(thisArg, _arguments || [])).next());
       });
@@ -21903,17 +21903,29 @@ __export(index_exports, {
   run: () => run2
 });
 module.exports = __toCommonJS(index_exports);
-var import_node_fs6 = require("node:fs");
+var import_node_fs9 = require("node:fs");
 var core2 = __toESM(require_core());
 
 // ../packages/cli/src/core/ci-context.ts
+var import_node_child_process = require("node:child_process");
 var import_node_crypto = require("node:crypto");
+var import_node_fs2 = require("node:fs");
+
+// ../packages/cli/src/core/git-bin.ts
 var import_node_fs = require("node:fs");
+var import_node_path = require("node:path");
+function gitBin(env = process.env, platform = process.platform, exists = import_node_fs.existsSync) {
+  if (platform !== "win32") return "git";
+  const dirs = (env["Path"] ?? env["PATH"] ?? "").split(";").filter((d2) => import_node_path.win32.isAbsolute(d2));
+  return dirs.map((d2) => import_node_path.win32.join(d2, "git.exe")).find((p) => exists(p)) ?? null;
+}
+
+// ../packages/cli/src/core/ci-context.ts
 var str = (v) => typeof v === "string" && v.trim() !== "" ? v.trim().slice(0, 255) : void 0;
 function github(env) {
   let event = {};
   try {
-    if (env.GITHUB_EVENT_PATH) event = JSON.parse((0, import_node_fs.readFileSync)(env.GITHUB_EVENT_PATH, "utf8"));
+    if (env.GITHUB_EVENT_PATH) event = JSON.parse((0, import_node_fs2.readFileSync)(env.GITHUB_EVENT_PATH, "utf8"));
   } catch {
   }
   const repo = env.GITHUB_REPOSITORY;
@@ -21934,10 +21946,20 @@ function github(env) {
 }
 function jenkinsRepo(url2) {
   if (!url2) return void 0;
-  const parts = url2.replace(/\.git$/, "").split(/[/:]/).filter(Boolean);
+  const parts = url2.replace(/^([a-z][a-z0-9+.-]*:\/\/)?[^/]*@/i, "$1").replace(/\.git$/, "").split(/[/:]/).filter(Boolean);
   return parts.length >= 2 ? parts.slice(-2).join("/") : void 0;
 }
-function detectCi(env, source2) {
+function git(root, ...args) {
+  const bin = gitBin();
+  if (!root || !bin) return void 0;
+  try {
+    return (0, import_node_child_process.execFileSync)(bin, args, { cwd: root, stdio: ["ignore", "pipe", "ignore"], timeout: 5e3 }).toString().trim() || void 0;
+  } catch {
+    return void 0;
+  }
+}
+var jenkinsRemote = (env, root) => env.GIT_URL || git(root, "remote", "get-url", "origin");
+function detectCi(env, source2, root) {
   let provider;
   let ids;
   let f;
@@ -21959,14 +21981,15 @@ function detectCi(env, source2) {
       actor: env.GITLAB_USER_LOGIN,
       environment: env.CI_ENVIRONMENT_NAME
     };
-  } else if (env.JENKINS_URL) {
+  } else if (env.JENKINS_URL || env.BUILD_TAG?.startsWith("jenkins-")) {
     provider = "jenkins";
     ids = { pipelineRunId: env.BUILD_NUMBER, attempt: "1" };
+    const branch = (env.CHANGE_BRANCH || env.GIT_BRANCH || env.BRANCH_NAME || git(root, "rev-parse", "--abbrev-ref", "HEAD"))?.replace(/^origin\//, "");
     f = {
-      repository: jenkinsRepo(env.GIT_URL),
-      sha: env.GIT_COMMIT,
+      repository: jenkinsRepo(jenkinsRemote(env, root)),
+      sha: env.GIT_COMMIT || git(root, "rev-parse", "HEAD"),
       ref: env.GIT_BRANCH,
-      branch: (env.CHANGE_BRANCH || env.GIT_BRANCH)?.replace(/^origin\//, ""),
+      branch: branch === "HEAD" ? void 0 : branch,
       prNumber: env.CHANGE_ID,
       runUrl: env.BUILD_URL,
       actor: env.BUILD_USER_ID
@@ -22008,15 +22031,227 @@ function detectCi(env, source2) {
   return { ctx, pipelineRunId: str(ids.pipelineRunId), attempt: str(ids.attempt) };
 }
 var safe = (s) => s.replace(/[^A-Za-z0-9_.-]+/g, "-").slice(0, 64);
-function idempotencyKey(ci, testName, nonce = (0, import_node_crypto.randomBytes)(4).toString("hex")) {
-  const prefix = `${ci?.ctx.provider ?? "local"}-${safe(ci?.pipelineRunId ?? "na")}-${safe(ci?.attempt ?? "1")}`;
+function idempotencyKey(ci2, testName, nonce = (0, import_node_crypto.randomBytes)(4).toString("hex")) {
+  const prefix = `${ci2?.ctx.provider ?? "local"}-${safe(ci2?.pipelineRunId ?? "na")}-${safe(ci2?.attempt ?? "1")}`;
   const slug3 = testName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   const room = Math.max(0, 255 - prefix.length - nonce.length - 2);
   return `${prefix}-${slug3.slice(0, room)}-${nonce}`;
 }
 
+// ../packages/cli/src/core/ci-inputs.ts
+var COMMANDS = ["run", "push", "apply", "plan", "export", "validate"];
+function parseKv(text2, input) {
+  const out2 = {};
+  text2.split(/\r?\n/).forEach((line, i) => {
+    if (!line.trim()) return;
+    const eq = line.indexOf("=");
+    const key = eq > 0 ? line.slice(0, eq).trim() : "";
+    if (!key) throw new Error(`${input} line ${i + 1}: expected KEY=VALUE`);
+    out2[key] = line.slice(eq + 1);
+  });
+  return out2;
+}
+var parseOverrides = (text2) => parseKv(text2, "config-overrides");
+function oneOf(name4, value2, allowed) {
+  if (!allowed.includes(value2)) throw new Error(`${name4} must be one of: ${allowed.join(" | ")} (got "${value2}")`);
+  return value2;
+}
+var lines = (s) => s.split(/\r?\n/).map((g) => g.trim()).filter(Boolean);
+var list = (s) => lines(s).flatMap((l) => l.startsWith("maxoperf://") ? [l] : l.split(",").map((x2) => x2.trim()).filter(Boolean));
+var bool = (s, dflt) => (s || String(dflt)).toLowerCase() === "true";
+function readInputs(getInput2) {
+  const timeoutMinutes = Number(getInput2("timeout-minutes") || "60");
+  if (!Number.isInteger(timeoutMinutes) || timeoutMinutes < 1) throw new Error("timeout-minutes must be a positive integer");
+  return {
+    apiKey: getInput2("api-key", { required: true }),
+    accountId: getInput2("account-id", { required: true }),
+    projectId: getInput2("project-id") || void 0,
+    command: oneOf("command", getInput2("command") || "run", COMMANDS),
+    paths: [...lines(getInput2("paths")), ...lines(getInput2("tests"))],
+    testIds: list(getInput2("test-ids")),
+    tags: list(getInput2("tags")),
+    configOverrides: parseOverrides(getInput2("config-overrides")),
+    wait: bool(getInput2("wait"), true),
+    cancelOnAbort: bool(getInput2("cancel-on-abort"), true),
+    failOn: oneOf("fail-on", getInput2("fail-on") || "criteria", ["criteria", "never"]),
+    timeoutMinutes,
+    prComment: bool(getInput2("pr-comment"), false),
+    githubToken: getInput2("github-token"),
+    apiBase: (getInput2("api-base") || "https://app.maxoperf.com").replace(/\/+$/, ""),
+    target: getInput2("target") || void 0,
+    source: getInput2("source") || void 0,
+    workspaceId: getInput2("workspace-id") || void 0,
+    vars: parseKv(getInput2("vars"), "vars"),
+    noAdopt: bool(getInput2("no-adopt"), false),
+    allowRestart: bool(getInput2("allow-restart"), false),
+    lockTimeout: getInput2("lock-timeout") || void 0,
+    dryRun: bool(getInput2("dry-run"), false),
+    prune: getInput2("prune") || void 0,
+    exitCode: bool(getInput2("exit-code"), false),
+    noApply: bool(getInput2("no-apply"), false),
+    kind: getInput2("kind") || void 0,
+    resource: getInput2("resource") || void 0
+  };
+}
+function buildArgv(i) {
+  const cmd = i.command;
+  const a = [cmd];
+  if (cmd === "export") a.push(...[i.kind, i.resource].filter((x2) => !!x2));
+  else for (const p of i.paths) a.push("-f", p);
+  const flag2 = (name4, on) => void (on && a.push(`--${name4}`));
+  const val2 = (name4, v) => void (v && a.push(`--${name4}`, v));
+  val2("target", i.target);
+  val2("source", i.source);
+  val2("workspace", i.workspaceId);
+  val2("project", i.projectId);
+  for (const [k, v] of Object.entries(i.vars)) a.push("--var", `${k}=${v}`);
+  flag2("no-adopt", i.noAdopt);
+  flag2("allow-restart", i.allowRestart);
+  val2("lock-timeout", i.lockTimeout);
+  val2("prune", i.prune);
+  flag2("dry-run", i.dryRun);
+  flag2("exit-code", i.exitCode);
+  flag2("no-apply", i.noApply);
+  for (const t of i.testIds) a.push("--test-id", t);
+  for (const t of i.tags) a.push("--tag", t);
+  if (cmd === "run") {
+    for (const [k, v] of Object.entries(i.configOverrides)) a.push("--config", `${k}=${v}`);
+    flag2("no-wait", !i.wait);
+    flag2("no-cancel-on-abort", !i.cancelOnAbort);
+    a.push("--fail-on", i.failOn, "--timeout", String(i.timeoutMinutes));
+  }
+  a.push("--api-base", i.apiBase);
+  if (cmd !== "export") a.push("--json");
+  return a;
+}
+
+// ../packages/cli/src/core/ci-run.ts
+var REASON = { 1: "criteria not met", 2: "invalid configuration", 3: "API or network error", 4: "pending changes" };
+var asResult = (r) => ({ runId: null, status: null, criteria: [], failureExplanation: null, reportUrl: null, ...r, passed: r.passed ?? !r.error });
+async function runFromInputs(inputs, { runCli, env, stderr, ...cliDeps }, extraArgs = []) {
+  let stdout = "";
+  const lines2 = [];
+  const exitCode = await runCli([...buildArgv(inputs), ...extraArgs], { ...env, MAXOPERF_API_KEY: inputs.apiKey, MAXOPERF_ACCOUNT_ID: inputs.accountId }, {
+    ...cliDeps,
+    stdout: (s) => void (stdout += s),
+    stderr: (s) => {
+      lines2.push(s.trimEnd());
+      stderr?.(s);
+    }
+  });
+  let doc = {};
+  try {
+    doc = JSON.parse(stdout);
+  } catch {
+  }
+  const results = (doc.tests ?? []).map(asResult);
+  const first = results[0];
+  let message = "";
+  if (exitCode !== 0) {
+    const bad = results.filter((r) => r.error || !r.passed).map((r) => `${r.name ?? r.file}${r.error ? ` (${r.error})` : ` (${r.status ?? "not run"})`}`);
+    const errors = Array.isArray(doc.errors) ? doc.errors.map(String) : [];
+    const why = bad.length ? bad : errors.length ? errors : lines2.slice(-3);
+    const reason = doc.aborted ? "run aborted" : REASON[exitCode] ?? `exit ${exitCode}`;
+    message = `MaxoPerf: ${reason}: ${why.join("; ")}`;
+  }
+  return {
+    schemaVersion: "1.0",
+    command: inputs.command,
+    exitCode,
+    passed: results.length ? results.every((r) => r.passed) : inputs.command !== "run" && exitCode === 0,
+    results,
+    testId: first?.testId ?? "",
+    runId: first?.runId ?? "",
+    status: first?.status ?? "",
+    reportUrl: first?.reportUrl ?? "",
+    output: stdout.trim(),
+    message,
+    cliSchemaVersion: doc.schemaVersion ?? ""
+  };
+}
+
+// ../packages/cli/src/core/summary.ts
+var cell = (s) => s.replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
+var label = (r) => r.source && r.source !== "file" && r.name ? `${r.name} (${r.file})` : r.name ?? r.file;
+function renderMarkdownSummary(results) {
+  const lines2 = ["| Test | Result | Criteria breached | Report |", "| --- | --- | --- | --- |"];
+  for (const r of results) {
+    const verdict = r.error ? `error: ${r.error}` : r.status ?? "not run";
+    const breached = r.criteria.filter((c) => c.status === "breached").length;
+    lines2.push(`| ${cell(label(r))} | ${cell(verdict)} | ${breached} | ${r.reportUrl ? `[report](${r.reportUrl})` : "-"} |`);
+  }
+  for (const r of results.filter((x2) => x2.criteria.length)) {
+    lines2.push("", `### ${cell(label(r))}`, "", "| Criterion | Status | Observed | Threshold |", "| --- | --- | --- | --- |");
+    for (const c of r.criteria) lines2.push(`| ${cell(c.label)} | ${c.status} | ${c.observedValue ?? "-"} | ${c.threshold ?? "-"} |`);
+  }
+  return `${lines2.join("\n")}
+`;
+}
+
+// ../packages/cli/src/core/pr-comment.ts
+async function upsertStickyComment(a) {
+  const f = a.fetchImpl ?? fetch;
+  const base4 = `${a.apiUrl ?? process.env.GITHUB_API_URL ?? "https://api.github.com"}/repos/${a.repo}/issues`;
+  const call2 = (url2, method, body9) => f(url2, {
+    method,
+    headers: { Authorization: `Bearer ${a.token}`, Accept: "application/vnd.github+json", "Content-Type": "application/json" },
+    ...body9 ? { body: JSON.stringify(body9) } : {}
+  });
+  const skipped = () => {
+    (a.warn ?? (() => void 0))("pr-comment skipped: grant pull-requests: write");
+    return "skipped";
+  };
+  const text2 = `${a.marker}
+${a.body}`;
+  for (let page = 1; ; page++) {
+    const res = await call2(`${base4}/${a.prNumber}/comments?per_page=100&page=${page}`, "GET");
+    if (res.status === 403 || res.status === 404) return skipped();
+    if (!res.ok) throw new Error(`pr-comment: listing comments failed (HTTP ${res.status})`);
+    const rows = await res.json();
+    const hit = rows.find((c) => c.body?.startsWith(a.marker));
+    if (hit) {
+      const r2 = await call2(`${base4}/comments/${hit.id}`, "PATCH", { body: text2 });
+      if (r2.status === 403 || r2.status === 404) return skipped();
+      if (!r2.ok) throw new Error(`pr-comment: update failed (HTTP ${r2.status})`);
+      return "updated";
+    }
+    if (rows.length < 100) break;
+  }
+  const r = await call2(`${base4}/${a.prNumber}/comments`, "POST", { body: text2 });
+  if (r.status === 403 || r.status === 404) return skipped();
+  if (!r.ok) throw new Error(`pr-comment: create failed (HTTP ${r.status})`);
+  return "created";
+}
+var GITHUB_REMOTE = /^(https:\/\/([^@/]*@)?github\.com\/|git@github\.com:)/i;
+async function postCliPrComment(a) {
+  const token = (a.env.MAXOPERF_GITHUB_TOKEN ?? "").trim();
+  const skip = (why) => a.warn(`pr-comment skipped: ${why}`);
+  try {
+    if (!token) return skip("MAXOPERF_GITHUB_TOKEN is not set");
+    const ci2 = detectCi(a.env, "cli", a.root)?.ctx;
+    const jenkinsOk = ci2?.provider === "jenkins" && (!!a.env.GITHUB_API_URL || GITHUB_REMOTE.test(jenkinsRemote(a.env, a.root) ?? ""));
+    if (ci2?.provider !== "github" && !jenkinsOk) return skip("only GitHub Actions, or Jenkins on a GitHub repository (set GITHUB_API_URL for GitHub Enterprise)");
+    if (!ci2.repository || !ci2.prNumber) return skip("no repository or pull request number detected");
+    const doFetch = a.fetchImpl ?? fetch;
+    await upsertStickyComment({
+      token,
+      repo: ci2.repository,
+      prNumber: ci2.prNumber,
+      marker: `<!-- maxoperf-cli:${a.env.JOB_NAME || "default"}:${a.env.STAGE_NAME ?? ""} -->`,
+      body: `## MaxoPerf results
+${renderMarkdownSummary(a.results)}`,
+      apiUrl: a.env.GITHUB_API_URL || "https://api.github.com",
+      // a hanging GitHub API must not hold the job (or its result file) open
+      fetchImpl: ((url2, init2) => doFetch(url2, { ...init2, signal: AbortSignal.timeout(1e4) })),
+      warn: a.warn
+    });
+  } catch (e) {
+    a.warn(`pr-comment failed: ${e.message.split(token).join("[REDACTED]")}`);
+  }
+}
+
 // ../packages/cli/src/core/discover.ts
-var import_node_path = require("node:path");
+var import_node_path2 = require("node:path");
 var ConfigError = class extends Error {
   constructor(message) {
     super(message);
@@ -22050,30 +22285,12 @@ function globToRegExp(glob) {
   return new RegExp(`^${re}$`);
 }
 function resolveInRoot(root, rel) {
-  const abs = (0, import_node_path.resolve)(root, rel);
-  const back = (0, import_node_path.relative)((0, import_node_path.resolve)(root), abs);
-  if ((0, import_node_path.isAbsolute)(rel) || back === ".." || back.startsWith(`..${import_node_path.sep}`) || (0, import_node_path.isAbsolute)(back)) {
+  const abs = (0, import_node_path2.resolve)(root, rel);
+  const back = (0, import_node_path2.relative)((0, import_node_path2.resolve)(root), abs);
+  if ((0, import_node_path2.isAbsolute)(rel) || back === ".." || back.startsWith(`..${import_node_path2.sep}`) || (0, import_node_path2.isAbsolute)(back)) {
     throw new ConfigError(`path '${rel}' must be relative and inside the repo root`);
   }
   return abs;
-}
-
-// ../packages/cli/src/core/summary.ts
-var cell = (s) => s.replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
-var label = (r) => r.source && r.source !== "file" && r.name ? `${r.name} (${r.file})` : r.name ?? r.file;
-function renderMarkdownSummary(results) {
-  const lines2 = ["| Test | Result | Criteria breached | Report |", "| --- | --- | --- | --- |"];
-  for (const r of results) {
-    const verdict = r.error ? `error: ${r.error}` : r.status ?? "not run";
-    const breached = r.criteria.filter((c) => c.status === "breached").length;
-    lines2.push(`| ${cell(label(r))} | ${cell(verdict)} | ${breached} | ${r.reportUrl ? `[report](${r.reportUrl})` : "-"} |`);
-  }
-  for (const r of results.filter((x2) => x2.criteria.length)) {
-    lines2.push("", `### ${cell(label(r))}`, "", "| Criterion | Status | Observed | Threshold |", "| --- | --- | --- | --- |");
-    for (const c of r.criteria) lines2.push(`| ${cell(c.label)} | ${c.status} | ${c.observedValue ?? "-"} | ${c.threshold ?? "-"} |`);
-  }
-  return `${lines2.join("\n")}
-`;
 }
 
 // ../node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/classic/external.js
@@ -33795,7 +34012,7 @@ var entry7 = defineKind("transform-snippet", { 1: v1_default7 });
 var sinceMinor = since(1);
 var TRIGGERS = ["run_finished", "run_passed", "run_failed", "run_cancelled", "run_status_changed", "dependency_preflight_failed", "tunnel_disconnected_during_run", "criteria_breached"];
 var reqStr = (msg) => external_exports.string({ error: msg }).refine((s) => s.trim() !== "", { error: msg });
-var list = (item2) => external_exports.array(item2, { error: "must be a list" }).optional();
+var list2 = (item2) => external_exports.array(item2, { error: "must be a list" }).optional();
 var envVarName = d(external_exports.string().max(40, { error: "must be at most 40 characters" }).optional(), "Upper-snake env var stem (at most 40). Default: the UPPER_SNAKE of the referenced key or name.");
 var schedule = external_exports.looseObject({
   name: d(reqStr("is required (string)"), "Schedule name: its identity within the test."),
@@ -33846,15 +34063,15 @@ var vsBinding = external_exports.union(
   { error: unionError("must be a URI or a mapping with `virtualService`") }
 );
 var attachmentsShape = {
-  schedules: d(list(schedule), "Schedules of the test (key: name). The list is the full set: schedules not listed are removed. Applying never starts a run.", sinceMinor),
-  notificationRules: d(list(rule), "Per-test notification rules (key: integration + trigger). The list is the full set.", sinceMinor),
+  schedules: d(list2(schedule), "Schedules of the test (key: name). The list is the full set: schedules not listed are removed. Applying never starts a run.", sinceMinor),
+  notificationRules: d(list2(rule), "Per-test notification rules (key: integration + trigger). The list is the full set.", sinceMinor),
   dependencies: d(
-    external_exports.looseObject({ tunnels: d(list(bound("tunnel", tunnelRef)), "Tunnels the test reaches (runtime resources, `name:` URIs only)."), browserFleets: d(list(bound("browserFleet", fleetRef)), "Browser fleets the test drives.") }, { error: "must be a mapping" }).optional(),
+    external_exports.looseObject({ tunnels: d(list2(bound("tunnel", tunnelRef)), "Tunnels the test reaches (runtime resources, `name:` URIs only)."), browserFleets: d(list2(bound("browserFleet", fleetRef)), "Browser fleets the test drives.") }, { error: "must be a mapping" }).optional(),
     "Tunnel and browser-fleet bindings, each a URI or `{ tunnel|browserFleet: <uri>, envVarName }`. The lists are the full sets.",
     sinceMinor
   ),
-  dataBindings: d(list(dataBinding), "Datasets / data entities injected into runs (full set, whole-list replace). A URI, or an object with route attributes.", sinceMinor),
-  virtualServices: d(list(vsBinding), "Virtual services the test is bound to (full set); each injected as MAXOPERF_VS_<envVarName>_URL.", sinceMinor),
+  dataBindings: d(list2(dataBinding), "Datasets / data entities injected into runs (full set, whole-list replace). A URI, or an object with route attributes.", sinceMinor),
+  virtualServices: d(list2(vsBinding), "Virtual services the test is bound to (full set); each injected as MAXOPERF_VS_<envVarName>_URL.", sinceMinor),
   euxProbeTestId: d(uriField("test", { description: "Browser test run alongside this performance test as an EUX probe (maxoperf://test/...)." }).optional(), "Browser test run alongside this performance test as an EUX probe (maxoperf://test/...).", sinceMinor)
 };
 function attachmentChecks(v, issue2) {
@@ -35494,7 +35711,7 @@ function constructYamlBoolean(data3) {
 function isBoolean(object2) {
   return Object.prototype.toString.call(object2) === "[object Boolean]";
 }
-var bool = new type("tag:yaml.org,2002:bool", {
+var bool2 = new type("tag:yaml.org,2002:bool", {
   kind: "scalar",
   resolve: resolveYamlBoolean,
   construct: constructYamlBoolean,
@@ -35702,7 +35919,7 @@ var float = new type("tag:yaml.org,2002:float", {
 var json2 = failsafe.extend({
   implicit: [
     _null4,
-    bool,
+    bool2,
     int3,
     float
   ]
@@ -37735,7 +37952,7 @@ var types = {
   pairs,
   set: set2,
   timestamp,
-  bool,
+  bool: bool2,
   int: int3,
   merge: merge2,
   omap,
@@ -37906,6 +38123,27 @@ function scrub(text2, secret) {
   out2 = out2.replace(/https?:\/\/[^\s"'<>]+/g, (url2) => /X-Amz-/i.test(url2) ? url2.split("?")[0] + "?[REDACTED]" : url2);
   return out2;
 }
+function delay(ms, signal) {
+  return new Promise((resolve9) => {
+    if (signal?.aborted) return resolve9();
+    const done = () => {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", done);
+      resolve9();
+    };
+    const timer = setTimeout(done, ms);
+    signal?.addEventListener("abort", done);
+  });
+}
+function orAbort(p, signal) {
+  if (!signal) return p;
+  return new Promise((resolve9, reject) => {
+    const stop = () => resolve9(void 0);
+    signal.addEventListener("abort", stop);
+    if (signal.aborted) stop();
+    p.then(resolve9, reject).finally(() => signal.removeEventListener("abort", stop));
+  });
+}
 var MAX_429_RETRIES = 5;
 function lineErrors(details) {
   const rows = details?.lineResults;
@@ -37941,11 +38179,15 @@ function problemMessage(status, body9) {
 }
 function createClient(o) {
   const fetchImpl = o.fetchImpl ?? fetch;
-  const sleep = o.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
+  const sleep = o.sleep ?? delay;
   const sc = (t) => scrub(t, o.apiKey);
   async function request(method, path, opts = {}) {
     let throttled = 0;
     let transport = 0;
+    const backoff = async (ms, status, signal = opts.signal) => {
+      await (signal ? orAbort(sleep(ms, signal), signal) : sleep(ms));
+      if (signal?.aborted) throw new ApiError(`${method} ${path}: aborted`, status);
+    };
     for (; ; ) {
       let res;
       try {
@@ -37957,11 +38199,12 @@ function createClient(o) {
             ...opts.body !== void 0 ? { "Content-Type": "application/json" } : {},
             ...opts.headers
           },
-          body: opts.body !== void 0 ? JSON.stringify(opts.body) : void 0
+          body: opts.body !== void 0 ? JSON.stringify(opts.body) : void 0,
+          signal: opts.signal
         });
       } catch {
-        if (transport++ < (opts.transportRetries ?? 0)) {
-          await sleep(1e3 * transport);
+        if (!opts.signal?.aborted && transport++ < (opts.transportRetries ?? 0)) {
+          await backoff(1e3 * transport, 0);
           continue;
         }
         throw new ApiError(`network error calling ${method} ${path}`, 0);
@@ -37969,11 +38212,11 @@ function createClient(o) {
       if (res.status === 429) {
         if (throttled++ >= MAX_429_RETRIES) throw new ApiError(`${method} ${path}: still rate limited (HTTP 429) after ${MAX_429_RETRIES} retries`, 429);
         const secs = Number(res.headers.get("retry-after"));
-        await sleep(Math.min(Number.isFinite(secs) && secs > 0 ? secs : 10, 60) * 1e3);
+        await backoff(Math.min(Number.isFinite(secs) && secs > 0 ? secs : 10, 60) * 1e3, 429, opts.signal ?? opts.throttleSignal);
         continue;
       }
-      if (res.status >= 500 && transport++ < (opts.transportRetries ?? 0)) {
-        await sleep(1e3 * transport);
+      if (res.status >= 500 && !opts.signal?.aborted && transport++ < (opts.transportRetries ?? 0)) {
+        await backoff(1e3 * transport, res.status);
         continue;
       }
       const text2 = await res.text();
@@ -37993,9 +38236,9 @@ function createClient(o) {
 }
 
 // ../packages/cli/src/core/file-source.ts
-var import_node_fs2 = require("node:fs");
+var import_node_fs3 = require("node:fs");
 var import_promises = require("node:fs/promises");
-var import_node_path2 = require("node:path");
+var import_node_path3 = require("node:path");
 var DiskFileSource = class {
   constructor(root) {
     this.root = root;
@@ -38008,7 +38251,7 @@ var DiskFileSource = class {
     const walk3 = async (base4) => {
       let entries;
       try {
-        entries = await (0, import_promises.readdir)((0, import_node_path2.join)((0, import_node_path2.resolve)(this.root), base4), { withFileTypes: true });
+        entries = await (0, import_promises.readdir)((0, import_node_path3.join)((0, import_node_path3.resolve)(this.root), base4), { withFileTypes: true });
       } catch {
         return;
       }
@@ -38038,25 +38281,25 @@ var DiskFileSource = class {
     await (0, import_promises.mkdir)(this.root, { recursive: true });
     const realRoot = await (0, import_promises.realpath)(this.root);
     const inside = (p) => {
-      const back = (0, import_node_path2.relative)(realRoot, p);
-      return !(back === ".." || back.startsWith(`..${import_node_path2.sep}`) || (0, import_node_path2.isAbsolute)(back));
+      const back = (0, import_node_path3.relative)(realRoot, p);
+      return !(back === ".." || back.startsWith(`..${import_node_path3.sep}`) || (0, import_node_path3.isAbsolute)(back));
     };
-    let anc = (0, import_node_path2.dirname)(abs);
+    let anc = (0, import_node_path3.dirname)(abs);
     for (; ; ) {
       try {
         if (!inside(await (0, import_promises.realpath)(anc))) out2();
         break;
       } catch (e) {
         if (e instanceof ConfigError) throw e;
-        const up = (0, import_node_path2.dirname)(anc);
+        const up = (0, import_node_path3.dirname)(anc);
         if (up === anc) throw e;
         anc = up;
       }
     }
-    await (0, import_promises.mkdir)((0, import_node_path2.dirname)(abs), { recursive: true });
-    if (!inside(await (0, import_promises.realpath)((0, import_node_path2.dirname)(abs)))) out2();
+    await (0, import_promises.mkdir)((0, import_node_path3.dirname)(abs), { recursive: true });
+    if (!inside(await (0, import_promises.realpath)((0, import_node_path3.dirname)(abs)))) out2();
     if ((await (0, import_promises.lstat)(abs).catch(() => void 0))?.isSymbolicLink()) out2();
-    const fh = await (0, import_promises.open)(abs, import_node_fs2.constants.O_WRONLY | import_node_fs2.constants.O_CREAT | import_node_fs2.constants.O_TRUNC | import_node_fs2.constants.O_NOFOLLOW).catch((e) => {
+    const fh = await (0, import_promises.open)(abs, import_node_fs3.constants.O_WRONLY | import_node_fs3.constants.O_CREAT | import_node_fs3.constants.O_TRUNC | import_node_fs3.constants.O_NOFOLLOW).catch((e) => {
       if (e.code === "ELOOP") return out2();
       throw e;
     });
@@ -38337,7 +38580,7 @@ var gitConnectionHandler = wsHandler({
 });
 
 // ../packages/cli/src/core/kinds/notification-integration.ts
-var list2 = (v) => Array.isArray(v) ? v.filter(isObj2) : [];
+var list3 = (v) => Array.isArray(v) ? v.filter(isObj2) : [];
 var toApiItem = (h) => {
   const { secret, config: config3, ...rest } = h;
   return { ...rest, ...secret !== void 0 ? { secretId: secret } : {}, ...config3 !== void 0 ? { configValueId: config3 } : {} };
@@ -38357,13 +38600,13 @@ function canonConfig(c) {
   return {
     method: String(cfg["method"] ?? "POST").toUpperCase(),
     url: typeof cfg["url"] === "string" ? cfg["url"].trim() : cfg["url"],
-    headers: list2(cfg["headers"]).map(toFileItem),
-    queryParams: list2(cfg["queryParams"]).map(toFileItem),
+    headers: list3(cfg["headers"]).map(toFileItem),
+    queryParams: list3(cfg["queryParams"]).map(toFileItem),
     ...bodyTemplate,
     ...signing
   };
 }
-var toApiConfig = (c) => isObj2(c["recipients"]) ? c : { ...c, headers: list2(c["headers"]).map(toApiItem), queryParams: list2(c["queryParams"]).map(toApiItem) };
+var toApiConfig = (c) => isObj2(c["recipients"]) ? c : { ...c, headers: list3(c["headers"]).map(toApiItem), queryParams: list3(c["queryParams"]).map(toApiItem) };
 var notificationIntegrationHandler = wsHandler({
   kind: "notification-integration",
   path: "notification-integrations",
@@ -38526,7 +38769,7 @@ var privateDatacenterHandler = {
 };
 
 // ../packages/cli/src/core/kinds/data-entity.ts
-var import_node_path3 = require("node:path");
+var import_node_path4 = require("node:path");
 
 // ../packages/cli/src/core/engine/types.ts
 var PartialWrite = class extends ApiError {
@@ -38616,7 +38859,7 @@ async function syncVariants(ctx, entityId, doc, liveVariants, prev) {
       if (spec !== void 0) specs[name4] = sha256(JSON.stringify(spec));
       if (v["sourceKind"] === "csv" && typeof v["file"] === "string") {
         const bytes = await readVariantFile(ctx, doc, v["file"]);
-        if (live["csvSha256Hex"] !== sha256(bytes)) await uploadVariantCsv(ctx, entityId, live["id"], (0, import_node_path3.basename)(v["file"]), bytes);
+        if (live["csvSha256Hex"] !== sha256(bytes)) await uploadVariantCsv(ctx, entityId, live["id"], (0, import_node_path4.basename)(v["file"]), bytes);
       }
     }
     for (const l of liveVariants) {
@@ -38674,7 +38917,7 @@ var dataEntityHandler = {
 };
 
 // ../packages/cli/src/core/kinds/dataset.ts
-var import_node_path4 = require("node:path");
+var import_node_path5 = require("node:path");
 var wsBase2 = (ws2) => `/v1/workspaces/${requireWorkspace(ws2, "dataset")}`;
 var COLUMN_DEFAULTS = { inferredType: "string", privacy: "plain" };
 var pending = (id) => typeof id !== "string" || id.startsWith("<");
@@ -38728,7 +38971,7 @@ async function readCsv(ctx, doc) {
 }
 async function uploadCsv(ctx, ws2, csv) {
   const existing = await listAll2(ctx, `${wsBase2(ws2)}/csv-files`, (b) => b["items"]);
-  const plain = (0, import_node_path4.basename)(csv.path);
+  const plain = (0, import_node_path5.basename)(csv.path);
   const taken = new Set(existing.map((f) => String(f["filename"]).toLowerCase()));
   const filename = taken.has(plain.toLowerCase()) ? plain.replace(/(\.csv)?$/i, `-${csv.sha.slice(0, 8)}.csv`) : plain;
   const text2 = csv.bytes.toString("utf8");
@@ -45148,11 +45391,11 @@ pp.readWord1 = function() {
         this.invalidStringToken(this.pos, "Expecting Unicode escape sequence \\uXXXX");
       }
       ++this.pos;
-      var esc2 = this.readCodePoint();
-      if (!(first ? isIdentifierStart : isIdentifierChar)(esc2, astral)) {
+      var esc3 = this.readCodePoint();
+      if (!(first ? isIdentifierStart : isIdentifierChar)(esc3, astral)) {
         this.invalidStringToken(escStart, "Invalid Unicode escape");
       }
-      word += codePointToString(esc2);
+      word += codePointToString(esc3);
       chunkStart = this.pos;
     } else {
       break;
@@ -47036,7 +47279,7 @@ function validateTransactionsArray(rawTransactions, pathPrefix, errors, stepCoun
 }
 
 // ../packages/cli/src/core/assets.ts
-var import_node_path5 = require("node:path");
+var import_node_path6 = require("node:path");
 
 // ../packages/cli/src/core/upload.ts
 var import_node_crypto3 = require("node:crypto");
@@ -47082,7 +47325,7 @@ var MAX_DEPTH = 5;
 var isGlob = (p) => /[*?{]/.test(p);
 var isTaurusYaml = (p) => /\.ya?ml$/i.test(p);
 var external = (r) => /^[a-z][a-z0-9+.-]*:\/\//i.test(r) || r.includes("${");
-var norm = (p) => import_node_path5.posix.normalize(p).replace(/^\.\//, "");
+var norm = (p) => import_node_path6.posix.normalize(p).replace(/^\.\//, "");
 function whereIn(text2, ref2) {
   try {
     const doc = load(text2, { schema: JSON_SCHEMA });
@@ -47104,7 +47347,7 @@ async function discoverAssets(fs, doc) {
   const byName2 = /* @__PURE__ */ new Map();
   const add = async (path, role, from) => {
     if (out2.has(path)) return;
-    const filename = import_node_path5.posix.basename(path);
+    const filename = import_node_path6.posix.basename(path);
     const clash = byName2.get(filename);
     if (clash) throw new ConfigError(`${doc.path}: '${path}' and '${clash}' share the name '${filename}'; uploaded names must be unique per test`);
     let bytes;
@@ -47117,7 +47360,7 @@ async function discoverAssets(fs, doc) {
     byName2.set(filename, path);
   };
   const resolveRef2 = async (ref2, fromFile) => {
-    for (const c of [norm(ref2), norm(import_node_path5.posix.join(import_node_path5.posix.dirname(fromFile), ref2))]) if (await fs.exists(c)) return c;
+    for (const c of [norm(ref2), norm(import_node_path6.posix.join(import_node_path6.posix.dirname(fromFile), ref2))]) if (await fs.exists(c)) return c;
     return void 0;
   };
   const followTaurus = async (path, depth, seen) => {
@@ -47372,7 +47615,7 @@ var toApi2 = (m2, i) => compact2({
   failureCriteriaOverride: m2["failureCriteria"]
 });
 var get2 = async (ctx, path) => (await ctx.client.request("GET", path)).data;
-async function syncVario(ctx, doc, live, git) {
+async function syncVario(ctx, doc, live, git2) {
   const spec = doc.resolved;
   const members = canonMembers(spec["members"]);
   if (!members.length) throw new ConfigError(`${doc.path}: a vario test needs at least one member`);
@@ -47381,7 +47624,7 @@ async function syncVario(ctx, doc, live, git) {
   const keepMemberIds = (live2) => members.map((m2, i) => m2["failureCriteria"] ? { ...m2, failureCriteria: storedIds(m2["failureCriteria"], live2[i]?.["failureCriteria"]) } : m2);
   if (!live) {
     const created = await ctx.client.request("POST", "/v1/tests", {
-      body: { projectId: doc.scope.projectId, name: spec["name"], type: "vario", varioIntent: spec["varioIntent"], members: keepMemberIds([]).map(toApi2), ...criteria(), ...settings, ...git ? { gitSource: git } : {} }
+      body: { projectId: doc.scope.projectId, name: spec["name"], type: "vario", varioIntent: spec["varioIntent"], members: keepMemberIds([]).map(toApi2), ...criteria(), ...settings, ...git2 ? { gitSource: git2 } : {} }
     });
     const id = created.data.testId;
     const tags3 = Array.isArray(spec["tags"]) ? spec["tags"] : [];
@@ -47397,7 +47640,7 @@ async function syncVario(ctx, doc, live, git) {
     ...deepEqual(fill(keepMemberIds(liveMembers(detail)), liveMembers(detail)), liveMembers(detail)) ? {} : { vario: { members: keepMemberIds(liveMembers(detail)).map(toApi2) } },
     ...criteria(detail),
     ...settings,
-    ...git ? { gitSource: git } : {}
+    ...git2 ? { gitSource: git2 } : {}
   };
   if (Object.keys(body9).length) await ctx.client.request("PATCH", `/v1/tests/${live.id}`, { body: body9 });
   return { id: live.id, created: false };
@@ -47750,8 +47993,8 @@ async function syncAttachments(ctx, doc, live, id, ws2, pendingBootstrap = false
 function revert(spec, detail) {
   return Object.fromEntries(Object.entries(REVERT).filter(([k, v]) => spec[k] === void 0 && detail[k] !== void 0 && !deepEqual(detail[k], v)));
 }
-function gitSource(ci, file3) {
-  const c = ci?.ctx;
+function gitSource(ci2, file3) {
+  const c = ci2?.ctx;
   if (!c?.repository) return void 0;
   return { provider: GIT_PROVIDERS2[c.provider] ?? "other", repository: c.repository, path: file3, ...c.ref ? { ref: c.ref } : {}, ...c.sha ? { sha: c.sha } : {} };
 }
@@ -47775,9 +48018,9 @@ async function syncInner(ctx, doc, live, report, st) {
     if (!spec["browserSteps"]) throw new ConfigError(`${doc.path}: aiStepVersion requires an existing interactive browser test or explicit browserSteps creation data`);
     if (ctx.opts.runSelect) throw new ConfigError(`${doc.path}: Activate the declared AI-step version before running this file`);
   }
-  const git = gitSource(ctx.ci, doc.path);
+  const git2 = gitSource(ctx.ci, doc.path);
   if (spec["type"] === "vario") {
-    const v2 = await syncVario(ctx, doc, live, git);
+    const v2 = await syncVario(ctx, doc, live, git2);
     st.testId = v2.id;
     report.created = v2.created;
     await syncAttachments(ctx, doc, live, v2.id, live?.workspaceId ?? doc.scope.workspaceId);
@@ -47788,7 +48031,7 @@ async function syncInner(ctx, doc, live, report, st) {
   let testId2 = live?.id;
   if (!testId2) {
     const created = await client.request("POST", "/v1/tests", {
-      body: { projectId: doc.scope.projectId, name: spec["name"], type: "single", ...pick7({ ...spec, failureCriteria: storedIds(spec["failureCriteria"], []) }, CREATE_KEYS), ...location(spec), ...git ? { gitSource: git } : {} }
+      body: { projectId: doc.scope.projectId, name: spec["name"], type: "single", ...pick7({ ...spec, failureCriteria: storedIds(spec["failureCriteria"], []) }, CREATE_KEYS), ...location(spec), ...git2 ? { gitSource: git2 } : {} }
     });
     testId2 = st.testId = created.data.testId;
     report.created = true;
@@ -47831,7 +48074,7 @@ async function syncInner(ctx, doc, live, report, st) {
       ...location(spec),
       tags: spec["tags"] ?? [],
       ...live && live.name !== spec["name"] ? { name: spec["name"] } : {},
-      ...git ? { gitSource: git } : {}
+      ...git2 ? { gitSource: git2 } : {}
     }
   });
   const pendingBootstrap = !!(spec["browserSteps"] && imported && (!imported.active || imported.id !== detail["activeAiStepVersionId"]));
@@ -47873,6 +48116,7 @@ var testHandler = {
     return mapLimit(r.data.tests, 6, (w) => load2(ctx, w));
   },
   toComparable: (live) => comparable(live),
+  unchangedFiles: (live) => (live.files ?? []).filter((f) => f.uploadState === "ready").map((f) => f.filename),
   guard(live, doc) {
     const l = live;
     const type2 = testType(doc.spec["type"]);
@@ -48557,7 +48801,7 @@ var ledgerScope = (s) => ({
 });
 
 // ../packages/cli/src/core/engine/source.ts
-var import_node_child_process = require("node:child_process");
+var import_node_child_process2 = require("node:child_process");
 function normalizeRemote(url2) {
   const u = url2.trim();
   let host;
@@ -48577,7 +48821,7 @@ function normalizeRemote(url2) {
 }
 function gitOriginRemote(cwd) {
   try {
-    return (0, import_node_child_process.execFileSync)("git", ["remote", "get-url", "origin"], { cwd, stdio: ["ignore", "pipe", "ignore"], timeout: 5e3 }).toString();
+    return (0, import_node_child_process2.execFileSync)(gitBin() ?? "", ["remote", "get-url", "origin"], { cwd, stdio: ["ignore", "pipe", "ignore"], timeout: 5e3 }).toString();
   } catch {
     return void 0;
   }
@@ -48674,7 +48918,7 @@ function subString(s, look, at3) {
     const v = get6(whole[1]);
     return typeof v === "string" ? load(v, { schema: JSON_SCHEMA }) ?? v : v;
   }
-  return s.replace(TOKEN, (m2, esc2, name4) => esc2 !== void 0 ? `\${var.${esc2}}` : String(get6(name4)));
+  return s.replace(TOKEN, (m2, esc3, name4) => esc3 !== void 0 ? `\${var.${esc3}}` : String(get6(name4)));
 }
 function walk2(v, look, file3, field) {
   if (typeof v === "string") return subString(v, look, `${file3}: ${field}`);
@@ -48715,7 +48959,7 @@ async function prepare(o, opts = {}) {
     if (!ledger && opts.needLedger) throw new ServerTooOld("this command");
     if (!ledger) warnings2.push(LEDGER_LESS_WARNING);
   } else if (o.useLedger !== false) warnings2.push(LEDGER_LESS_WARNING);
-  const ci = detectCi(o.env, o.source);
+  const ci2 = detectCi(o.env, o.source, o.root);
   const scopeR = new ScopeResolver(client, {
     flagWorkspace: o.workspace,
     flagProject: o.project,
@@ -48730,7 +48974,7 @@ async function prepare(o, opts = {}) {
     fs,
     client,
     handlers: o.handlers ?? HANDLERS,
-    ci,
+    ci: ci2,
     ledger,
     source: source2,
     target,
@@ -48741,7 +48985,7 @@ async function prepare(o, opts = {}) {
     redactions,
     redact,
     look: varLookup(o.vars ?? {}, targetCfg, targets?.vars ?? {}, o.env),
-    hctx: { client, fs, env: o.env, log: (l) => o.log(redact(client.scrub(l))), accountId, ci, allowRestart: !!o.allowRestart, opts: o }
+    hctx: { client, fs, env: o.env, log: (l) => o.log(redact(client.scrub(l))), accountId, ci: ci2, allowRestart: !!o.allowRestart, opts: o }
   };
 }
 
@@ -48812,7 +49056,7 @@ function removePaths(doc, paths) {
 }
 
 // ../packages/cli/src/core/engine/discover.ts
-var import_node_path6 = require("node:path");
+var import_node_path7 = require("node:path");
 var YAML_RE = /\.ya?ml$/;
 var LEGACY_KEYS = ["engineKind", "entrypoint", "loadProfile"];
 async function expandGlobs(fs, globs) {
@@ -48833,7 +49077,7 @@ function assetPaths(path, spec) {
   const out2 = [];
   for (const v of [spec["entrypoint"], spec["file"], ...Array.isArray(spec["assets"]) ? spec["assets"] : []]) {
     if (typeof v !== "string") continue;
-    out2.push(import_node_path6.posix.normalize(v), import_node_path6.posix.normalize(import_node_path6.posix.join(import_node_path6.posix.dirname(path), v)));
+    out2.push(import_node_path7.posix.normalize(v), import_node_path7.posix.normalize(import_node_path7.posix.join(import_node_path7.posix.dirname(path), v)));
   }
   return out2;
 }
@@ -49706,7 +49950,7 @@ async function execute(c, plan2, lost) {
             }
           }
           wrote = true;
-        }
+        } else if (i.live && h.unchangedFiles) r.unchanged = h.unchangedFiles(i.live);
         r.resourceId = id;
       }
       r.action = i.action;
@@ -49902,18 +50146,23 @@ async function startRun(client, a) {
       ...a.configOverrides && Object.keys(a.configOverrides).length ? { configOverrides: a.configOverrides } : {},
       ...a.ci ? { ciContext: a.ci.ctx } : {}
     },
-    transportRetries: 3
+    transportRetries: 3,
+    // not `signal`: an in-flight start is awaited (its run id is needed to cancel it); only a 429 wait is cut
+    throttleSignal: a.abortSignal
   });
   return { runId: started.data.runId, status: started.data.status, reportUrl: `${a.consoleBase}/runs/${started.data.runId}` };
 }
 async function waitForRun(client, state, o) {
-  const sleep = o.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
+  const sleep = o.sleep ?? ((ms) => delay(ms, o.signal));
   const now = o.now ?? Date.now;
   const deadline = now() + o.timeoutMinutes * 6e4;
-  while (!TERMINAL.has(state.status ?? "")) {
+  while (!TERMINAL.has(state.status ?? "") && !o.signal?.aborted) {
     if (now() >= deadline) throw new ApiError(`timed out after ${o.timeoutMinutes} min waiting for run ${state.runId} (status ${state.status})`, 0);
-    await sleep(POLL_MS2);
-    const d2 = (await client.request("GET", `/v1/runs/${state.runId}`, { transportRetries: 3 })).data;
+    await orAbort(sleep(POLL_MS2), o.signal);
+    if (o.signal?.aborted) return;
+    const reply = await orAbort(client.request("GET", `/v1/runs/${state.runId}`, { transportRetries: 3, signal: o.signal }), o.signal);
+    if (!reply || o.signal?.aborted) return;
+    const d2 = reply.data;
     state.status = d2.status;
     state.failureExplanation = d2.failureExplanation ?? null;
     state.criteria = (d2.criteria ?? []).map((c) => ({
@@ -49926,6 +50175,41 @@ async function waitForRun(client, state, o) {
 }
 var runErrorKind = (e) => e instanceof ConfigError || e instanceof ApiError && e.isConfigError && e.code !== "RUN_START_BLOCKED" ? "config" : "api";
 var runExitCode = (f) => f.config ? 2 : f.api ? 3 : f.gated ? 1 : 0;
+var CANCEL_TIMEOUT_MS = 5e3;
+async function bounded(call2) {
+  const ac = new AbortController();
+  let timer;
+  const late = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      reject(new ApiError("timed out", 0));
+      ac.abort();
+    }, CANCEL_TIMEOUT_MS);
+    timer.unref?.();
+  });
+  try {
+    return await Promise.race([call2(ac.signal), late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+async function cancelRun(client, state) {
+  if (TERMINAL.has(state.status ?? "")) return true;
+  try {
+    const reply = await bounded((signal) => client.request("POST", `/v1/runs/${state.runId}/cancel`, { body: { mode: "graceful", reason: "CI job aborted" }, signal }));
+    const status = reply.data?.status ?? "";
+    state.status = TERMINAL.has(status) ? status : "cancelled";
+    return true;
+  } catch {
+    try {
+      const { status } = (await bounded((signal) => client.request("GET", `/v1/runs/${state.runId}`, { signal }))).data;
+      if (!TERMINAL.has(status)) return false;
+      state.status = status;
+      return true;
+    } catch {
+      return false;
+    }
+  }
+}
 
 // ../packages/cli/src/core/selectors.ts
 async function resolveSelectors(client, s) {
@@ -50004,14 +50288,14 @@ async function runTests(o) {
   const tags2 = o.tags ?? [];
   const selectorsOnly = (ids.length > 0 || tags2.length > 0 || uriErrors.length > 0) && !files?.length && !keys.length;
   let rows = [];
-  let ci;
+  let ci2;
   let client;
   if (selectorsOnly) {
-    ({ ci, client } = await prepare({ ...o, useLedger: false }));
+    ({ ci: ci2, client } = await prepare({ ...o, useLedger: false }));
   } else {
     const eo = { ...o, files, project: o.project ?? o.projectId, useLedger: o.useLedger ?? false, runSelect: { keys, closure: !o.noApply } };
     const out2 = o.noApply ? await planResources(eo) : await applyResources(eo);
-    ({ ci, client } = out2.ctx);
+    ({ ci: ci2, client } = out2.ctx);
     const live = new Map(out2.plan.items.map((i) => [`${i.doc.kind}/${i.doc.key}`, i]));
     rows = out2.results.filter((r) => r.error || !r.kind || r.kind === "test").map((r) => {
       const row2 = { ...r, ...blankRun(), source: "file" };
@@ -50043,26 +50327,52 @@ async function runTests(o) {
   let config3 = false;
   let api2 = false;
   let gated = false;
-  for (const r of rows) {
-    if (r.error) {
-      if (r.errorKind === "config") config3 = true;
-      else api2 = true;
-      continue;
+  const abort = o.wait ? o.armAbort?.() : void 0;
+  const signal = abort?.signal;
+  const mine = [];
+  try {
+    for (const r of rows) {
+      if (r.error) {
+        if (r.errorKind === "config") config3 = true;
+        else api2 = true;
+        continue;
+      }
+      if (signal?.aborted) {
+        fail(r, "api", "aborted");
+        continue;
+      }
+      try {
+        o.log(`starting ${r.name}`);
+        Object.assign(r, await startRun(client, { testId: r.testId, keyName: r.source && r.source !== "file" ? `${r.name ?? r.file}-${r.testId}` : r.name ?? r.file, ci: ci2, configOverrides: o.configOverrides, consoleBase, abortSignal: signal }));
+        mine.push(r);
+        o.log(`started ${r.name} -> run ${r.runId}`);
+        if (o.wait) await waitForRun(client, r, { ...o, signal });
+        if (signal?.aborted) continue;
+        r.passed = r.status === "passed";
+        if (o.wait && o.failOn === "criteria" && !r.passed) gated = true;
+        o.log(`run ${r.runId} ${r.status}`);
+      } catch (e) {
+        const cut = signal?.aborted && !r.runId && e.status === 429;
+        const kind = cut ? "api" : runErrorKind(e);
+        fail(r, kind, cut ? "aborted" : client.scrub(`${r.file}: ${e.message}`));
+        if (kind === "config") config3 = true;
+        else api2 = true;
+        o.log(`failed ${r.error}`);
+      }
     }
-    try {
-      Object.assign(r, await startRun(client, { testId: r.testId, keyName: r.source && r.source !== "file" ? `${r.name ?? r.file}-${r.testId}` : r.name ?? r.file, ci, configOverrides: o.configOverrides, consoleBase }));
-      o.log(`started ${r.name} -> run ${r.runId}`);
-      if (o.wait) await waitForRun(client, r, o);
-      r.passed = r.status === "passed";
-      if (o.wait && o.failOn === "criteria" && !r.passed) gated = true;
-      o.log(`run ${r.runId} ${r.status}`);
-    } catch (e) {
-      const kind = runErrorKind(e);
-      fail(r, kind, client.scrub(`${r.file}: ${e.message}`));
-      if (kind === "config") config3 = true;
-      else api2 = true;
-      o.log(`failed ${r.error}`);
+    if (signal?.aborted) {
+      await Promise.all(
+        mine.map(async (r) => {
+          const settled = await cancelRun(client, r);
+          r.passed = r.status === "passed";
+          if (!settled) fail(r, "api", `cancel failed or unconfirmed, run may still be running: ${r.reportUrl}`);
+          o.log(settled ? `run ${r.runId} ${r.status}` : r.error);
+        })
+      );
+      return { results: rows, exitCode: 3, aborted: true };
     }
+  } finally {
+    abort?.disarm();
   }
   return { results: rows, exitCode: runExitCode({ config: config3, api: api2, gated }) };
 }
@@ -50108,8 +50418,8 @@ function durationMs(v, flag2) {
 }
 
 // ../packages/cli/src/commands/action.ts
-var import_node_fs3 = require("node:fs");
-var import_node_path7 = require("node:path");
+var import_node_fs4 = require("node:fs");
+var import_node_path8 = require("node:path");
 
 // ../packages/cli/src/core/engine/render.ts
 var OUTPUT_SCHEMA_VERSION = "1.1";
@@ -50941,7 +51251,7 @@ async function followCursor(client, path, first) {
   return out2;
 }
 function readJson(ctx, text2) {
-  const src = text2.startsWith("@") ? (0, import_node_fs3.readFileSync)((0, import_node_path7.resolve)(ctx.str("root") ?? ctx.deps.cwd ?? process.cwd(), text2.slice(1)), "utf8") : text2;
+  const src = text2.startsWith("@") ? (0, import_node_fs4.readFileSync)((0, import_node_path8.resolve)(ctx.str("root") ?? ctx.deps.cwd ?? process.cwd(), text2.slice(1)), "utf8") : text2;
   try {
     return JSON.parse(src);
   } catch {
@@ -51041,8 +51351,8 @@ function actionCommand(verb, rows = RESOURCES) {
 var ACTION_COMMANDS = actionVerbs().map((v) => actionCommand(v));
 
 // ../packages/cli/src/commands/api.ts
-var import_node_fs4 = require("node:fs");
-var import_node_path8 = require("node:path");
+var import_node_fs5 = require("node:fs");
+var import_node_path9 = require("node:path");
 var METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"];
 var api = {
   name: "api",
@@ -51054,7 +51364,7 @@ var api = {
     let body9;
     const data3 = ctx.str("data");
     if (data3 !== void 0) {
-      const text2 = data3.startsWith("@") ? (0, import_node_fs4.readFileSync)((0, import_node_path8.resolve)(ctx.str("root") ?? ctx.deps.cwd ?? process.cwd(), data3.slice(1)), "utf8") : data3;
+      const text2 = data3.startsWith("@") ? (0, import_node_fs5.readFileSync)((0, import_node_path9.resolve)(ctx.str("root") ?? ctx.deps.cwd ?? process.cwd(), data3.slice(1)), "utf8") : data3;
       try {
         body9 = JSON.parse(text2);
       } catch {
@@ -51123,6 +51433,93 @@ var plan = {
     else ctx.out(`${renderPlan(p.plan, p.ctx.redact)}
 `);
     return code;
+  }
+};
+
+// ../packages/cli/src/commands/ci.ts
+var import_node_fs6 = require("node:fs");
+var import_node_path10 = require("node:path");
+var SECRET_ENV = { "api-key": "MAXOPERF_API_KEY", "account-id": "MAXOPERF_ACCOUNT_ID", "github-token": "MAXOPERF_GITHUB_TOKEN" };
+var CI_PARAM_KEYS = (() => {
+  const keys = /* @__PURE__ */ new Set(["schemaVersion", "junit"]);
+  readInputs((k) => {
+    if (!(k in SECRET_ENV)) keys.add(k);
+    return "";
+  });
+  return keys;
+})();
+var failure = (command, exitCode, message) => ({
+  schemaVersion: "1.0",
+  command,
+  exitCode,
+  passed: false,
+  results: [],
+  testId: "",
+  runId: "",
+  status: "",
+  reportUrl: "",
+  output: "",
+  message,
+  cliSchemaVersion: ""
+});
+function readParams(path) {
+  let doc;
+  try {
+    doc = JSON.parse((0, import_node_fs6.readFileSync)(path, "utf8"));
+  } catch (e) {
+    throw new Error(`cannot read params file: ${e.message}`);
+  }
+  if (!doc || typeof doc !== "object" || Array.isArray(doc) || Object.values(doc).some((v) => typeof v !== "string")) throw new Error("params file must be a flat object of strings");
+  const params = doc;
+  if (!/^1\.\d+$/.test(params["schemaVersion"] ?? "")) throw new Error(`params schemaVersion must be 1.x (got ${JSON.stringify(params["schemaVersion"] ?? null)}); update @maxoperf/cli or the CI plugin`);
+  return params;
+}
+var ci = {
+  name: "ci",
+  usage: "maxoperf ci <params.json> --result <result.json> [--abort-file <file>]",
+  options: { result: { type: "string" }, "abort-file": { type: "string" } },
+  needsApi: false,
+  // checked here, so a missing key still writes a result file
+  async run(ctx) {
+    const [paramsPath] = ctx.positionals;
+    const resultPath = ctx.str("result");
+    if (!paramsPath || !resultPath) return ctx.fail(2, `usage: ${ci.usage}`);
+    const cwd = ctx.deps.cwd ?? process.cwd();
+    let command = "run";
+    let result;
+    let params;
+    let inputs;
+    try {
+      params = readParams((0, import_node_path10.resolve)(cwd, paramsPath));
+      command = params["command"] || "run";
+      for (const key of Object.keys(params)) if (!CI_PARAM_KEYS.has(key)) ctx.err(ctx.scrubbed(`warning: ci: unknown param '${key}' ignored
+`));
+      if (!ctx.env.MAXOPERF_API_KEY || !ctx.env.MAXOPERF_ACCOUNT_ID) throw new Error("MAXOPERF_API_KEY and MAXOPERF_ACCOUNT_ID are required");
+      inputs = readInputs((key) => {
+        if (key in SECRET_ENV) return ctx.env[SECRET_ENV[key]] ?? "";
+        return params[key] || (key === "api-base" ? ctx.env.MAXOPERF_API_BASE : "") || "";
+      });
+      const abortFile = ctx.str("abort-file");
+      const extra = inputs.command === "run" ? [...params["junit"] ? ["--junit", params["junit"]] : [], ...inputs.prComment ? ["--pr-comment"] : [], ...abortFile ? ["--abort-file", abortFile] : []] : [];
+      try {
+        result = await runFromInputs(inputs, { ...ctx.deps, cwd, runCli: ctx.runCli, env: ctx.env, stderr: ctx.err }, extra);
+      } catch (e) {
+        result = failure(command, 3, e.message);
+      }
+    } catch (e) {
+      result = failure(command, 2, e.message);
+    }
+    if (!result.results.length && result.message) ctx.err(`${ctx.scrubbed(result.message)}
+`);
+    try {
+      const path = (0, import_node_path10.resolve)(cwd, resultPath);
+      (0, import_node_fs6.mkdirSync)((0, import_node_path10.dirname)(path), { recursive: true });
+      (0, import_node_fs6.writeFileSync)(path, `${ctx.scrubbed(JSON.stringify(result, null, 2))}
+`);
+    } catch (e) {
+      return ctx.fail(result.exitCode || 2, `cannot write --result ${resultPath}: ${e.message}`);
+    }
+    return result.exitCode;
   }
 };
 
@@ -51292,8 +51689,8 @@ ${file3 ? `  file: ${file3}
 };
 
 // ../packages/cli/src/commands/files.ts
-var import_node_fs5 = require("node:fs");
-var import_node_path9 = require("node:path");
+var import_node_fs7 = require("node:fs");
+var import_node_path11 = require("node:path");
 var FILE_KINDS = ["test-file", "test-files", "file", "files"];
 async function testId(ctx, ref2) {
   if (!ref2) throw new ConfigError("a test name or id is needed");
@@ -51314,14 +51711,14 @@ var upload = {
     if (role !== "entrypoint" && role !== "test_asset") throw new ConfigError("--role must be entrypoint or test_asset");
     let bytes;
     try {
-      bytes = (0, import_node_fs5.readFileSync)((0, import_node_path9.resolve)(rootOf(ctx), path));
+      bytes = (0, import_node_fs7.readFileSync)((0, import_node_path11.resolve)(rootOf(ctx), path));
     } catch {
       throw new ConfigError(`cannot read ${path}`);
     }
     const id = await testId(ctx, ref2);
     const o = ctx.engine();
     const client = createClient({ apiBase: o.apiBase, apiKey: o.apiKey, accountId: o.accountFlag ?? o.accountId, fetchImpl: o.fetchImpl, sleep: o.sleep });
-    const filename = ctx.str("name") ?? (0, import_node_path9.basename)(path);
+    const filename = ctx.str("name") ?? (0, import_node_path11.basename)(path);
     const fileId = await uploadFile(client, id, bytes, filename, role);
     emitDoc(ctx, "upload", { kind: "test-file", testId: id, fileId, filename, bytes: bytes.length }, `uploaded ${filename} (${bytes.length} bytes) as ${fileId}`);
     return 0;
@@ -51338,10 +51735,10 @@ var download = {
     const c = await prepare({ ...ctx.engine(), useLedger: false });
     const presign = (await c.client.request("GET", `/v1/tests/${encodeURIComponent(id)}/files/${encodeURIComponent(fileId)}/download`)).data ?? {};
     if (!presign.url) throw new ApiError("the download route returned no url", 502);
-    const name4 = (0, import_node_path9.basename)(presign.filename ?? fileId);
-    const dir = (0, import_node_path9.resolve)(rootOf(ctx), ctx.str("out") ?? ".");
-    const dest = (0, import_node_path9.join)(dir, name4);
-    if ((0, import_node_fs5.existsSync)(dest) && !ctx.flag("force")) return ctx.fail(2, `${dest} exists: pass --force to overwrite`);
+    const name4 = (0, import_node_path11.basename)(presign.filename ?? fileId);
+    const dir = (0, import_node_path11.resolve)(rootOf(ctx), ctx.str("out") ?? ".");
+    const dest = (0, import_node_path11.join)(dir, name4);
+    if ((0, import_node_fs7.existsSync)(dest) && !ctx.flag("force")) return ctx.fail(2, `${dest} exists: pass --force to overwrite`);
     let res;
     try {
       res = await c.client.fetchImpl(presign.url);
@@ -51350,8 +51747,8 @@ var download = {
     }
     if (!res.ok) throw new ApiError(`download of '${name4}' failed: storage returned HTTP ${res.status}`, 502);
     const bytes = Buffer.from(await res.arrayBuffer());
-    (0, import_node_fs5.mkdirSync)(dir, { recursive: true });
-    (0, import_node_fs5.writeFileSync)(dest, bytes);
+    (0, import_node_fs7.mkdirSync)(dir, { recursive: true });
+    (0, import_node_fs7.writeFileSync)(dest, bytes);
     emitDoc(ctx, "download", { kind: "test-file", testId: id, fileId, path: dest, bytes: bytes.length }, `downloaded ${dest} (${bytes.length} bytes)`);
     return 0;
   }
@@ -51476,7 +51873,7 @@ ${s.snippet}
 };
 
 // ../packages/cli/src/commands/pull.ts
-var import_node_path10 = require("node:path");
+var import_node_path12 = require("node:path");
 
 // ../packages/cli/src/commands/assets.ts
 async function bytesAt(c, url2, what) {
@@ -51611,8 +52008,8 @@ var pull = {
       skipped.push(...r.skipped);
       files.push(...r.files);
     }
-    const outRel = (0, import_node_path10.relative)(o.root, (0, import_node_path10.resolve)(o.root, ctx.str("out") ?? ".")).split("\\").join("/");
-    const out2 = new DiskFileSource((0, import_node_path10.resolve)(o.root, ctx.str("out") ?? "."));
+    const outRel = (0, import_node_path12.relative)(o.root, (0, import_node_path12.resolve)(o.root, ctx.str("out") ?? ".")).split("\\").join("/");
+    const out2 = new DiskFileSource((0, import_node_path12.resolve)(o.root, ctx.str("out") ?? "."));
     const common2 = {};
     for (const f of ["workspace", "project"]) {
       const count2 = /* @__PURE__ */ new Map();
@@ -51623,7 +52020,7 @@ var pull = {
     await writeAssets(c, out2, files);
     for (const d2 of docs2) {
       const path = d2.path ?? `.maxoperf/${resolveKind(d2.kind)?.plural ?? d2.kind}/${d2.filename ?? `${d2.key}.yml`}`;
-      const repoPath = outRel ? import_node_path10.posix.join(outRel, path) : path;
+      const repoPath = outRel ? import_node_path12.posix.join(outRel, path) : path;
       const extra = [];
       if (d2.key !== deriveKey(repoPath)) extra.push(`key: ${d2.key}`);
       const dev = ["workspace", "project"].filter((f) => d2.placement?.[f] && d2.placement[f] !== common2[f]);
@@ -51659,10 +52056,10 @@ var exportCmd = {
     const d2 = r.data;
     const path = `.maxoperf/${resolveKind(d2.kind)?.plural ?? d2.kind}/${d2.filename}`;
     const outDir = ctx.str("out");
-    const repoPath = outDir ? import_node_path10.posix.join((0, import_node_path10.relative)(o.root, (0, import_node_path10.resolve)(o.root, outDir)).split("\\").join("/"), path) : path;
+    const repoPath = outDir ? import_node_path12.posix.join((0, import_node_path12.relative)(o.root, (0, import_node_path12.resolve)(o.root, outDir)).split("\\").join("/"), path) : path;
     const text2 = withModeline(d2.kind, inject(d2.yaml, d2.key !== deriveKey(repoPath) ? [`key: ${d2.key}`] : []));
     if (outDir) {
-      const dest = new DiskFileSource((0, import_node_path10.resolve)(o.root, outDir));
+      const dest = new DiskFileSource((0, import_node_path12.resolve)(o.root, outDir));
       await dest.write(path, text2);
       await writeAssets(a.ctx, dest, d2.files);
       ctx.out(`exported ${uri} -> ${repoPath}
@@ -51678,9 +52075,79 @@ var exportCmd = {
 };
 
 // ../packages/cli/src/commands/run.ts
+var import_node_fs8 = require("node:fs");
+var import_node_path13 = require("node:path");
+
+// ../packages/cli/src/core/junit.ts
+var FORBIDDEN = /[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
+var ENTITIES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;", "\n": "&#10;", "\r": "&#13;", "	": "&#9;" };
+var esc2 = (s) => s.replace(FORBIDDEN, "").replace(/[&<>"'\n\r\t]/g, (c) => ENTITIES[c]);
+function renderJunit(results, noWait) {
+  const suites = results.map((r) => {
+    const name4 = r.name ?? r.file;
+    const cases = r.criteria.map((c) => ({
+      name: c.label,
+      child: c.status === "breached" ? `<failure message="${esc2(`observed ${c.observedValue ?? "-"}, threshold ${c.threshold ?? "-"}`)}">${esc2(r.reportUrl ?? "")}</failure>` : ""
+    }));
+    const verdict = r.error ? `<error message="${esc2(r.error)}"/>` : noWait ? "<skipped/>" : r.passed ? "" : `<failure message="${esc2(r.status ?? "not run")}"/>`;
+    cases.push({ name: "run verdict", child: verdict });
+    const count2 = (tag) => cases.filter((c) => c.child.startsWith(`<${tag}`)).length;
+    return [
+      `  <testsuite name="${esc2(name4)}" tests="${cases.length}" failures="${count2("failure")}" errors="${count2("error")}" skipped="${count2("skipped")}">`,
+      ...cases.map((c) => {
+        const open2 = `    <testcase classname="${esc2(`maxoperf.${name4}`)}" name="${esc2(c.name)}"`;
+        return c.child ? `${open2}>
+      ${c.child}
+    </testcase>` : `${open2}/>`;
+      }),
+      "  </testsuite>"
+    ].join("\n");
+  });
+  return ['<?xml version="1.0" encoding="UTF-8"?>', "<testsuites>", ...suites, "</testsuites>", ""].join("\n");
+}
+
+// ../packages/cli/src/commands/run.ts
+function abortHandling(ctx, abortFile) {
+  return () => {
+    const proc = ctx.deps.proc ?? process;
+    const now = ctx.deps.now ?? Date.now;
+    const ac = new AbortController();
+    const abort = (why) => {
+      if (ac.signal.aborted) return;
+      ctx.err(`${why}: aborting, cancelling the runs this job started
+`);
+      ac.abort();
+    };
+    let firstSigint;
+    const onSigint = () => {
+      const at3 = now();
+      if (firstSigint !== void 0 && at3 - firstSigint > 1e3) return void proc.exit(3);
+      firstSigint ??= at3;
+      abort("SIGINT");
+    };
+    const onSigterm = () => abort("SIGTERM");
+    const checkFile = () => {
+      if (abortFile && (0, import_node_fs8.existsSync)(abortFile)) abort("abort file");
+    };
+    proc.on("SIGINT", onSigint);
+    proc.on("SIGTERM", onSigterm);
+    checkFile();
+    const timer = abortFile ? setInterval(checkFile, 1e3) : void 0;
+    timer?.unref();
+    return {
+      signal: ac.signal,
+      disarm: () => {
+        clearInterval(timer);
+        if (ac.signal.aborted) return;
+        proc.removeListener("SIGINT", onSigint);
+        proc.removeListener("SIGTERM", onSigterm);
+      }
+    };
+  };
+}
 var run = {
   name: "run",
-  usage: "maxoperf run [paths... | maxoperf://test/<key|name:N|id:ID> | -f <path|glob>...] [--test-id ID]... [--tag T]... [--no-apply] [apply flags] [--config KEY=VALUE]... [--no-wait] [--fail-on criteria|never] [--timeout 60]",
+  usage: "maxoperf run [paths... | maxoperf://test/<key|name:N|id:ID> | -f <path|glob>...] [--test-id ID]... [--tag T]... [--no-apply] [apply flags] [--config KEY=VALUE]... [--no-wait] [--fail-on criteria|never] [--timeout 60] [--junit <path>] [--pr-comment] [--abort-file <path>] [--no-cancel-on-abort]",
   options: {
     ...FILE_OPTIONS,
     ...PLACEMENT_OPTIONS,
@@ -51692,7 +52159,11 @@ var run = {
     config: { type: "string", multiple: true },
     "no-wait": { type: "boolean" },
     "fail-on": { type: "string" },
-    timeout: { type: "string" }
+    timeout: { type: "string" },
+    junit: { type: "string" },
+    "pr-comment": { type: "boolean" },
+    "abort-file": { type: "string" },
+    "no-cancel-on-abort": { type: "boolean" }
   },
   async run(ctx) {
     const failOn = ctx.str("fail-on") ?? "criteria";
@@ -51709,11 +52180,32 @@ var run = {
     const all = [...o.files ?? [], ...ctx.list("paths")];
     const files = all.filter((f) => !f.startsWith("maxoperf://"));
     const testIds = [...ctx.list("test-id"), ...all.filter((f) => f.startsWith("maxoperf://"))];
-    const r = await runTests({ ...o, files: files.length ? files : void 0, testIds, tags: ctx.list("tag"), noApply: ctx.flag("no-apply"), configOverrides, wait: !ctx.flag("no-wait"), failOn, timeoutMinutes });
-    if (ctx.flag("json")) ctx.out(`${ctx.scrubbed(JSON.stringify({ schemaVersion: OUTPUT_SCHEMA_VERSION, command: "run", tests: r.results, exitCode: r.exitCode }, null, 2))}
+    const cwd = ctx.deps.cwd ?? process.cwd();
+    const wait = !ctx.flag("no-wait");
+    const abortFile = ctx.str("abort-file");
+    const armAbort = ctx.flag("no-cancel-on-abort") ? void 0 : abortHandling(ctx, abortFile && (0, import_node_path13.resolve)(cwd, abortFile));
+    const r = await runTests({ ...o, files: files.length ? files : void 0, testIds, tags: ctx.list("tag"), noApply: ctx.flag("no-apply"), configOverrides, wait, failOn, timeoutMinutes, armAbort });
+    let exitCode = r.exitCode;
+    const junit = ctx.str("junit");
+    if (junit && r.results.length) {
+      try {
+        const path = (0, import_node_path13.resolve)(cwd, junit);
+        (0, import_node_fs8.mkdirSync)((0, import_node_path13.dirname)(path), { recursive: true });
+        (0, import_node_fs8.writeFileSync)(path, ctx.scrubbed(renderJunit(r.results, !wait)));
+      } catch (e) {
+        ctx.err(`cannot write --junit ${junit}: ${e.message}
+`);
+        exitCode ||= 2;
+      }
+    }
+    if (ctx.flag("json")) ctx.out(`${ctx.scrubbed(JSON.stringify({ schemaVersion: OUTPUT_SCHEMA_VERSION, command: "run", tests: r.results, exitCode, ...r.aborted ? { aborted: true } : {} }, null, 2))}
 `);
     else printResults(ctx, r.results);
-    return r.exitCode;
+    if (ctx.flag("pr-comment") && r.results.length) {
+      await postCliPrComment({ env: ctx.env, root: o.root, results: r.results, fetchImpl: ctx.deps.fetchImpl, warn: (m2) => ctx.err(`warning: ${ctx.scrubbed(m2)}
+`) });
+    }
+    return exitCode;
   }
 };
 
@@ -51822,8 +52314,8 @@ var validate = {
 };
 
 // ../packages/cli/src/commands/registry.ts
-var COMMANDS = [apply, plan, validate, schema16, init, pull, exportCmd, describe, run, get5, del, api, upload, download, whoami, docs, skill, ...ACTION_COMMANDS];
-var findCommand = (name4, commands = COMMANDS) => commands.find((c) => c.name === name4 || c.aliases?.includes(name4));
+var COMMANDS2 = [apply, plan, validate, schema16, init, pull, exportCmd, describe, run, ci, get5, del, api, upload, download, whoami, docs, skill, ...ACTION_COMMANDS];
+var findCommand = (name4, commands = COMMANDS2) => commands.find((c) => c.name === name4 || c.aliases?.includes(name4));
 
 // ../packages/cli/src/cli.ts
 var ENV_HELP = `Env: MAXOPERF_API_KEY (required) MAXOPERF_ACCOUNT_ID (required) MAXOPERF_PROJECT_ID MAXOPERF_WORKSPACE_ID MAXOPERF_API_BASE
@@ -51833,12 +52325,12 @@ var usageOf = (commands) => `Usage:
 ${commands.map((c) => `  ${c.usage}`).join("\n")}
 
 ${ENV_HELP}`;
-async function main(argv, env, deps = {}, commands = COMMANDS) {
+async function main(argv, env, deps = {}, commands = COMMANDS2) {
   const out2 = deps.stdout ?? ((s) => process.stdout.write(s));
   const err = deps.stderr ?? ((s) => process.stderr.write(s));
-  const secret = env.MAXOPERF_API_KEY;
+  const hide = (text2) => scrub(scrub(text2, env.MAXOPERF_API_KEY), env.MAXOPERF_GITHUB_TOKEN?.trim());
   const fail2 = (code, msg) => {
-    err(`${scrub(msg, secret)}
+    err(`${hide(msg)}
 `);
     return code;
   };
@@ -51881,7 +52373,8 @@ ${usageOf(commands)}`);
     out: out2,
     err,
     fail: fail2,
-    scrubbed: (s) => scrub(s, secret),
+    runCli: (a, e, d2) => main(a, e, d2),
+    scrubbed: hide,
     str: str6,
     list: list4,
     flag: (n) => values[n] === true,
@@ -51900,7 +52393,7 @@ ${usageOf(commands)}`);
         fetchImpl: deps.fetchImpl,
         sleep: deps.sleep,
         now: deps.now,
-        log: (line) => err(`${scrub(line, secret)}
+        log: (line) => err(`${hide(line)}
 `),
         files: files.length ? files : void 0,
         target: str6("target"),
@@ -51938,126 +52431,6 @@ if (void 0 === module) {
   main(process.argv.slice(2), process.env).then((code) => exitWhenFlushed(code));
 }
 
-// src/inputs.ts
-var COMMANDS2 = ["run", "push", "apply", "plan", "export", "validate"];
-function parseKv(text2, input) {
-  const out2 = {};
-  text2.split(/\r?\n/).forEach((line, i) => {
-    if (!line.trim()) return;
-    const eq = line.indexOf("=");
-    const key = eq > 0 ? line.slice(0, eq).trim() : "";
-    if (!key) throw new Error(`${input} line ${i + 1}: expected KEY=VALUE`);
-    out2[key] = line.slice(eq + 1);
-  });
-  return out2;
-}
-var parseOverrides = (text2) => parseKv(text2, "config-overrides");
-function oneOf(name4, value2, allowed) {
-  if (!allowed.includes(value2)) throw new Error(`${name4} must be one of: ${allowed.join(" | ")} (got "${value2}")`);
-  return value2;
-}
-var lines = (s) => s.split(/\r?\n/).map((g) => g.trim()).filter(Boolean);
-var list3 = (s) => lines(s).flatMap((l) => l.startsWith("maxoperf://") ? [l] : l.split(",").map((x2) => x2.trim()).filter(Boolean));
-var bool2 = (s, dflt) => (s || String(dflt)).toLowerCase() === "true";
-function readInputs(getInput2) {
-  const timeoutMinutes = Number(getInput2("timeout-minutes") || "60");
-  if (!Number.isInteger(timeoutMinutes) || timeoutMinutes < 1) throw new Error("timeout-minutes must be a positive integer");
-  return {
-    apiKey: getInput2("api-key", { required: true }),
-    accountId: getInput2("account-id", { required: true }),
-    projectId: getInput2("project-id") || void 0,
-    command: oneOf("command", getInput2("command") || "run", COMMANDS2),
-    paths: [...lines(getInput2("paths")), ...lines(getInput2("tests"))],
-    testIds: list3(getInput2("test-ids")),
-    tags: list3(getInput2("tags")),
-    configOverrides: parseOverrides(getInput2("config-overrides")),
-    wait: bool2(getInput2("wait"), true),
-    failOn: oneOf("fail-on", getInput2("fail-on") || "criteria", ["criteria", "never"]),
-    timeoutMinutes,
-    prComment: bool2(getInput2("pr-comment"), false),
-    githubToken: getInput2("github-token"),
-    apiBase: (getInput2("api-base") || "https://app.maxoperf.com").replace(/\/+$/, ""),
-    target: getInput2("target") || void 0,
-    source: getInput2("source") || void 0,
-    workspaceId: getInput2("workspace-id") || void 0,
-    vars: parseKv(getInput2("vars"), "vars"),
-    noAdopt: bool2(getInput2("no-adopt"), false),
-    allowRestart: bool2(getInput2("allow-restart"), false),
-    lockTimeout: getInput2("lock-timeout") || void 0,
-    dryRun: bool2(getInput2("dry-run"), false),
-    prune: getInput2("prune") || void 0,
-    exitCode: bool2(getInput2("exit-code"), false),
-    noApply: bool2(getInput2("no-apply"), false),
-    kind: getInput2("kind") || void 0,
-    resource: getInput2("resource") || void 0
-  };
-}
-function buildArgv(i) {
-  const cmd = i.command;
-  const a = [cmd];
-  if (cmd === "export") a.push(...[i.kind, i.resource].filter((x2) => !!x2));
-  else for (const p of i.paths) a.push("-f", p);
-  const flag2 = (name4, on) => void (on && a.push(`--${name4}`));
-  const val2 = (name4, v) => void (v && a.push(`--${name4}`, v));
-  val2("target", i.target);
-  val2("source", i.source);
-  val2("workspace", i.workspaceId);
-  val2("project", i.projectId);
-  for (const [k, v] of Object.entries(i.vars)) a.push("--var", `${k}=${v}`);
-  flag2("no-adopt", i.noAdopt);
-  flag2("allow-restart", i.allowRestart);
-  val2("lock-timeout", i.lockTimeout);
-  val2("prune", i.prune);
-  flag2("dry-run", i.dryRun);
-  flag2("exit-code", i.exitCode);
-  flag2("no-apply", i.noApply);
-  for (const t of i.testIds) a.push("--test-id", t);
-  for (const t of i.tags) a.push("--tag", t);
-  if (cmd === "run") {
-    for (const [k, v] of Object.entries(i.configOverrides)) a.push("--config", `${k}=${v}`);
-    flag2("no-wait", !i.wait);
-    a.push("--fail-on", i.failOn, "--timeout", String(i.timeoutMinutes));
-  }
-  a.push("--api-base", i.apiBase);
-  if (cmd !== "export") a.push("--json");
-  return a;
-}
-
-// src/pr-comment.ts
-async function upsertStickyComment(a) {
-  const f = a.fetchImpl ?? fetch;
-  const base4 = `${a.apiUrl ?? process.env.GITHUB_API_URL ?? "https://api.github.com"}/repos/${a.repo}/issues`;
-  const call2 = (url2, method, body9) => f(url2, {
-    method,
-    headers: { Authorization: `Bearer ${a.token}`, Accept: "application/vnd.github+json", "Content-Type": "application/json" },
-    ...body9 ? { body: JSON.stringify(body9) } : {}
-  });
-  const skipped = () => {
-    (a.warn ?? (() => void 0))("pr-comment skipped: grant pull-requests: write");
-    return "skipped";
-  };
-  const text2 = `${a.marker}
-${a.body}`;
-  for (let page = 1; ; page++) {
-    const res = await call2(`${base4}/${a.prNumber}/comments?per_page=100&page=${page}`, "GET");
-    if (res.status === 403 || res.status === 404) return skipped();
-    if (!res.ok) throw new Error(`pr-comment: listing comments failed (HTTP ${res.status})`);
-    const rows = await res.json();
-    const hit = rows.find((c) => c.body?.startsWith(a.marker));
-    if (hit) {
-      const r2 = await call2(`${base4}/comments/${hit.id}`, "PATCH", { body: text2 });
-      if (r2.status === 403 || r2.status === 404) return skipped();
-      if (!r2.ok) throw new Error(`pr-comment: update failed (HTTP ${r2.status})`);
-      return "updated";
-    }
-    if (rows.length < 100) break;
-  }
-  const r = await call2(`${base4}/${a.prNumber}/comments`, "POST", { body: text2 });
-  if (r.status === 403 || r.status === 404) return skipped();
-  if (!r.ok) throw new Error(`pr-comment: create failed (HTTP ${r.status})`);
-  return "created";
-}
-
 // src/index.ts
 async function postPrComment(token, body9) {
   const env = process.env;
@@ -52065,7 +52438,7 @@ async function postPrComment(token, body9) {
     core2.info("pr-comment skipped: not a pull_request event");
     return;
   }
-  const prNumber = JSON.parse((0, import_node_fs6.readFileSync)(env.GITHUB_EVENT_PATH ?? "", "utf8")).pull_request?.number;
+  const prNumber = JSON.parse((0, import_node_fs9.readFileSync)(env.GITHUB_EVENT_PATH ?? "", "utf8")).pull_request?.number;
   if (!prNumber || !env.GITHUB_REPOSITORY) {
     core2.info("pr-comment skipped: no pull request number in the event payload");
     return;
@@ -52073,34 +52446,26 @@ async function postPrComment(token, body9) {
   const marker = `<!-- maxoperf-action:${env.GITHUB_WORKFLOW}:${env.GITHUB_JOB} -->`;
   await upsertStickyComment({ token, repo: env.GITHUB_REPOSITORY, prNumber, marker, body: body9, warn: core2.warning });
 }
-var REASON = { 1: "criteria not met", 2: "invalid configuration", 3: "API or network error", 4: "pending changes" };
-var asResult = (r) => ({ runId: null, status: null, criteria: [], failureExplanation: null, reportUrl: null, ...r, passed: r.passed ?? !r.error });
 async function run2() {
   try {
     const rawKey = core2.getInput("api-key", { required: true });
     core2.setSecret(rawKey);
     const i = readInputs(core2.getInput);
-    let stdout = "";
-    const stderr = [];
-    const exitCode = await main(buildArgv(i), { ...process.env, MAXOPERF_API_KEY: i.apiKey, MAXOPERF_ACCOUNT_ID: i.accountId }, {
+    const r = await runFromInputs(i, {
+      runCli: main,
+      env: process.env,
       cwd: process.env.GITHUB_WORKSPACE || process.cwd(),
       source: "action",
-      stdout: (s) => void (stdout += s),
-      stderr: (s) => {
-        stderr.push(s.trimEnd());
-        core2.info(s.trimEnd());
-      }
+      stderr: (s) => core2.info(s.trimEnd())
     });
-    let doc = {};
     try {
-      doc = JSON.parse(stdout);
+      JSON.parse(r.output);
     } catch {
-      if (stdout.trim()) core2.info(stdout.trimEnd());
+      if (r.output) core2.info(r.output);
     }
-    const results = (doc.tests ?? []).map(asResult);
     const markdown = `## MaxoPerf results
-${renderMarkdownSummary(results)}`;
-    if (results.length) {
+${renderMarkdownSummary(r.results)}`;
+    if (r.results.length) {
       await core2.summary.addRaw(markdown).write();
       if (i.prComment) {
         try {
@@ -52110,19 +52475,15 @@ ${renderMarkdownSummary(results)}`;
         }
       }
     }
-    const first = results[0];
-    core2.setOutput("results", JSON.stringify(results));
-    core2.setOutput("test-id", first?.testId ?? "");
-    core2.setOutput("run-id", first?.runId ?? "");
-    core2.setOutput("status", first?.status ?? "");
-    core2.setOutput("report-url", first?.reportUrl ?? "");
-    core2.setOutput("passed", String(results.length ? results.every((r) => r.passed) : i.command !== "run" && exitCode === 0));
-    core2.setOutput("schema-version", doc.schemaVersion ?? "");
-    if (i.command === "plan") core2.setOutput("plan", stdout.trim());
-    if (exitCode !== 0) {
-      const bad = results.filter((r) => r.error || !r.passed).map((r) => `${r.name ?? r.file}${r.error ? ` (${r.error})` : ` (${r.status ?? "not run"})`}`);
-      core2.setFailed(`MaxoPerf: ${REASON[exitCode] ?? `exit ${exitCode}`}: ${(bad.length ? bad : stderr.slice(-3)).join("; ")}`);
-    }
+    core2.setOutput("results", JSON.stringify(r.results));
+    core2.setOutput("test-id", r.testId);
+    core2.setOutput("run-id", r.runId);
+    core2.setOutput("status", r.status);
+    core2.setOutput("report-url", r.reportUrl);
+    core2.setOutput("passed", String(r.passed));
+    core2.setOutput("schema-version", r.cliSchemaVersion);
+    if (i.command === "plan") core2.setOutput("plan", r.output);
+    if (r.message) core2.setFailed(r.message);
   } catch (e) {
     core2.setFailed(e instanceof Error ? e.message : String(e));
   }
