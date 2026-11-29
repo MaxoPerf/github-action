@@ -34140,18 +34140,20 @@ var stepSource = external_exports.strictObject({
   text,
   guidance: guidance.optional(),
   pinned: locators.optional(),
-  edited: external_exports.boolean().optional()
+  edited: external_exports.boolean().optional(),
+  modeBy: external_exports.enum(["ai", "user"]).optional(),
+  modeReason: external_exports.string().min(1).max(300).optional(),
+  runtimeInstruction: text.optional()
 });
 var runtimeStep = external_exports.strictObject({
   id: external_exports.string().regex(/^[A-Za-z0-9_-]{1,128}$/),
   action: external_exports.literal("runtimeAi"),
   mode: external_exports.enum(["act", "assert"]),
   instruction: text,
-  source: stepSource
-}).refine((step) => step.instruction.trim() && step.source.text === step.instruction, {
-  path: ["instruction"],
-  message: "must match the original instruction"
-});
+  source: stepSource,
+  // The inactive compiled twin; the API validates it as a browser step.
+  compiled: external_exports.looseObject({ id: external_exports.string(), action: external_exports.string() }).optional()
+}).refine((step) => step.instruction.trim(), { path: ["instruction"], message: "must not be blank" });
 var bootstrapSteps = external_exports.array(external_exports.strictObject({
   id: external_exports.string(),
   action: external_exports.literal("go"),
@@ -34163,7 +34165,17 @@ var bootstrapSteps = external_exports.array(external_exports.strictObject({
 })).length(1);
 var label2 = external_exports.string().min(1).max(120).regex(/\S/);
 var bootstrapTransactions = external_exports.array(external_exports.strictObject({ id: external_exports.string(), label: label2, steps: bootstrapSteps })).length(1);
-var bootstrapModel = { browser: external_exports.enum(["Chrome", "Edge", "Firefox"]), scenarioLabel: label2.optional() };
+var bootstrapModel = {
+  browser: external_exports.enum(["Chrome", "Edge", "Firefox"]),
+  scenarioLabel: label2.optional(),
+  // The test-wide settings: activating a version reads them from the test, so the file must create the test with them.
+  defaultAddress: external_exports.string().max(8192).optional(),
+  timeoutSeconds: external_exports.number().optional(),
+  thinkTime: external_exports.string().max(32).optional(),
+  variables: external_exports.array(external_exports.strictObject({ name: external_exports.string(), value: external_exports.looseObject({ kind: external_exports.string() }) })).optional(),
+  directive: external_exports.string().min(1).max(2e3).optional(),
+  compileOnRun: external_exports.boolean().optional()
+};
 var aiStepBootstrap = external_exports.union([
   external_exports.strictObject({ ...bootstrapModel, version: external_exports.literal(1), steps: bootstrapSteps }),
   external_exports.strictObject({ ...bootstrapModel, version: external_exports.literal(2), transactions: bootstrapTransactions }),
@@ -34214,6 +34226,15 @@ var aiStepVersion = external_exports.strictObject({
         executionMode: d(
           external_exports.enum(["auto", "compiled", "runtime"]).optional(),
           "Execution mode requested by the author."
+        ),
+        scenarioId: d(external_exports.string().min(1).max(200).optional(), "Scenario containing the line. Defaults to the first."),
+        answers: d(
+          external_exports.array(external_exports.strictObject({
+            questionId: d(external_exports.string().min(1).max(128), "Compiler question that was answered."),
+            optionId: d(external_exports.string().min(1).max(128), "Chosen option."),
+            label: d(external_exports.string().min(1).max(500), "Chosen option text.")
+          })).max(5).optional(),
+          "Answers the author gave to compiler questions."
         )
       })
     ).min(1).max(200),
@@ -34253,7 +34274,19 @@ var aiStepVersion = external_exports.strictObject({
         runtimeReason: d(
           external_exports.enum(["fresh_visual_judgment", "requested_runtime"]).optional(),
           "Why the line uses Runtime AI."
-        )
+        ),
+        question: d(
+          external_exports.strictObject({
+            id: d(external_exports.string().min(1).max(128), "Question identifier."),
+            prompt: d(external_exports.string().min(1).max(1e3), "Decision the compiler needs."),
+            options: d(
+              external_exports.array(external_exports.strictObject({ id: d(external_exports.string().min(1).max(128), "Option identifier."), label: d(external_exports.string().min(1).max(500), "Option text.") })).min(2).max(4),
+              "Choices offered."
+            )
+          }).optional(),
+          "Open compiler question of a failed line."
+        ),
+        note: d(external_exports.string().min(1).max(1e3).optional(), "Compiler decision summary.")
       })
     ).min(1).max(200),
     "Authoring results, one per source line."
@@ -34406,7 +34439,7 @@ var v18 = {
 var v1_default8 = v18;
 
 // ../packages/resource-schemas/src/kinds/test/index.ts
-var entry8 = { ...defineKind("test", { 1: v1_default8 }), schemaVersion: "1.4.0" };
+var entry8 = { ...defineKind("test", { 1: v1_default8 }), schemaVersion: "1.5.0" };
 
 // ../packages/resource-schemas/src/kinds/virtual-service/v1.ts
 var NO_MATCH_POLICIES = ["passthrough", "respond", "reject", "notFound"];
@@ -37874,6 +37907,16 @@ function scrub(text2, secret) {
   return out2;
 }
 var MAX_429_RETRIES = 5;
+function lineErrors(details) {
+  const rows = details?.lineResults;
+  if (!Array.isArray(rows)) return "";
+  const errors = rows.flatMap(
+    (r) => typeof r?.error === "string" ? [`${String(r.lineId).slice(0, 20)}: ${r.error.replace(/\s+/g, " ").slice(0, 200)}`] : []
+  );
+  if (!errors.length) return "";
+  const more = errors.length > 10 ? `; and ${errors.length - 10} more` : "";
+  return `line errors (fix these lines before compiling again): ${errors.slice(0, 10).join("; ")}${more}`;
+}
 function problemMessage(status, body9) {
   const b = body9 && typeof body9 === "object" ? body9 : {};
   const code = typeof b.code === "string" ? b.code : typeof b.title === "string" && /^[A-Z][A-Z0-9_]+$/.test(b.title) ? b.title : void 0;
@@ -37888,7 +37931,8 @@ function problemMessage(status, body9) {
   const reason = typeof sbr === "string" ? sbr : [sbrObj.reason, sbrObj.summary].filter((v) => typeof v === "string" && v.length > 0).join(" \u2014 ");
   const extras = [
     Array.isArray(d2.missing) && d2.missing.length ? `missing: ${d2.missing.join(", ")}` : "",
-    reason ? `startBlockedReason: ${reason}` : ""
+    reason ? `startBlockedReason: ${reason}` : "",
+    lineErrors(d2)
   ].filter(Boolean);
   return {
     message: `HTTP ${status}${code ? ` ${code}` : ""}${detail ? ` \u2014 ${detail}` : ""}${extras.length ? ` (${extras.join("; ")})` : ""}`,
@@ -45592,7 +45636,7 @@ var DATA_EOF_CAPABILITY_REGISTRY = {
   playwright: { status: "unsupported", reason: "Playwright scripts have no generic uploaded-script data cursor contract." },
   robot: { status: "unsupported", reason: "Robot Framework has no maintained structural data patcher." },
   scalable: { status: "unsupported", reason: "The scalable wrapper does not identify a patchable underlying artifact." },
-  selenium: { status: "unsupported", reason: "Selenium scripts have no generic uploaded-script data cursor contract." },
+  selenium: { status: "unsupported", reason: "Uploaded Selenium scripts have no generic data cursor contract. Only tests built in the browser builder get dataset rows and end-of-file control." },
   siege: { status: "unsupported", reason: "Siege has no standard per-user EOF hook." },
   taurus: { status: "delegated", reason: "Generic Taurus configuration did not resolve to one patchable underlying executor." },
   testng: { status: "unsupported", reason: "TestNG has no standard dataset-consumption lifecycle." },
@@ -45654,6 +45698,10 @@ var INTERACTIVE_HTTP_LIMITS = {
   maxExtractsPerRequest: 20,
   maxExtractPathLength: 512
 };
+
+// ../packages/test-config/src/interactive-browser-step-modes.ts
+var RUNTIME_CAPABLE = /* @__PURE__ */ new Set(["click", "assertText", "assertTitle", "assertPageContains", "assertValue", "assertEval"]);
+var isRuntimeCapableAction = (action) => RUNTIME_CAPABLE.has(action);
 
 // ../packages/test-config/src/browser-action-catalog.ts
 var RUNTIME_AI_BROWSER_ACTION = {
@@ -46101,7 +46149,11 @@ var BROWSER_STEP_SOURCE_LIMITS = {
   lineIdPattern: /^[A-Za-z0-9_-]{1,64}$/,
   textMax: 2e3,
   guidanceMax: 10,
-  guidanceTextMax: 500
+  guidanceTextMax: 500,
+  modeReasonMax: 300,
+  directiveMax: 2e3,
+  noteMax: 1e3,
+  answersMax: 5
 };
 var LEGACY_BROWSERS = /* @__PURE__ */ new Set(["Chrome", "Firefox", "Edge", "Safari"]);
 var WRITE_BROWSERS = /* @__PURE__ */ new Set(["Chrome", "Firefox", "Edge"]);
@@ -46144,16 +46196,12 @@ function isValidDuration(value2) {
   }
   return DURATION_PATTERN.test(value2);
 }
-function validateStepValue(value2, path, errors, allowDependency = false) {
+function validateStepValue(value2, path, errors) {
   if (!isPlainObject2(value2) || typeof value2["kind"] !== "string") {
     errors.push({ path, message: "value must be a literal, secret or config reference" });
     return void 0;
   }
   if (value2["kind"] === "dependency") {
-    if (!allowDependency) {
-      errors.push({ path, message: "dependency reference only allowed in go/openWindow URL" });
-      return void 0;
-    }
     const result = validateDependencyRef(value2);
     if (!result.ok) {
       errors.push({ path, message: result.error });
@@ -46334,7 +46382,7 @@ function validateChildSteps(raw, path, depth, errors, stepCount) {
 }
 function validateStepSource(raw, strict3 = false) {
   if (!isPlainObject2(raw)) return void 0;
-  if (strict3 && Object.keys(raw).some((key) => !["lineId", "text", "guidance", "pinned", "edited"].includes(key))) {
+  if (strict3 && Object.keys(raw).some((key) => !["lineId", "text", "guidance", "pinned", "edited", "modeBy", "modeReason", "runtimeInstruction"].includes(key))) {
     return void 0;
   }
   const L = BROWSER_STEP_SOURCE_LIMITS;
@@ -46361,6 +46409,13 @@ function validateStepSource(raw, strict3 = false) {
   }
   if (typeof raw["edited"] === "boolean") source2.edited = raw["edited"];
   else if (strict3 && raw["edited"] !== void 0) return void 0;
+  if (raw["modeBy"] === "ai" || raw["modeBy"] === "user") source2.modeBy = raw["modeBy"];
+  else if (strict3 && raw["modeBy"] !== void 0) return void 0;
+  for (const [key, max] of [["modeReason", L.modeReasonMax], ["runtimeInstruction", L.textMax]]) {
+    const value2 = raw[key];
+    if (typeof value2 === "string" && value2.trim() && value2.length <= max) source2[key] = value2;
+    else if (strict3 && value2 !== void 0) return void 0;
+  }
   return source2;
 }
 function validateStep(raw, path, depth, errors, stepCount) {
@@ -46401,7 +46456,7 @@ function validateStepCore(raw, path, depth, errors, stepCount) {
   switch (raw["action"]) {
     case "go": {
       const url2 = validateNonEmptyLiteralStepValue(
-        validateStepValue(raw["url"], `${path}.url`, errors, true),
+        validateStepValue(raw["url"], `${path}.url`, errors),
         `${path}.url`,
         errors,
         "url"
@@ -46410,7 +46465,7 @@ function validateStepCore(raw, path, depth, errors, stepCount) {
     }
     case "openWindow": {
       const target = validateNonEmptyLiteralStepValue(
-        validateStepValue(raw["target"], `${path}.target`, errors, true),
+        validateStepValue(raw["target"], `${path}.target`, errors),
         `${path}.target`,
         errors,
         "target"
@@ -46591,7 +46646,7 @@ function validateStepCore(raw, path, depth, errors, stepCount) {
         errors.push({ path: `${path}.action`, message: RUNTIME_AI_UNSUPPORTED });
         return void 0;
       }
-      const extra = Object.keys(raw).find((key) => !["id", "action", "mode", "instruction", "source"].includes(key));
+      const extra = Object.keys(raw).find((key) => !["id", "action", "mode", "instruction", "source", "compiled"].includes(key));
       if (extra !== void 0) {
         errors.push({ path: `${path}.${extra}`, message: "unknown runtime AI field" });
         return void 0;
@@ -46610,12 +46665,22 @@ function validateStepCore(raw, path, depth, errors, stepCount) {
         return void 0;
       }
       const source2 = validateStepSource(raw["source"], true);
-      if (source2?.text !== instruction) {
-        errors.push({ path: `${path}.source`, message: "runtime AI source must contain the original instruction and valid provenance" });
+      if (!source2) {
+        errors.push({ path: `${path}.source`, message: "runtime AI source must contain the original line and valid provenance" });
         return void 0;
       }
+      let compiled;
+      if (raw["compiled"] !== void 0) {
+        const twin = validateStep(raw["compiled"], `${path}.compiled`, depth, errors, { total: 0 });
+        if (!twin) return void 0;
+        if (twin.id !== id || ["if", "loop", "foreach", "loopOverData"].includes(twin.action) || !isRuntimeCapableAction(twin.action) || mode2 === "act" !== (twin.action === "click")) {
+          errors.push({ path: `${path}.compiled`, message: "runtime AI compiled step must be a runtime-capable leaf with the same ID and mode" });
+          return void 0;
+        }
+        compiled = twin;
+      }
       runtimeIds.add(id);
-      return { id, action: "runtimeAi", mode: mode2, instruction, source: source2 };
+      return { id, action: "runtimeAi", mode: mode2, instruction, source: source2, ...compiled ? { compiled } : {} };
     }
     case "scriptEval": {
       const code = validateStringField(raw["code"], `${path}.code`, errors, "code");
@@ -46812,6 +46877,13 @@ function validateInteractiveBrowserModel(input, options) {
       }
     }
   }
+  const directive = input["directive"];
+  if (directive !== void 0 && (typeof directive !== "string" || directive.length > BROWSER_STEP_SOURCE_LIMITS.directiveMax)) {
+    errors.push({ path: "directive", message: `directive must be at most ${BROWSER_STEP_SOURCE_LIMITS.directiveMax} characters` });
+  }
+  if (input["compileOnRun"] !== void 0 && typeof input["compileOnRun"] !== "boolean") {
+    errors.push({ path: "compileOnRun", message: "compileOnRun must be a boolean" });
+  }
   const stepCount = {
     total: 0,
     runtimeIds: options?.allowRuntimeAi === true ? /* @__PURE__ */ new Set() : void 0
@@ -46897,7 +46969,9 @@ function validateInteractiveBrowserModel(input, options) {
     ...typeof input["defaultAddress"] === "string" && input["defaultAddress"].length > 0 ? { defaultAddress: input["defaultAddress"] } : {},
     ...input["timeoutSeconds"] !== void 0 ? { timeoutSeconds: Number(input["timeoutSeconds"]) } : {},
     ...typeof input["thinkTime"] === "string" && input["thinkTime"].length > 0 ? { thinkTime: input["thinkTime"] } : {},
-    ...variables !== void 0 && variables.length > 0 ? { variables } : {}
+    ...variables !== void 0 && variables.length > 0 ? { variables } : {},
+    ...typeof directive === "string" && directive.trim() ? { directive } : {},
+    ...input["compileOnRun"] === true ? { compileOnRun: true } : {}
   };
   return warnings2.length > 0 ? { ok: true, value: model, warnings: warnings2 } : { ok: true, value: model };
 }
@@ -47379,7 +47453,7 @@ var intentBody = (f) => ({
 var compileBody = (f) => {
   if (f["guidance"] !== void 0 && f["recompile-line-id"] === void 0) throw new ConfigError("--guidance needs --recompile-line-id (AI_STEPS_GUIDANCE_REQUIRES_LINE)");
   if (f["activate"] === true && f["keep-inactive"] === true) throw new ConfigError("--activate and --keep-inactive are mutually exclusive");
-  return { testId: str3(f, "test-id"), text: str3(f, "lines"), lineId: str3(f, "recompile-line-id"), guidance: flagJson(f, "guidance"), activate: f["keep-inactive"] === true ? false : f["activate"] };
+  return { testId: str3(f, "test-id"), text: str3(f, "lines"), lineId: str3(f, "recompile-line-id"), guidance: flagJson(f, "guidance"), activate: f["keep-inactive"] === true ? false : f["activate"], scenarioId: str3(f, "scenario-id"), replaceManualSteps: f["replace-manual-steps"], answers: flagJson(f, "answers") };
 };
 var COMPILE_FLAGS = {
   "test-id": { required: true },
@@ -47387,7 +47461,10 @@ var COMPILE_FLAGS = {
   "recompile-line-id": {},
   guidance: { type: "json" },
   activate: { type: "boolean" },
-  "keep-inactive": { type: "boolean" }
+  "keep-inactive": { type: "boolean" },
+  "scenario-id": {},
+  "replace-manual-steps": { type: "boolean" },
+  answers: { type: "json" }
 };
 var BROWSERS2 = { browsers: { type: "json", body: "browsers", required: true } };
 var browserAi = [
