@@ -93,10 +93,52 @@ Test kinds and scenarios (each declares an explicit `key:`; the first line is th
 | [`browser-selenium.yml`](tests/browser-selenium.yml) | Browser test, Selenium, several browsers |
 | [`builder-http.yml`](tests/builder-http.yml) | Builder test: HTTP request model kept in git |
 | [`builder-browser.yml`](tests/builder-browser.yml) | Builder test: browser steps kept in git |
+| [`builder-browser-ai-version.yml`](tests/builder-browser-ai-version.yml) | AI-step snapshot with an authored Runtime AI assertion |
 | [`vario-perf-mix.yml`](tests/vario-perf-mix.yml) | Vario master mixing tests (`members` as URIs) |
 | [`vario-perf-eux.yml`](tests/vario-perf-eux.yml) | Vario master with an end-user-experience probe |
 | [`test-with-attachments.yml`](tests/test-with-attachments.yml) | Schedules, notification rules, dependencies, data bindings, virtual services, EUX probe |
 | [`test-secrets-config.yml`](tests/test-secrets-config.yml) | Config and secret bindings by URI, with an aliased env name |
+
+A file with `aiStepVersion` uses `schemaVersion: '1.2'` and `type: browser-ai-version`.
+MaxoPerf stores it as a single test. Older CLI and Action releases reject this file type, so use a
+release that supports AI-step snapshots.
+
+Use the Action's `command: apply` to create the browser test from `browserSteps` and save
+`aiStepVersion` for review. With `aiStepVersion`, `browserSteps` is creation data and must contain
+one `go` step with a literal HTTP(S) URL. A file without `browserSteps` requires an existing
+interactive browser test. Exports include creation data when the saved version begins with a
+literal navigation.
+
+Apply preserves the destination's active model and imports new snapshots as inactive versions.
+To import only a snapshot into an existing test, run
+`maxoperf import-step-version test TEST_ID --file examples/tests/builder-browser-ai-version.yml`.
+
+### Approve and activate the imported version
+
+After the Action applies the file, use the CLI with a credential that has test editor access.
+Set `TEST_ID` and `VERSION_ID` to the destination test and the imported version you want to review.
+
+```bash
+maxoperf step-version test "$TEST_ID" "$VERSION_ID"
+maxoperf runtime-ai-authorization test "$TEST_ID"
+```
+
+Review the authorization response and confirm the decision limit, evidence policy, mode, and
+origin before granting approval. The example uses policy version 1 and grants assertions only
+at the storefront origin. Replace the example origin with the exact HTTP(S) origin used by your test.
+
+```bash
+maxoperf set-runtime-ai-authorization test "$TEST_ID" --yes --policy-version 1 \
+  --modes '["assert"]' --origins '["https://shop.example.test"]'
+maxoperf activate-step-version test "$TEST_ID" "$VERSION_ID"
+maxoperf runtime-ai-quote test "$TEST_ID" --json
+```
+
+When the quote returns bounds for the reviewed version, set `command: run`, point `paths` to
+the same test file, and set `no-apply: true`. The Action verifies that the declared version is
+active before starting the run. To see redacted outcomes and timings, use
+`maxoperf runtime-ai-results run RUN_ID`. To revoke approval, run the authorization command
+again with `--modes '[]' --origins '[]'`.
 
 ## Resource kinds
 

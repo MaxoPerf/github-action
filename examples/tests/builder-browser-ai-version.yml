@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://maxoperf.com/schemas/resources/v1/test.json
+# On first apply, browserSteps supplies the starting navigation for Visual storefront.
+# Apply saves aiStepVersion inactive. Approve and activate the reviewed version separately
+# using the CLI commands in the examples README.
+version: 1
+schemaVersion: '1.2'
+name: Visual storefront
+type: browser-ai-version
+testKind: browser
+authoringMode: interactive
+interactiveKind: browser
+loadProfile: { virtualUsers: 1, agentCount: 1, rampUpSeconds: 0, durationSeconds: 60 }
+locationPlan:
+  { rows: [{ kind: managed, cloudProvider: aws, region: us-east-1, runnerCount: 1, weight: 1 }] }
+browserSteps:
+  version: 3
+  browser: Chrome
+  scenarios:
+    - id: scn-1
+      label: main
+      transactions:
+        - id: txn-1
+          label: storefront
+          steps:
+            - { id: s1, action: go, url: { kind: literal, text: 'https://shop.example.test/' } }
+aiStepVersion:
+  driver: cloud
+  origin: compile
+  source:
+    - { lineId: L1, text: Open https://shop.example.test/, executionMode: compiled }
+    - { lineId: L2, text: The main cover shows a family and pets, executionMode: runtime }
+  lineResults:
+    - { lineId: L1, status: native, stepIds: [s1], executionMode: compiled }
+    - {
+        lineId: L2,
+        status: native,
+        stepIds: [s2],
+        executionMode: runtime,
+        runtimeReason: requested_runtime,
+      }
+  compiledModel:
+    version: 3
+    browser: Chrome
+    scenarios:
+      - id: scn-1
+        label: main
+        transactions:
+          - id: txn-1
+            label: storefront
+            steps:
+              - id: s1
+                action: go
+                url: { kind: literal, text: https://shop.example.test/ }
+                source: { lineId: L1, text: Open https://shop.example.test/ }
+              - id: s2
+                action: runtimeAi
+                mode: assert
+                instruction: The main cover shows a family and pets
+                source: { lineId: L2, text: The main cover shows a family and pets }
