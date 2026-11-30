@@ -21959,6 +21959,10 @@ function git(root, ...args) {
   }
 }
 var jenkinsRemote = (env, root) => env.GIT_URL || git(root, "remote", "get-url", "origin");
+function circlePullRequest(url2) {
+  const [, host, repository, kind, number4] = /^https:\/\/([^/]+)\/([\w.-]+\/[\w.-]+)\/(pull|pull-requests)\/(\d+)\/?$/.exec(url2?.trim() ?? "") ?? [];
+  return host && repository && kind && number4 ? { host, repository, kind, number: number4 } : void 0;
+}
 function detectCi(env, source2, root) {
   let provider;
   let ids;
@@ -21997,11 +22001,12 @@ function detectCi(env, source2, root) {
   } else if (env.CIRCLECI) {
     provider = "circleci";
     ids = { pipelineRunId: env.CIRCLE_WORKFLOW_ID, attempt: env.CIRCLE_BUILD_NUM };
+    const pr2 = circlePullRequest(env.CIRCLE_PULL_REQUEST);
     f = {
-      repository: env.CIRCLE_PROJECT_USERNAME && env.CIRCLE_PROJECT_REPONAME ? `${env.CIRCLE_PROJECT_USERNAME}/${env.CIRCLE_PROJECT_REPONAME}` : void 0,
+      repository: pr2?.repository ?? (env.CIRCLE_PROJECT_USERNAME && env.CIRCLE_PROJECT_REPONAME ? `${env.CIRCLE_PROJECT_USERNAME}/${env.CIRCLE_PROJECT_REPONAME}` : void 0),
       sha: env.CIRCLE_SHA1,
       branch: env.CIRCLE_BRANCH,
-      prNumber: env.CIRCLE_PR_NUMBER,
+      prNumber: pr2?.number ?? env.CIRCLE_PR_NUMBER,
       runUrl: env.CIRCLE_BUILD_URL,
       actor: env.CIRCLE_USERNAME
     };
@@ -22189,64 +22194,120 @@ function renderMarkdownSummary(results) {
 }
 
 // ../packages/cli/src/core/pr-comment.ts
-async function upsertStickyComment(a) {
-  const f = a.fetchImpl ?? fetch;
-  const base4 = `${a.apiUrl ?? process.env.GITHUB_API_URL ?? "https://api.github.com"}/repos/${a.repo}/issues`;
-  const call2 = (url2, method, body9) => f(url2, {
-    method,
-    headers: { Authorization: `Bearer ${a.token}`, Accept: "application/vnd.github+json", "Content-Type": "application/json" },
-    ...body9 ? { body: JSON.stringify(body9) } : {}
-  });
+async function upsert(n) {
   const skipped = () => {
-    (a.warn ?? (() => void 0))("pr-comment skipped: grant pull-requests: write");
+    n.denied();
     return "skipped";
   };
-  const text2 = `${a.marker}
-${a.body}`;
+  const text2 = `${n.marker}
+${n.body}`;
   for (let page = 1; ; page++) {
-    const res = await call2(`${base4}/${a.prNumber}/comments?per_page=100&page=${page}`, "GET");
-    if (res.status === 403 || res.status === 404) return skipped();
+    const res = await n.call(`${n.list}?per_page=100&page=${page}`, "GET");
+    if (n.deniedStatuses.includes(res.status)) return skipped();
     if (!res.ok) throw new Error(`pr-comment: listing comments failed (HTTP ${res.status})`);
     const rows = await res.json();
-    const hit = rows.find((c) => c.body?.startsWith(a.marker));
+    const hit = rows.find((c) => c.body?.startsWith(n.marker));
     if (hit) {
-      const r2 = await call2(`${base4}/comments/${hit.id}`, "PATCH", { body: text2 });
-      if (r2.status === 403 || r2.status === 404) return skipped();
+      const r2 = await n.call(n.item(hit.id), n.updateMethod, { body: text2 });
+      if (n.deniedStatuses.includes(r2.status)) return skipped();
       if (!r2.ok) throw new Error(`pr-comment: update failed (HTTP ${r2.status})`);
       return "updated";
     }
     if (rows.length < 100) break;
   }
-  const r = await call2(`${base4}/${a.prNumber}/comments`, "POST", { body: text2 });
-  if (r.status === 403 || r.status === 404) return skipped();
+  const r = await n.call(n.list, "POST", { body: text2 });
+  if (n.deniedStatuses.includes(r.status)) return skipped();
   if (!r.ok) throw new Error(`pr-comment: create failed (HTTP ${r.status})`);
   return "created";
 }
+var githubCall = (f, token) => (url2, method, body9) => f(url2, {
+  method,
+  headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "Content-Type": "application/json" },
+  ...body9 ? { body: JSON.stringify(body9) } : {}
+});
+async function upsertStickyComment(a) {
+  const base4 = `${a.apiUrl ?? process.env.GITHUB_API_URL ?? "https://api.github.com"}/repos/${a.repo}/issues`;
+  return upsert({
+    call: githubCall(a.fetchImpl ?? fetch, a.token),
+    list: `${base4}/${a.prNumber}/comments`,
+    item: (id) => `${base4}/comments/${id}`,
+    updateMethod: "PATCH",
+    marker: a.marker,
+    body: a.body,
+    deniedStatuses: [403, 404],
+    denied: () => (a.warn ?? (() => void 0))(a.denied ?? "pr-comment skipped: grant pull-requests: write")
+  });
+}
 var GITHUB_REMOTE = /^(https:\/\/([^@/]*@)?github\.com\/|git@github\.com:)/i;
+var CIRCLE_DENIED = "pr-comment skipped: MAXOPERF_GITHUB_TOKEN needs pull request write access to this repository";
+var GITLAB_DENIED = "pr-comment skipped: MAXOPERF_GITLAB_TOKEN needs the api scope and access to the merge request project";
+async function openPrOfCommit(call2, api2, repo, sha2) {
+  const res = await call2(`${api2}/repos/${repo}/commits/${sha2}/pulls`, "GET");
+  if (res.status === 403 || res.status === 404) return "denied";
+  if (!res.ok) throw new Error(`pr-comment: pull request lookup failed (HTTP ${res.status})`);
+  return (await res.json()).find((p) => p.state === "open" && p.head?.sha === sha2)?.number;
+}
 async function postCliPrComment(a) {
-  const token = (a.env.MAXOPERF_GITHUB_TOKEN ?? "").trim();
   const skip = (why) => a.warn(`pr-comment skipped: ${why}`);
+  let token = "";
   try {
-    if (!token) return skip("MAXOPERF_GITHUB_TOKEN is not set");
     const ci2 = detectCi(a.env, "cli", a.root)?.ctx;
-    const jenkinsOk = ci2?.provider === "jenkins" && (!!a.env.GITHUB_API_URL || GITHUB_REMOTE.test(jenkinsRemote(a.env, a.root) ?? ""));
-    if (ci2?.provider !== "github" && !jenkinsOk) return skip("only GitHub Actions, or Jenkins on a GitHub repository (set GITHUB_API_URL for GitHub Enterprise)");
-    if (!ci2.repository || !ci2.prNumber) return skip("no repository or pull request number detected");
+    const tokenEnv = ci2?.provider === "gitlab" ? "MAXOPERF_GITLAB_TOKEN" : "MAXOPERF_GITHUB_TOKEN";
+    token = (a.env[tokenEnv] ?? "").trim();
+    if (!token) return skip(`${tokenEnv} is not set`);
     const doFetch = a.fetchImpl ?? fetch;
-    await upsertStickyComment({
-      token,
-      repo: ci2.repository,
-      prNumber: ci2.prNumber,
-      marker: `<!-- maxoperf-cli:${a.env.JOB_NAME || "default"}:${a.env.STAGE_NAME ?? ""} -->`,
-      body: `## MaxoPerf results
-${renderMarkdownSummary(a.results)}`,
-      apiUrl: a.env.GITHUB_API_URL || "https://api.github.com",
-      // a hanging GitHub API must not hold the job (or its result file) open
-      fetchImpl: ((url2, init2) => doFetch(url2, { ...init2, signal: AbortSignal.timeout(1e4) })),
-      warn: a.warn
-    });
+    const timed = ((url2, init2) => doFetch(url2, { ...init2, signal: AbortSignal.timeout(1e4) }));
+    const body9 = `## MaxoPerf results
+${renderMarkdownSummary(a.results)}`;
+    const marker = (job, stage = "") => `<!-- maxoperf-cli:${job || "default"}:${stage} -->`;
+    if (ci2?.provider === "gitlab") {
+      const { CI_API_V4_URL: api2, CI_MERGE_REQUEST_PROJECT_ID: project, CI_MERGE_REQUEST_IID: iid } = a.env;
+      if (!api2?.startsWith("https://")) return skip("CI_API_V4_URL is not an https URL");
+      if (!/^\d+$/.test(project ?? "") || !/^\d+$/.test(iid ?? "")) return skip("not a merge request pipeline");
+      const notes = `${api2}/projects/${project}/merge_requests/${iid}/notes`;
+      await upsert({
+        // fetch keeps a custom header across a cross-origin redirect: refuse redirects
+        call: (url2, method, payload) => timed(url2, { method, redirect: "error", headers: { "PRIVATE-TOKEN": token, "Content-Type": "application/json" }, ...payload ? { body: JSON.stringify(payload) } : {} }),
+        list: notes,
+        item: (id) => `${notes}/${id}`,
+        updateMethod: "PUT",
+        marker: marker(a.env.CI_JOB_NAME),
+        body: body9,
+        deniedStatuses: [401, 403, 404],
+        denied: () => a.warn(GITLAB_DENIED)
+      });
+      return;
+    }
+    const apiUrl = a.env.GITHUB_API_URL || "https://api.github.com";
+    const common2 = { token, apiUrl, body: body9, fetchImpl: timed, warn: a.warn };
+    if (ci2?.provider === "circleci") {
+      const pr = circlePullRequest(a.env.CIRCLE_PULL_REQUEST);
+      let repo;
+      let prNumber;
+      if (a.env.CIRCLE_PULL_REQUEST) {
+        if (pr?.kind !== "pull" || pr.host !== "github.com" && !a.env.GITHUB_API_URL) return skip("CIRCLE_PULL_REQUEST is not a GitHub pull request (set GITHUB_API_URL for GitHub Enterprise)");
+        [repo, prNumber] = [pr.repository, Number(pr.number)];
+      } else {
+        const { CIRCLE_PROJECT_USERNAME: owner, CIRCLE_PROJECT_REPONAME: name4, CIRCLE_SHA1: sha2 } = a.env;
+        if (!owner || !name4 || !sha2) return skip("no pull request detected");
+        const remote = a.env.CIRCLE_REPOSITORY_URL;
+        if (!a.env.GITHUB_API_URL && remote && !GITHUB_REMOTE.test(remote)) return skip("CIRCLE_REPOSITORY_URL is not on github.com (set GITHUB_API_URL for GitHub Enterprise)");
+        repo = `${owner}/${name4}`;
+        const found = await openPrOfCommit(githubCall(timed, token), apiUrl, repo, sha2);
+        if (found === "denied") return a.warn(CIRCLE_DENIED);
+        if (!found) return skip("no open pull request for this commit");
+        prNumber = found;
+      }
+      await upsertStickyComment({ ...common2, repo, prNumber, marker: marker(a.env.CIRCLE_JOB), denied: CIRCLE_DENIED });
+      return;
+    }
+    const jenkinsOk = ci2?.provider === "jenkins" && (!!a.env.GITHUB_API_URL || GITHUB_REMOTE.test(jenkinsRemote(a.env, a.root) ?? ""));
+    if (ci2?.provider !== "github" && !jenkinsOk) return skip("only GitHub Actions, GitLab CI, CircleCI, or Jenkins on a GitHub repository (set GITHUB_API_URL for GitHub Enterprise)");
+    if (!ci2.repository || !ci2.prNumber) return skip("no repository or pull request number detected");
+    await upsertStickyComment({ ...common2, repo: ci2.repository, prNumber: ci2.prNumber, marker: marker(a.env.JOB_NAME, a.env.STAGE_NAME) });
   } catch (e) {
-    a.warn(`pr-comment failed: ${e.message.split(token).join("[REDACTED]")}`);
+    const message = e.message;
+    a.warn(`pr-comment failed: ${token ? message.split(token).join("[REDACTED]") : message}`);
   }
 }
 
@@ -47925,12 +47986,12 @@ async function bindings(ctx, ws2, kind, entries) {
   const idKey = kind === "config" ? "configValueId" : "secretId";
   const out2 = entries.map((e) => {
     const ref2 = isObj2(e) ? String(e[kind]) : String(e);
-    const envName = isObj2(e) ? e["envName"] : void 0;
+    const envName2 = isObj2(e) ? e["envName"] : void 0;
     const name4 = [...byName2].find(([, id2]) => id2 === ref2)?.[0];
     const id = ID[kind].test(ref2) && name4 ? ref2 : byName2.get(ref2);
     if (!id) throw new ConfigError(`${kind === "config" ? "config key" : "secret"} ${ref2} not found in workspace ${ws2}`);
     const n = name4 ?? ref2;
-    return { [idKey]: id, ...envName && envName !== n ? { envName } : {} };
+    return { [idKey]: id, ...envName2 && envName2 !== n ? { envName: envName2 } : {} };
   });
   return out2.sort((a, b) => String(a[idKey]).localeCompare(String(b[idKey])));
 }
@@ -50345,6 +50406,7 @@ async function runTests(o) {
         o.log(`starting ${r.name}`);
         Object.assign(r, await startRun(client, { testId: r.testId, keyName: r.source && r.source !== "file" ? `${r.name ?? r.file}-${r.testId}` : r.name ?? r.file, ci: ci2, configOverrides: o.configOverrides, consoleBase, abortSignal: signal }));
         mine.push(r);
+        o.onStarted?.(r.runId);
         o.log(`started ${r.name} -> run ${r.runId}`);
         if (o.wait) await waitForRun(client, r, { ...o, signal });
         if (signal?.aborted) continue;
@@ -51448,6 +51510,60 @@ var CI_PARAM_KEYS = (() => {
   });
   return keys;
 })();
+var envName = (key) => `MAXOPERF_INPUT_${key.toUpperCase().replace(/-/g, "_")}`;
+var ACCOUNT_INPUT = envName("account-id");
+var BOOLEAN_KEYS = /* @__PURE__ */ new Set(["wait", "cancel-on-abort", "pr-comment", "no-adopt", "allow-restart", "dry-run", "exit-code", "no-apply"]);
+var RUN_ID = /^run-[A-Za-z0-9_-]{1,64}$/;
+var HEARTBEAT_MS2 = 6e4;
+function envParams(ctx) {
+  const params = { schemaVersion: "1.0" };
+  const known = /* @__PURE__ */ new Set([ACCOUNT_INPUT]);
+  for (const key of CI_PARAM_KEYS) {
+    if (key === "schemaVersion") continue;
+    const name4 = envName(key);
+    known.add(name4);
+    const value2 = ctx.env[name4];
+    if (value2) params[key] = BOOLEAN_KEYS.has(key) && (value2 === "1" || value2 === "0") ? String(value2 === "1") : value2;
+  }
+  for (const [name4, value2] of Object.entries(ctx.env)) {
+    if (value2 && name4.startsWith("MAXOPERF_INPUT_") && !known.has(name4)) ctx.err(ctx.scrubbed(`warning: ci: unknown variable '${name4}' ignored
+`));
+  }
+  return params;
+}
+async function cancelRecorded(ctx, file3) {
+  const path = (0, import_node_path10.resolve)(ctx.deps.cwd ?? process.cwd(), file3);
+  if (!(0, import_node_fs6.existsSync)(path)) return 0;
+  const apiKey = ctx.env.MAXOPERF_API_KEY;
+  const accountId = ctx.env[ACCOUNT_INPUT] || ctx.env.MAXOPERF_ACCOUNT_ID;
+  if (!apiKey || !accountId) return ctx.fail(2, "MAXOPERF_API_KEY and MAXOPERF_ACCOUNT_ID are required: a run may still be running");
+  const apiBase = (ctx.env[envName("api-base")] || ctx.env.MAXOPERF_API_BASE || "https://app.maxoperf.com").replace(/\/+$/, "");
+  const client = createClient({ apiKey, accountId, apiBase, fetchImpl: ctx.deps.fetchImpl, sleep: ctx.deps.sleep });
+  const lines2 = (0, import_node_fs6.readFileSync)(path, "utf8").split("\n").map((l) => l.trim()).filter(Boolean);
+  const ids = new Set(lines2.filter((l) => RUN_ID.test(l)));
+  for (const line of lines2) if (!RUN_ID.test(line)) ctx.err(ctx.scrubbed(`warning: ci: ignored a line that is not a run id: ${JSON.stringify(line.slice(0, 80))}
+`));
+  const settled = await Promise.all(
+    [...ids].map(async (runId) => {
+      const state = { ...blankRun(), runId };
+      const ok = await cancelRun(client, state);
+      if (ok) ctx.out(`run ${runId}: ${state.status}
+`);
+      else ctx.err(ctx.scrubbed(`run may still be running: ${ctx.env.MAXOPERF_CONSOLE_URL || apiBase}/runs/${runId}
+`));
+      return ok;
+    })
+  );
+  return settled.every(Boolean) ? 0 : 3;
+}
+function leftRunning(result) {
+  let aborted2 = false;
+  try {
+    aborted2 = JSON.parse(result.output).aborted === true;
+  } catch {
+  }
+  return aborted2 && result.results.some((r) => r.runId && !TERMINAL.has(r.status ?? ""));
+}
 var failure = (command, exitCode, message) => ({
   schemaVersion: "1.0",
   command,
@@ -51476,41 +51592,68 @@ function readParams(path) {
 }
 var ci = {
   name: "ci",
-  usage: "maxoperf ci <params.json> --result <result.json> [--abort-file <file>]",
-  options: { result: { type: "string" }, "abort-file": { type: "string" } },
+  usage: "maxoperf ci (<params.json> | --from-env) --result <result.json> [--abort-file <file>] | maxoperf ci --cancel <result.json.runs>",
+  options: { result: { type: "string" }, "abort-file": { type: "string" }, "from-env": { type: "boolean" }, cancel: { type: "string" } },
   needsApi: false,
   // checked here, so a missing key still writes a result file
   async run(ctx) {
+    const cancelFile = ctx.str("cancel");
+    if (cancelFile) return cancelRecorded(ctx, cancelFile);
     const [paramsPath] = ctx.positionals;
     const resultPath = ctx.str("result");
-    if (!paramsPath || !resultPath) return ctx.fail(2, `usage: ${ci.usage}`);
+    const fromEnv = ctx.flag("from-env");
+    if (!resultPath || fromEnv === !!paramsPath) return ctx.fail(2, `usage: ${ci.usage}`);
+    const env = fromEnv && ctx.env[ACCOUNT_INPUT] ? { ...ctx.env, MAXOPERF_ACCOUNT_ID: ctx.env[ACCOUNT_INPUT] } : ctx.env;
     const cwd = ctx.deps.cwd ?? process.cwd();
     let command = "run";
     let result;
     let params;
     let inputs;
     try {
-      params = readParams((0, import_node_path10.resolve)(cwd, paramsPath));
+      const runsPath = fromEnv ? `${(0, import_node_path10.resolve)(cwd, resultPath)}.runs` : void 0;
+      if (runsPath) (0, import_node_fs6.rmSync)(runsPath, { force: true });
+      params = paramsPath ? readParams((0, import_node_path10.resolve)(cwd, paramsPath)) : envParams(ctx);
       command = params["command"] || "run";
       for (const key of Object.keys(params)) if (!CI_PARAM_KEYS.has(key)) ctx.err(ctx.scrubbed(`warning: ci: unknown param '${key}' ignored
 `));
-      if (!ctx.env.MAXOPERF_API_KEY || !ctx.env.MAXOPERF_ACCOUNT_ID) throw new Error("MAXOPERF_API_KEY and MAXOPERF_ACCOUNT_ID are required");
+      const offline = fromEnv && command === "validate";
+      if (!offline && (!env.MAXOPERF_API_KEY || !env.MAXOPERF_ACCOUNT_ID)) throw new Error("MAXOPERF_API_KEY and MAXOPERF_ACCOUNT_ID are required");
       inputs = readInputs((key) => {
-        if (key in SECRET_ENV) return ctx.env[SECRET_ENV[key]] ?? "";
-        return params[key] || (key === "api-base" ? ctx.env.MAXOPERF_API_BASE : "") || "";
+        if (key in SECRET_ENV) return env[SECRET_ENV[key]] ?? "";
+        return params[key] || (key === "api-base" ? env.MAXOPERF_API_BASE : "") || "";
       });
       const abortFile = ctx.str("abort-file");
       const extra = inputs.command === "run" ? [...params["junit"] ? ["--junit", params["junit"]] : [], ...inputs.prComment ? ["--pr-comment"] : [], ...abortFile ? ["--abort-file", abortFile] : []] : [];
+      const waiting = fromEnv && inputs.command === "run" && inputs.wait;
+      const onRunStarted = runsPath && waiting && inputs.cancelOnAbort ? (runId) => {
+        try {
+          (0, import_node_fs6.mkdirSync)((0, import_node_path10.dirname)(runsPath), { recursive: true });
+          (0, import_node_fs6.appendFileSync)(runsPath, `${runId}
+`);
+        } catch (e) {
+          ctx.err(ctx.scrubbed(`warning: ci: cannot record run ${runId} for --cancel: ${e.message}
+`));
+        }
+      } : void 0;
+      const heartbeat = waiting ? setInterval(() => ctx.err("MaxoPerf: still waiting\n"), HEARTBEAT_MS2) : void 0;
       try {
-        result = await runFromInputs(inputs, { ...ctx.deps, cwd, runCli: ctx.runCli, env: ctx.env, stderr: ctx.err }, extra);
+        result = await runFromInputs(inputs, { ...ctx.deps, cwd, runCli: ctx.runCli, env, stderr: ctx.err, onRunStarted }, extra);
+        if (onRunStarted && !leftRunning(result)) (0, import_node_fs6.rmSync)(runsPath, { force: true });
       } catch (e) {
         result = failure(command, 3, e.message);
+      } finally {
+        clearInterval(heartbeat);
       }
     } catch (e) {
       result = failure(command, 2, e.message);
     }
     if (!result.results.length && result.message) ctx.err(`${ctx.scrubbed(result.message)}
 `);
+    if (fromEnv) {
+      const text2 = result.command === "run" && result.results.length ? renderMarkdownSummary(result.results) : result.output;
+      if (text2) ctx.out(ctx.scrubbed(`${text2.trimEnd()}
+`));
+    }
     try {
       const path = (0, import_node_path10.resolve)(cwd, resultPath);
       (0, import_node_fs6.mkdirSync)((0, import_node_path10.dirname)(path), { recursive: true });
@@ -52082,6 +52225,7 @@ var import_node_path13 = require("node:path");
 var FORBIDDEN = /[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
 var ENTITIES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;", "\n": "&#10;", "\r": "&#13;", "	": "&#9;" };
 var esc2 = (s) => s.replace(FORBIDDEN, "").replace(/[&<>"'\n\r\t]/g, (c) => ENTITIES[c]);
+var messageElement = (tag, message) => `<${tag} message="${esc2(message)}">${esc2(message)}</${tag}>`;
 function renderJunit(results, noWait) {
   const suites = results.map((r) => {
     const name4 = r.name ?? r.file;
@@ -52089,7 +52233,7 @@ function renderJunit(results, noWait) {
       name: c.label,
       child: c.status === "breached" ? `<failure message="${esc2(`observed ${c.observedValue ?? "-"}, threshold ${c.threshold ?? "-"}`)}">${esc2(r.reportUrl ?? "")}</failure>` : ""
     }));
-    const verdict = r.error ? `<error message="${esc2(r.error)}"/>` : noWait ? "<skipped/>" : r.passed ? "" : `<failure message="${esc2(r.status ?? "not run")}"/>`;
+    const verdict = r.error ? messageElement("error", r.error) : noWait ? "<skipped/>" : r.passed ? "" : messageElement("failure", r.status ?? "not run");
     cases.push({ name: "run verdict", child: verdict });
     const count2 = (tag) => cases.filter((c) => c.child.startsWith(`<${tag}`)).length;
     return [
@@ -52184,7 +52328,7 @@ var run = {
     const wait = !ctx.flag("no-wait");
     const abortFile = ctx.str("abort-file");
     const armAbort = ctx.flag("no-cancel-on-abort") ? void 0 : abortHandling(ctx, abortFile && (0, import_node_path13.resolve)(cwd, abortFile));
-    const r = await runTests({ ...o, files: files.length ? files : void 0, testIds, tags: ctx.list("tag"), noApply: ctx.flag("no-apply"), configOverrides, wait, failOn, timeoutMinutes, armAbort });
+    const r = await runTests({ ...o, files: files.length ? files : void 0, testIds, tags: ctx.list("tag"), noApply: ctx.flag("no-apply"), configOverrides, wait, failOn, timeoutMinutes, armAbort, onStarted: ctx.deps.onRunStarted });
     let exitCode = r.exitCode;
     const junit = ctx.str("junit");
     if (junit && r.results.length) {
@@ -52328,7 +52472,7 @@ ${ENV_HELP}`;
 async function main(argv, env, deps = {}, commands = COMMANDS2) {
   const out2 = deps.stdout ?? ((s) => process.stdout.write(s));
   const err = deps.stderr ?? ((s) => process.stderr.write(s));
-  const hide = (text2) => scrub(scrub(text2, env.MAXOPERF_API_KEY), env.MAXOPERF_GITHUB_TOKEN?.trim());
+  const hide = (text2) => [env.MAXOPERF_GITHUB_TOKEN, env.MAXOPERF_GITLAB_TOKEN].reduce((t, token) => scrub(t, token?.trim()), scrub(text2, env.MAXOPERF_API_KEY));
   const fail2 = (code, msg) => {
     err(`${hide(msg)}
 `);
