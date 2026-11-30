@@ -47921,7 +47921,7 @@ function settingsOf(spec, live) {
   const { scriptThresholds: stored, ...rest } = live ?? {};
   return { ...rest, ...stored != null ? { scriptThresholds: stored } : {}, ...spec["failureCriteriaSettings"] };
 }
-var get3 = async (client, path) => (await client.request("GET", path)).data;
+var get3 = async (client, path) => (await client.request("GET", path, { transportRetries: 3 })).data;
 async function existingStepVersion(client, live, snapshot, saved) {
   const base4 = `/v1/tests/${encodeURIComponent(live.id)}/ai-step-versions`;
   const state = isObj2(saved) ? saved : {};
