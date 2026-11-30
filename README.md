@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/MaxoPerf/github-action/main/logo.png" alt="MaxoPerf logo" width="96" height="96">
+
 # MaxoPerf Load Test
 
 **Keep load and performance tests in git.** This action syncs `.maxoperf/tests/*.yml` to

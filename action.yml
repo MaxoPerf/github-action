@@ -2,7 +2,7 @@ name: "MaxoPerf Load Test"
 description: "Keep load tests in git, run them on CI or after deploys, and fail the job on a bad performance verdict."
 author: "MaxoPerf"
 branding:
-  icon: "activity"
+  icon: "zap"
   color: "yellow"
 inputs:
   api-key:
