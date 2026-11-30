@@ -1,5 +1,5 @@
 name: "MaxoPerf Load Test"
-description: "Keep load & performance tests in git: sync .maxoperf/tests/*.yml to MaxoPerf, run them on CI or after deploy, and gate the job on the verdict."
+description: "Keep load tests in git, run them on CI or after deploys, and fail the job on a bad performance verdict."
 author: "MaxoPerf"
 branding:
   icon: "activity"
