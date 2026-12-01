@@ -7,4 +7,11 @@ workspace: Payments
 provider: datadog
 site: datadoghq.eu
 apiKeySecretId: maxoperf://secret/checkout-api-token
+# Importing server metrics (the `queries` of a test's `apm` entry, see test.yml) needs a second secret: the Datadog
+# application key, New Relic user key or Dynatrace query token. The API key does not work for it. Without
+# queries, drop this line.
+querySecretId: maxoperf://secret/datadog-application-key
+# New Relic: `accountId: '1234567'`. Dynatrace: `provider: dynatrace`, `site: <environment id>`, optional `entitySelector`.
+# Dynatrace token: classic (metrics.read; raw queries are metric selectors) or platform dt0s16. (storage:metrics:read,
+# storage:buckets:read, storage:smartscape:read; raw queries are DQL that returns a time series).
 sendMarkers: true

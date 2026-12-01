@@ -33553,6 +33553,7 @@ var KIND_META = [
       { path: "euxProbeTestId", kinds: ["test"], multiple: false },
       { path: "failureCriteria[].apmIntegrationId", kinds: ["apm-integration"], multiple: false, legacy: true },
       { path: "notificationRules[].integrationId", kinds: ["notification-integration"], multiple: false },
+      { path: "apm[].integration", kinds: ["apm-integration"], multiple: true, bindingAttrs: ["sendMetrics", "sendMarkers", "tagRequests", "traceSamplePercent", "queries"] },
       { path: "members[].test", kinds: ["test"], multiple: true, bindingAttrs: ["label", "mustPass", "loadProfile", "locationPlan", "failureCriteria"] }
     ]
   }),
@@ -33640,7 +33641,10 @@ var KIND_META = [
     order: 6,
     ledgerId: { prefix: "wapm" },
     sensitive: ["apiKey"],
-    refs: [{ path: "apiKeySecretId", kinds: ["secret"], multiple: false }]
+    refs: [
+      { path: "apiKeySecretId", kinds: ["secret"], multiple: false },
+      { path: "querySecretId", kinds: ["secret"], multiple: false }
+    ]
   }),
   m("git-connection", "git-connections", {
     scope: ws(),
@@ -34088,6 +34092,23 @@ var rule = external_exports.looseObject({
   trigger: d(vocab(TRIGGERS, reqStr("is required (string)")), "Run event that notifies. With the integration it is the rule identity within the test."),
   enabled: d(external_exports.boolean().optional(), "Whether the rule fires (default true).")
 });
+var apmQuery = external_exports.looseObject({
+  key: d(external_exports.string({ error: "is required (string)" }).regex(/^[a-z0-9_]{1,40}$/, { error: "must match ^[a-z0-9_]{1,40}$" }), "Series key, unique within the entry."),
+  label: d(external_exports.string().min(1).max(60).optional(), "Chart label. Default: the preset label or the key."),
+  unit: d(external_exports.string().max(16).optional(), "Unit of the series. Default: the preset unit."),
+  preset: d(vocab(["latency_p95", "error_rate", "cpu", "memory"]).optional(), "Built-in query (latency_p95, error_rate, cpu, memory); needs `service`, excludes `query`."),
+  service: d(external_exports.string().regex(/^[A-Za-z0-9_.:\- ]{1,100}$/, { error: "may hold letters, digits, spaces, _ . : - (at most 100)" }).optional(), "Service name the preset is applied to."),
+  query: d(external_exports.string().min(1).max(2e3).optional(), "Raw vendor query (adding or changing one needs workspace admin). Exactly one of `preset` / `query`. Dynatrace takes a metric selector with a classic token and DQL with a platform token."),
+  entitySelector: d(external_exports.string().min(1).max(500).optional(), "Dynatrace entity selector of a raw query (classic tokens only).")
+});
+var apmAttachment = external_exports.looseObject({
+  integration: uriField("apm-integration", { description: "APM connection (maxoperf://apm-integration/<key of the connection document>)." }),
+  sendMetrics: d(external_exports.boolean().optional(), "Send run metrics to the APM (default true)."),
+  sendMarkers: d(external_exports.boolean().optional(), "Mark run start and finish (default: the connection's sendMarkers)."),
+  tagRequests: d(external_exports.boolean().optional(), "Add trace headers to generated requests (default true)."),
+  traceSamplePercent: d(external_exports.number().int().min(0).max(100).optional(), "Percent of trace ids sent with the sampled flag, 0-100 (default 100)."),
+  queries: d(external_exports.array(apmQuery, { error: "must be a list" }).max(10, { error: "must hold at most 10 queries" }).optional(), "Server metrics to import from the APM (at most 10).")
+});
 var tunnelRef = uriField("tunnel", { description: "Tunnel (maxoperf://tunnel/name:<name>): tunnels are runtime resources, never in git." });
 var fleetRef = uriField("browser-fleet", { description: "Browser fleet (maxoperf://browser-fleet/<key|name:...|id:...>)." });
 var bound = (key, ref2) => external_exports.union([ref2, external_exports.looseObject({ [key]: ref2, envVarName })], { error: unionError(`must be a URI or a mapping with \`${key}\``) });
@@ -34133,7 +34154,8 @@ var attachmentsShape = {
   ),
   dataBindings: d(list2(dataBinding), "Datasets / data entities injected into runs (full set, whole-list replace). A URI, or an object with route attributes.", sinceMinor),
   virtualServices: d(list2(vsBinding), "Virtual services the test is bound to (full set); each injected as MAXOPERF_VS_<envVarName>_URL.", sinceMinor),
-  euxProbeTestId: d(uriField("test", { description: "Browser test run alongside this performance test as an EUX probe (maxoperf://test/...)." }).optional(), "Browser test run alongside this performance test as an EUX probe (maxoperf://test/...).", sinceMinor)
+  euxProbeTestId: d(uriField("test", { description: "Browser test run alongside this performance test as an EUX probe (maxoperf://test/...)." }).optional(), "Browser test run alongside this performance test as an EUX probe (maxoperf://test/...).", sinceMinor),
+  apm: d(list2(apmAttachment), "APM connections of the test (key: integration). The list is the full set and `[]` detaches all; leaving `apm` out never changes the attachments.", since(6))
 };
 function attachmentChecks(v, issue2) {
   const dup = (path, keys) => {
@@ -34143,6 +34165,19 @@ function attachmentChecks(v, issue2) {
   const isObj4 = (x2) => typeof x2 === "object" && x2 !== null && !Array.isArray(x2);
   if (Array.isArray(v["schedules"])) dup("schedules", v["schedules"].map((s) => String(isObj4(s) ? s["name"] : "")));
   if (Array.isArray(v["notificationRules"])) dup("notificationRules", v["notificationRules"].map((r) => isObj4(r) ? `${String(r["integrationId"])}|${String(r["trigger"])}` : ""));
+  if (Array.isArray(v["apm"])) {
+    dup("apm", v["apm"].map((a) => String(isObj4(a) ? a["integration"] : "")));
+    v["apm"].forEach((a, i) => {
+      const queries = isObj4(a) && Array.isArray(a["queries"]) ? a["queries"].filter(isObj4) : [];
+      dup(`apm[${i}].queries`, queries.map((q) => String(q["key"])));
+      queries.forEach((q, j) => {
+        const at3 = `apm[${i}].queries[${j}]`;
+        if (q["preset"] === void 0 === (q["query"] === void 0)) issue2(at3, "needs exactly one of `preset` / `query`");
+        else if (q["preset"] !== void 0 && q["service"] === void 0) issue2(at3, "a preset needs `service`");
+        else if (q["preset"] !== void 0 && q["entitySelector"] !== void 0) issue2(at3, "a preset takes no `entitySelector`");
+      });
+    });
+  }
   if (Array.isArray(v["dataBindings"])) {
     v["dataBindings"].forEach((b, i) => {
       if (isObj4(b) && b["dataset"] === void 0 === (b["entity"] === void 0)) issue2(`dataBindings[${i}]`, "needs exactly one of `dataset` / `entity`");
@@ -34717,7 +34752,7 @@ var v18 = {
 var v1_default8 = v18;
 
 // ../packages/resource-schemas/src/kinds/test/index.ts
-var entry8 = { ...defineKind("test", { 1: v1_default8 }), schemaVersion: "1.5.0" };
+var entry8 = { ...defineKind("test", { 1: v1_default8 }), schemaVersion: "1.6.0" };
 
 // ../packages/resource-schemas/src/kinds/virtual-service/v1.ts
 var NO_MATCH_POLICIES = ["passthrough", "respond", "reject", "notFound"];
@@ -35222,11 +35257,19 @@ var v1_default16 = v116;
 var entry16 = defineKind("deploy-hook", { 1: v1_default16 });
 
 // ../packages/resource-schemas/src/kinds/apm-integration/v1.ts
-var APM_PROVIDERS = ["datadog", "grafana_cloud", "new_relic", "honeycomb"];
+var APM_PROVIDERS = ["datadog", "grafana_cloud", "new_relic", "honeycomb", "dynatrace"];
+var sinceMinor4 = since(2);
 var body7 = {
-  provider: d(vocab(APM_PROVIDERS), "APM provider: datadog, grafana_cloud, new_relic or honeycomb. One integration per provider per workspace."),
-  site: d(external_exports.string().min(1).max(63).optional(), "Provider site/region (datadog: datadoghq.eu; new_relic/honeycomb: US or EU; grafana_cloud: stack slug).", { minLength: 1, maxLength: 63 }),
+  provider: d(vocab(APM_PROVIDERS), "APM provider: datadog, grafana_cloud, new_relic, honeycomb or dynatrace. One integration per provider per workspace."),
+  site: d(external_exports.string().min(1).max(63).optional(), "Provider site/region (datadog: datadoghq.eu; new_relic/honeycomb: US or EU; grafana_cloud: stack slug; dynatrace: environment id).", { minLength: 1, maxLength: 63 }),
   apiKeySecretId: uriField("secret", { description: "The workspace secret holding the provider API key, as a maxoperf://secret/... reference. The key itself is never in git.", legacy: true }),
+  querySecretId: d(
+    uriField("secret", { description: "The workspace secret holding the query credential, as a maxoperf://secret/... reference.", legacy: true }).optional(),
+    "The workspace secret holding the query credential (Datadog application key, New Relic user key, Dynatrace classic token with metrics.read, or platform token whose raw queries are DQL), as a maxoperf://secret/... reference.",
+    sinceMinor4
+  ),
+  accountId: d(external_exports.string().regex(/^[0-9]{1,12}$/).optional(), "New Relic account id (digits).", sinceMinor4),
+  entitySelector: d(external_exports.string().max(500).optional(), "Dynatrace entity selector attached to run markers.", { maxLength: 500, ...sinceMinor4 }),
   sendMarkers: boolField("Send run start/stop markers to the provider. Default true.", true),
   tags: tagListField("Tags attached to the markers (max 20).")
 };
@@ -35237,7 +35280,7 @@ var v117 = { schema: schema11, examples: [example9], snippets: [{ label: "APM in
 var v1_default17 = v117;
 
 // ../packages/resource-schemas/src/kinds/apm-integration/index.ts
-var entry17 = defineKind("apm-integration", { 1: v1_default17 });
+var entry17 = { ...defineKind("apm-integration", { 1: v1_default17 }), schemaVersion: "1.2.0" };
 
 // ../packages/resource-schemas/src/kinds/git-connection/v1.ts
 var GIT_PROVIDERS = ["github", "gitlab", "bitbucket"];
@@ -38541,12 +38584,13 @@ var alertRuleHandler = wsHandler({
 });
 
 // ../packages/cli/src/core/kinds/apm-integration.ts
+var KEPT_WHEN_OMITTED = ["querySecretId", "accountId", "entitySelector"];
 var apmIntegrationHandler = wsHandler({
   kind: "apm-integration",
   path: "apm-integrations",
   listKey: "integrations",
   defaults: OPS_DEFAULTS["apm-integration"],
-  comparable: (live) => present({ provider: live["provider"], site: live["site"], apiKeySecretId: live["apiKeySecretId"], sendMarkers: live["sendMarkers"], tags: live["tags"] }),
+  comparable: (live) => present({ provider: live["provider"], site: live["site"], apiKeySecretId: live["apiKeySecretId"], querySecretId: live["querySecretId"], accountId: live["accountId"], entitySelector: live["entitySelector"], sendMarkers: live["sendMarkers"], tags: live["tags"] }),
   create: (doc) => doc.resolved,
   // PatchApmIntegrationDto has no `provider` (it is the natural key: a change plans create + orphan)
   patch: (doc) => {
@@ -38554,7 +38598,12 @@ var apmIntegrationHandler = wsHandler({
     void _p;
     return { ...rest, tags: rest["tags"] ?? [] };
   },
-  extra: { desired: (_ctx, _item, want) => ({ ...want, tags: tags(want["tags"]) }) }
+  extra: {
+    desired: (_ctx, { live }, want) => {
+      const kept = present(Object.fromEntries(KEPT_WHEN_OMITTED.map((k) => [k, live?.[k]])));
+      return { ...kept, ...want, tags: tags(want["tags"]) };
+    }
+  }
 });
 
 // ../packages/cli/src/core/kinds/dashboard.ts
@@ -47455,7 +47504,7 @@ async function discoverAssets(fs, doc) {
 }
 
 // ../packages/cli/src/core/kinds/test-attachments.ts
-var ATT_KEYS = ["schedules", "notificationRules", "dependencies", "dataBindings", "virtualServices", "euxProbeTestId"];
+var ATT_KEYS = ["schedules", "notificationRules", "dependencies", "dataBindings", "virtualServices", "euxProbeTestId", "apm"];
 var compact = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== void 0 && v !== null));
 var get = async (ctx, path) => (await ctx.client.request("GET", path)).data;
 var byKey = (rows, key) => [...rows].sort((a, b) => key(a).localeCompare(key(b)));
@@ -47466,7 +47515,7 @@ var iso = (s) => {
   const d2 = new Date(s);
   return Number.isNaN(d2.getTime()) ? s : d2.toISOString();
 };
-async function loadAttachments(ctx, testId2, detail, workspaceId) {
+async function loadAttachments(ctx, testId2, detail, workspaceId, withApm = false) {
   const base4 = `/v1/tests/${testId2}`;
   const [s, r, d2, b] = await Promise.all([
     get(ctx, `${base4}/schedules`),
@@ -47484,8 +47533,36 @@ async function loadAttachments(ctx, testId2, detail, workspaceId) {
     for (const v of await get(ctx, `/v1/datasets/${id}/revisions${q}`)) revisions.set(String(v["id"]), Number(v["revisionNumber"]));
   }
   const eux = detail?.["euxProbeTestId"];
-  return { schedules: s.schedules, rules: r.rules, items: d2.items, bindings: b.bindings, eux: typeof eux === "string" ? eux : void 0, variants, revisions };
+  const apm = withApm ? await get(ctx, `${base4}/apm`) : void 0;
+  return { schedules: s.schedules, rules: r.rules, items: d2.items, bindings: b.bindings, eux: typeof eux === "string" ? eux : void 0, apm, variants, revisions };
 }
+var apmQuery2 = (q) => q["preset"] !== void 0 && q["preset"] !== null ? compact({ key: q["key"], label: q["label"], unit: q["unit"], preset: q["preset"], service: q["service"] }) : { key: q["key"], label: q["label"] ?? q["key"], unit: q["unit"] ?? "", query: q["query"], entitySelector: q["entitySelector"] ?? "" };
+var apmEntry = (integration, a, queries) => compact({
+  integration,
+  sendMetrics: a["sendMetrics"] ?? true,
+  sendMarkers: a["sendMarkers"],
+  tagRequests: a["tagRequests"] ?? true,
+  traceSamplePercent: a["traceSamplePercent"] ?? 100,
+  queries: byKey(queries, (q) => String(q["key"]))
+});
+function apmWant(entries, live) {
+  return byKey(
+    asList(entries).map((a) => {
+      const provider = String(live?.attachments.find((x2) => x2["integrationId"] === a["integration"])?.["provider"]);
+      const queries = asList(a["queries"]).map((q) => {
+        const preset = live?.presets[provider]?.find((p) => p["preset"] === q["preset"]);
+        return apmQuery2({ ...q, label: q["label"] ?? preset?.["label"], unit: q["unit"] ?? preset?.["unit"] });
+      });
+      return apmEntry(a["integration"], a, queries);
+    }),
+    (a) => String(a["integration"])
+  );
+}
+var apmBody = ({ integration, queries, ...flags }) => ({
+  integrationId: integration,
+  ...flags,
+  queries: queries.map((q) => Object.fromEntries(Object.entries(q).filter(([, v]) => v !== "")))
+});
 var manual = (items, kind) => items.filter((i) => i["kind"] === kind && i["origin"] === "manual" && i["source"] === "test");
 function canonLive(a) {
   const bound2 = (kind, re, field, extra = () => ({})) => byKey(manual(a.items, kind).map((i) => compact({ [field]: i["entityId"], envVarName: stem(i["envNames"]?.[0], re), ...extra(i) })), (x2) => String(x2[field]));
@@ -47508,13 +47585,14 @@ function canonLive(a) {
         revision: b["datasetRevisionId"] ? a.revisions.get(String(b["datasetRevisionId"])) ?? `id:${String(b["datasetRevisionId"])}` : void 0
       })
     ),
-    ...a.eux ? { euxProbeTestId: a.eux } : {}
+    ...a.eux ? { euxProbeTestId: a.eux } : {},
+    ...a.apm ? { apm: byKey(a.apm.attachments.map((x2) => apmEntry(x2["integrationId"], x2, asList(x2["queries"]).map(apmQuery2))), (x2) => String(x2["integration"])) } : {}
   };
 }
-var EMPTY = { schedules: [], notificationRules: [], dependencies: { tunnels: [], browserFleets: [] }, virtualServices: [], dataBindings: [] };
+var EMPTY = { schedules: [], notificationRules: [], dependencies: { tunnels: [], browserFleets: [] }, virtualServices: [], dataBindings: [], apm: [] };
 var bindEntry = (key) => (e) => isObj2(e) ? compact({ [key]: e[key], envVarName: e["envVarName"] }) : { [key]: e };
 var eofOf = (e) => e["eofMode"] !== void 0 || e["recycle"] !== void 0 || e["stopThreadOnEof"] !== void 0 ? e["eofMode"] ?? (e["recycle"] === false || e["stopThreadOnEof"] === true ? "stop" : "recycle") : void 0;
-function canonWant(spec, managed) {
+function canonWant(spec, managed, live) {
   const out2 = {};
   const pick8 = (k, from) => {
     if (spec[k] !== void 0) out2[k] = from(spec[k]);
@@ -47531,6 +47609,7 @@ function canonWant(spec, managed) {
     "dataBindings",
     (v) => asList(v).map((e, i) => compact({ dataset: e["dataset"], entity: e["entity"], variant: e["variant"], distribution: e["distribution"] ?? "split", position: e["position"] ?? i, localOverrides: e["localOverrides"], scope: e["scope"], eofMode: eofOf(e), slug: e["slug"], revision: e["revision"] === "latest" ? void 0 : e["revision"] })).sort((x2, y2) => Number(x2["position"]) - Number(y2["position"]))
   );
+  if (spec["apm"] !== void 0) out2["apm"] = apmWant(spec["apm"], live?.apm);
   if (spec["euxProbeTestId"] !== void 0) out2["euxProbeTestId"] = spec["euxProbeTestId"];
   else if (managed.includes("euxProbeTestId")) out2["euxProbeTestId"] = void 0;
   return out2;
@@ -47538,7 +47617,7 @@ function canonWant(spec, managed) {
 var managedKeys = (spec) => ATT_KEYS.filter((k) => spec[k] !== void 0);
 var previouslyManaged = (state) => Array.isArray(state?.["attached"]) ? state["attached"] : [];
 async function applyAttachments(ctx, testId2, spec, live, managed, workspaceId) {
-  const want = canonWant(spec, managed);
+  const want = canonWant(spec, managed, live);
   if (!Object.keys(want).length) return;
   const raw = live ?? { schedules: [], rules: [], items: [], bindings: [], variants: /* @__PURE__ */ new Map(), revisions: /* @__PURE__ */ new Map() };
   const have = { ...EMPTY, ...canonLive(raw) };
@@ -47623,12 +47702,16 @@ async function applyAttachments(ctx, testId2, spec, live, managed, workspaceId) 
     }
     await call2("PUT", `${T}/data-bindings`, { bindings: bindings2 });
   }
+  if (differs("apm")) await call2("PUT", `${T}/apm`, { attachments: want["apm"].map(apmBody) });
   if ("euxProbeTestId" in want && want["euxProbeTestId"] !== raw.eux) await call2("PATCH", T, { euxProbeTestId: want["euxProbeTestId"] ?? null });
 }
 async function attachmentsDesired(ctx, live, spec, state, workspaceId) {
   const managed = previouslyManaged(state);
-  const want = canonWant(spec, managed);
-  if (live && Object.keys(want).length && !live.att) live.att = await loadAttachments(ctx, live.id, live.detail, workspaceId);
+  let want = canonWant(spec, managed);
+  if (live && Object.keys(want).length) {
+    live.att ??= await loadAttachments(ctx, live.id, live.detail, workspaceId, spec["apm"] !== void 0);
+    want = canonWant(spec, managed, live.att);
+  }
   return { want, managed };
 }
 var tunnelRefHandler = {
@@ -48042,7 +48125,7 @@ var attachedState = (spec, prev) => managedKeys(spec).length || previouslyManage
 async function syncAttachments(ctx, doc, live, id, ws2, pendingBootstrap = false) {
   const managed = previouslyManaged(doc.ledgerState);
   if (!managedKeys(doc.resolved).length && !managed.length) return;
-  const att = live ? live.att ??= await loadAttachments(ctx, id, live.detail, ws2) : void 0;
+  const att = live ? live.att ??= await loadAttachments(ctx, id, live.detail, ws2, doc.resolved["apm"] !== void 0) : void 0;
   if (pendingBootstrap) {
     const schedules = canonWant(doc.resolved, managed)["schedules"];
     if (Array.isArray(schedules) && schedules.length && !deepEqual(schedules, att ? canonLive(att)["schedules"] : [])) {
@@ -52121,7 +52204,8 @@ async function exportAll(c, params) {
     }
     docs2.push(...r.data.documents);
     files.push(...r.data.files ?? []);
-    for (const s of r.data.skipped ?? []) skipped.push(`${s.kind}${s.count ? ` x${s.count}` : s.id ? ` ${s.id}` : ""}: ${(s.reasons ?? []).join(", ")}`);
+    const written = new Set(docs2.map((d2) => d2.id));
+    for (const s of r.data.skipped ?? []) skipped.push(`${s.id && written.has(s.id) ? "" : "skipped "}${s.kind}${s.count ? ` x${s.count}` : s.id ? ` ${s.id}` : ""}: ${(s.reasons ?? []).join(", ")}`);
     if (!r.data.truncated) return { docs: docs2, skipped, files };
     if (!r.data.nextCursor) throw new ApiError("GET /v1/resources/export/all: the export was truncated without a cursor; refusing to treat a partial export as complete", 0);
     cursor = r.data.nextCursor;
@@ -52173,7 +52257,7 @@ var pull = {
       if (ctx.str("target") && d2.id && !c.ledger?.entries.some((e) => e.resourceId === d2.id)) adopt[`maxoperf://${d2.kind}/${d2.key}`] = d2.id;
     }
     const wrote = common2.workspace || common2.project ? await writeTargets(out2, ctx.str("target"), common2, adopt) : void 0;
-    for (const s of skipped) ctx.err(`warning: skipped ${s}
+    for (const s of skipped) ctx.err(`warning: ${s}
 `);
     ctx.out(`pulled ${docs2.length} resource(s)${wrote ? `; placement written to ${wrote}` : ""}
 `);

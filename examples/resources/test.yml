@@ -15,3 +15,12 @@ config: [maxoperf://config/target-url]
 secrets: [maxoperf://secret/checkout-api-token]
 dataBindings: [maxoperf://dataset/users]
 tags: [example, smoke]
+# APM connections of the test (the full set; `[]` detaches all, leaving `apm` out changes nothing). The reference is
+# the key of the connection's own file (see apm-integration.yml).
+apm:
+  - integration: maxoperf://apm-integration/datadog
+    traceSamplePercent: 100
+    queries:
+      - { key: cpu, preset: cpu, service: checkout }
+      # raw queries need a workspace admin:
+      # - { key: queue_depth, label: Queue depth, unit: msgs, query: 'avg:rabbitmq.queue.messages{queue:orders}' }
