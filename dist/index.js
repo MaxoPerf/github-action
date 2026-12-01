@@ -38083,6 +38083,15 @@ var jsYaml = {
   safeDump
 };
 
+// ../packages/resource-schemas/src/format.ts
+var V2_MAJOR = 2;
+var V2_MINOR = 0;
+var V2_FORMAT = `${V2_MAJOR}.${V2_MINOR}`;
+function formatMinor(value2) {
+  const m2 = /^(\d+)\.(\d+)$/.exec(String(value2 ?? ""));
+  return m2 && Number(m2[1]) === V2_MAJOR ? Number(m2[2]) : void 0;
+}
+
 // ../packages/resource-schemas/src/format-errors.ts
 var pathStr = (path) => path.reduce((acc, seg) => typeof seg === "number" ? `${acc}[${seg}]` : acc ? `${acc}.${String(seg)}` : String(seg), "");
 function formatIssues(issues, prefix) {
@@ -38128,6 +38137,25 @@ function validateRefs(kind, value2) {
 
 // ../packages/resource-schemas/src/envelope.ts
 var isObj = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+function validateBody(entry22, body9, prefix, errors, warnings2, o) {
+  const schema17 = entry22.versions[1].schema;
+  const known = new Set(Object.keys(schema17.shape));
+  let input = { ...body9, version: 1 };
+  if (o.unknownAsWarnings) {
+    const extra = Object.keys(body9).filter((k) => !known.has(k));
+    input = Object.fromEntries(Object.entries(body9).filter(([k]) => known.has(k)));
+    input["version"] = 1;
+    for (const k of extra) warnings2.push(`${prefix}ignoring unknown key '${k}' (file ${o.newerThan} is newer than this reader's ${V2_FORMAT})`);
+  }
+  const r = schema17.safeParse(input);
+  if (!r.success) {
+    errors.push(...formatIssues(r.error.issues, prefix));
+    return void 0;
+  }
+  const value2 = { ...r.data };
+  delete value2["version"];
+  return value2;
+}
 function parseResourceYaml(text2, path) {
   let docs2;
   try {
@@ -38145,17 +38173,36 @@ function parseResourceYaml(text2, path) {
     const kind = doc["kind"] === void 0 ? "test" : doc["kind"];
     const entry22 = typeof kind === "string" ? entryFor(kind) : void 0;
     if (!entry22) return void errors.push(`${prefix}unknown kind '${String(kind)}' (known kinds: ${kindNames().join(", ")})`);
+    const hasFormat = doc["format"] !== void 0;
+    if (hasFormat) {
+      if (doc["version"] !== void 0) return void errors.push(`${prefix}must not declare both 'version' and 'format'`);
+      if (doc["schemaVersion"] !== void 0) return void errors.push(`${prefix}'schemaVersion' belongs to a 'version' file; a 'format' file carries its minor in 'format'`);
+      const minor = formatMinor(doc["format"]);
+      if (minor === void 0) return void errors.push(`${prefix}format must be one of ["${V2_FORMAT}"] (got ${JSON.stringify(doc["format"])})`);
+      const { format: _format, ...body9 } = doc;
+      void _format;
+      const value3 = validateBody(entry22, body9, prefix, errors, warnings2, {
+        unknownAsWarnings: minor > V2_MINOR,
+        newerThan: `format ${String(doc["format"])}`
+      });
+      if (!value3) return;
+      const refErrors2 = validateRefs(kind, value3);
+      if (refErrors2.length) return void errors.push(...refErrors2.map((e) => `${prefix}${e}`));
+      warnings2.push(...(entry22.versions[1].warnings?.(value3) ?? []).map((w) => `${prefix}${w}`));
+      return void resources.push({ kind, version: 2, format: String(doc["format"]), value: value3 });
+    }
     const supported = Object.keys(entry22.versions).map(Number);
     if (typeof doc["version"] !== "number" || !supported.includes(doc["version"])) {
       return void errors.push(`${prefix}version must be one of [${supported.join(", ")}] (got ${JSON.stringify(doc["version"])})`);
     }
     const version3 = doc["version"];
     const schema17 = entry22.versions[version3].schema;
-    let input = doc;
     const m2 = /^1\.(\d+)$/.exec(String(doc["schemaVersion"] ?? ""));
     const supportedMinor = Number(entry22.schemaVersion.split(".")[1]);
-    if (m2 && Number(m2[1]) > supportedMinor) {
-      const known = new Set(Object.keys(schema17.shape));
+    const newer = m2 && Number(m2[1]) > supportedMinor;
+    const known = new Set(Object.keys(schema17.shape));
+    let input = doc;
+    if (newer) {
       const extra = Object.keys(doc).filter((k) => !known.has(k));
       input = Object.fromEntries(Object.entries(doc).filter(([k]) => known.has(k)));
       for (const k of extra) warnings2.push(`${prefix}ignoring unknown key '${k}' (file schemaVersion ${doc["schemaVersion"]} is newer than this reader's 1.${supportedMinor})`);
@@ -49009,8 +49056,12 @@ async function loadTargets(fs) {
     throw new ConfigError(`${file3}: invalid YAML: ${e.message.split("\n")[0]}`);
   }
   if (!isObj2(doc)) throw new ConfigError(`${file3}: must be a YAML mapping`);
-  strict2(doc, ["version", "defaults", "vars", "targets"], file3);
-  if (doc["version"] !== 1) throw new ConfigError(`${file3}: version must be 1`);
+  const hasFormat = doc["format"] !== void 0;
+  if (hasFormat && doc["version"] !== void 0) throw new ConfigError(`${file3}: must not declare both 'version' and 'format'`);
+  strict2(doc, hasFormat ? ["format", "defaults", "vars", "targets"] : ["version", "defaults", "vars", "targets"], file3);
+  if (hasFormat) {
+    if (!/^2\.\d+$/.test(String(doc["format"]))) throw new ConfigError(`${file3}: format must look like 2.<minor>`);
+  } else if (doc["version"] !== 1) throw new ConfigError(`${file3}: version must be 1`);
   const d2 = doc["defaults"] ?? {};
   if (!isObj2(d2)) throw new ConfigError(`${file3}: defaults must be a mapping`);
   strict2(d2, ["workspace", "project", "source"], `${file3}: defaults`);
@@ -49274,7 +49325,10 @@ var mapping = (text2) => {
     return [];
   }
 };
-var looksLikeResource = (d2) => d2["version"] !== void 0 && (typeof d2["kind"] === "string" ? entryFor(d2["kind"]) !== void 0 : d2["kind"] === void 0 && LEGACY_KEYS.some((k) => k in d2));
+var looksLikeResource = (d2) => (
+  // TASK-1814: either envelope — v1 `version` or v2 `format` — makes a document a resource.
+  (d2["version"] !== void 0 || d2["format"] !== void 0) && (typeof d2["kind"] === "string" ? entryFor(d2["kind"]) !== void 0 : d2["kind"] === void 0 && LEGACY_KEYS.some((k) => k in d2))
+);
 function zoneKind(path) {
   const m2 = /^\.maxoperf\/([^/]+)\/[^/]+\.ya?ml$/.exec(path);
   if (!m2) return void 0;
@@ -49320,7 +49374,7 @@ async function discover(fs, look, files, opts = {}) {
   }
   const assets = new Set(out2.docs.flatMap((d2) => assetPaths(d2.path, d2.spec)));
   const listed = skipped.filter((f) => !assets.has(f));
-  if (listed.length) out2.warnings.push(`skipped ${listed.length} file(s) under .maxoperf/ that are not resources (a resource file has a top-level version and a kind): ${listed.join(", ")}`);
+  if (listed.length) out2.warnings.push(`skipped ${listed.length} file(s) under .maxoperf/ that are not resources (a resource file has a top-level version or format, and a kind): ${listed.join(", ")}`);
   if (opts.requireAny && !out2.docs.length && !out2.errors.length) throw new ConfigError(`no test files matched ${DEFAULT_GLOB}`);
   return out2;
 }
