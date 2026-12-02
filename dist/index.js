@@ -2005,11 +2005,11 @@ var require_decodeText = __commonJS({
         return typeof data3 === "string" ? data3 : data3.toString();
       }
     };
-    function decodeText(text2, sourceEncoding, destEncoding) {
-      if (text2) {
-        return getDecoder(destEncoding)(text2, sourceEncoding);
+    function decodeText(text3, sourceEncoding, destEncoding) {
+      if (text3) {
+        return getDecoder(destEncoding)(text3, sourceEncoding);
       }
-      return text2;
+      return text3;
     }
     module2.exports = decodeText;
   }
@@ -2514,7 +2514,7 @@ var require_parseParams = __commonJS({
     var STATE_VALUE = 1;
     var STATE_CHARSET = 2;
     var STATE_LANG = 3;
-    function parseParams(str6) {
+    function parseParams(str7) {
       const res = [];
       let state = STATE_KEY;
       let charset = "";
@@ -2522,9 +2522,9 @@ var require_parseParams = __commonJS({
       let escaping = false;
       let p = 0;
       let tmp = "";
-      const len = str6.length;
+      const len = str7.length;
       for (var i = 0; i < len; ++i) {
-        const char = str6[i];
+        const char = str7[i];
         if (char === "\\" && inquote) {
           if (escaping) {
             escaping = false;
@@ -3053,29 +3053,29 @@ var require_Decoder = __commonJS({
     function Decoder() {
       this.buffer = void 0;
     }
-    Decoder.prototype.write = function(str6) {
-      str6 = str6.replace(RE_PLUS, " ");
+    Decoder.prototype.write = function(str7) {
+      str7 = str7.replace(RE_PLUS, " ");
       let res = "";
       let i = 0;
       let p = 0;
-      const len = str6.length;
+      const len = str7.length;
       for (; i < len; ++i) {
         if (this.buffer !== void 0) {
-          if (!HEX[str6.charCodeAt(i)]) {
+          if (!HEX[str7.charCodeAt(i)]) {
             res += "%" + this.buffer;
             this.buffer = void 0;
             --i;
           } else {
-            this.buffer += str6[i];
+            this.buffer += str7[i];
             ++p;
             if (this.buffer.length === 2) {
               res += String.fromCharCode(parseInt(this.buffer, 16));
               this.buffer = void 0;
             }
           }
-        } else if (str6[i] === "%") {
+        } else if (str7[i] === "%") {
           if (i > p) {
-            res += str6.substring(p, i);
+            res += str7.substring(p, i);
             p = i;
           }
           this.buffer = "";
@@ -3083,7 +3083,7 @@ var require_Decoder = __commonJS({
         }
       }
       if (p < len && this.buffer === void 0) {
-        res += str6.substring(p);
+        res += str7.substring(p);
       }
       return res;
     };
@@ -4869,30 +4869,30 @@ var require_dataURL = __commonJS({
     function isHTTPWhiteSpace(char) {
       return char === "\r" || char === "\n" || char === "	" || char === " ";
     }
-    function removeHTTPWhitespace(str6, leading = true, trailing = true) {
+    function removeHTTPWhitespace(str7, leading = true, trailing = true) {
       let lead = 0;
-      let trail = str6.length - 1;
+      let trail = str7.length - 1;
       if (leading) {
-        for (; lead < str6.length && isHTTPWhiteSpace(str6[lead]); lead++) ;
+        for (; lead < str7.length && isHTTPWhiteSpace(str7[lead]); lead++) ;
       }
       if (trailing) {
-        for (; trail > 0 && isHTTPWhiteSpace(str6[trail]); trail--) ;
+        for (; trail > 0 && isHTTPWhiteSpace(str7[trail]); trail--) ;
       }
-      return str6.slice(lead, trail + 1);
+      return str7.slice(lead, trail + 1);
     }
     function isASCIIWhitespace(char) {
       return char === "\r" || char === "\n" || char === "	" || char === "\f" || char === " ";
     }
-    function removeASCIIWhitespace(str6, leading = true, trailing = true) {
+    function removeASCIIWhitespace(str7, leading = true, trailing = true) {
       let lead = 0;
-      let trail = str6.length - 1;
+      let trail = str7.length - 1;
       if (leading) {
-        for (; lead < str6.length && isASCIIWhitespace(str6[lead]); lead++) ;
+        for (; lead < str7.length && isASCIIWhitespace(str7[lead]); lead++) ;
       }
       if (trailing) {
-        for (; trail > 0 && isASCIIWhitespace(str6[trail]); trail--) ;
+        for (; trail > 0 && isASCIIWhitespace(str7[trail]); trail--) ;
       }
-      return str6.slice(lead, trail + 1);
+      return str7.slice(lead, trail + 1);
     }
     module2.exports = {
       dataURLProcessor,
@@ -5326,7 +5326,7 @@ var require_body = __commonJS({
         const boundary = `----formdata-undici-0${`${random(1e11)}`.padStart(11, "0")}`;
         const prefix = `--${boundary}\r
 Content-Disposition: form-data`;
-        const escape = (str6) => str6.replace(/\n/g, "%0A").replace(/\r/g, "%0D").replace(/"/g, "%22");
+        const escape = (str7) => str7.replace(/\n/g, "%0A").replace(/\r/g, "%0D").replace(/"/g, "%22");
         const normalizeLinefeeds = (value2) => value2.replace(/\r?\n|\r/g, "\r\n");
         const blobParts = [];
         const rn = new Uint8Array([13, 10]);
@@ -5539,16 +5539,16 @@ Content-Type: ${value2.type || "application/octet-stream"}\r
           } else if (/application\/x-www-form-urlencoded/.test(contentType2)) {
             let entries;
             try {
-              let text2 = "";
+              let text3 = "";
               const streamingDecoder = new TextDecoder("utf-8", { ignoreBOM: true });
               for await (const chunk of consumeBody(this[kState].body)) {
                 if (!isUint8Array(chunk)) {
                   throw new TypeError("Expected Uint8Array chunk");
                 }
-                text2 += streamingDecoder.decode(chunk, { stream: true });
+                text3 += streamingDecoder.decode(chunk, { stream: true });
               }
-              text2 += streamingDecoder.decode();
-              entries = new URLSearchParams(text2);
+              text3 += streamingDecoder.decode();
+              entries = new URLSearchParams(text3);
             } catch (err) {
               throw Object.assign(new TypeError(), { cause: err });
             }
@@ -10387,7 +10387,7 @@ var require_mock_utils = __commonJS({
       }
       return true;
     }
-    function safeUrl(path) {
+    function safeUrl2(path) {
       if (typeof path !== "string") {
         return path;
       }
@@ -10417,8 +10417,8 @@ var require_mock_utils = __commonJS({
     }
     function getMockDispatch(mockDispatches, key) {
       const basePath = key.query ? buildURL(key.path, key.query) : key.path;
-      const resolvedPath = typeof basePath === "string" ? safeUrl(basePath) : basePath;
-      let matchedMockDispatches = mockDispatches.filter(({ consumed }) => !consumed).filter(({ path }) => matchValue(safeUrl(path), resolvedPath));
+      const resolvedPath = typeof basePath === "string" ? safeUrl2(basePath) : basePath;
+      let matchedMockDispatches = mockDispatches.filter(({ consumed }) => !consumed).filter(({ path }) => matchValue(safeUrl2(path), resolvedPath));
       if (matchedMockDispatches.length === 0) {
         throw new MockNotMatchedError(`Mock dispatch not matched for path '${resolvedPath}'`);
       }
@@ -15829,8 +15829,8 @@ var require_cookies = __commonJS({
       webidl.argumentLengthCheck(arguments, 2, { header: "setCookie" });
       webidl.brandCheck(headers, Headers, { strict: false });
       cookie = webidl.converters.Cookie(cookie);
-      const str6 = stringify(cookie);
-      if (str6) {
+      const str7 = stringify(cookie);
+      if (str7) {
         headers.append("Set-Cookie", stringify(cookie));
       }
     }
@@ -18251,8 +18251,8 @@ var require_summary = __commonJS({
        *
        * @returns {Summary} summary instance
        */
-      addRaw(text2, addEOL = false) {
-        this._buffer += text2;
+      addRaw(text3, addEOL = false) {
+        this._buffer += text3;
         return addEOL ? this.addEOL() : this;
       }
       /**
@@ -18348,10 +18348,10 @@ var require_summary = __commonJS({
        *
        * @returns {Summary} summary instance
        */
-      addHeading(text2, level) {
+      addHeading(text3, level) {
         const tag = `h${level}`;
         const allowedTag = ["h1", "h2", "h3", "h4", "h5", "h6"].includes(tag) ? tag : "h1";
-        const element = this.wrap(allowedTag, text2);
+        const element = this.wrap(allowedTag, text3);
         return this.addRaw(element).addEOL();
       }
       /**
@@ -18380,9 +18380,9 @@ var require_summary = __commonJS({
        *
        * @returns {Summary} summary instance
        */
-      addQuote(text2, cite) {
+      addQuote(text3, cite) {
         const attrs = Object.assign({}, cite && { cite });
-        const element = this.wrap("blockquote", text2, attrs);
+        const element = this.wrap("blockquote", text3, attrs);
         return this.addRaw(element).addEOL();
       }
       /**
@@ -18393,8 +18393,8 @@ var require_summary = __commonJS({
        *
        * @returns {Summary} summary instance
        */
-      addLink(text2, href) {
-        const element = this.wrap("a", text2, { href });
+      addLink(text3, href) {
+        const element = this.wrap("a", text3, { href });
         return this.addRaw(element).addEOL();
       }
     };
@@ -19020,8 +19020,8 @@ var require_toolrunner = __commonJS({
         }
         return this.args;
       }
-      _endsWith(str6, end) {
-        return str6.endsWith(end);
+      _endsWith(str7, end) {
+        return str7.endsWith(end);
       }
       _isCmdFile() {
         const upperToolPath = this.toolPath.toUpperCase();
@@ -20653,12 +20653,12 @@ var require_strnum = __commonJS({
       eNotation: true
       //skipLike: /regex/
     };
-    function toNumber(str6, options = {}) {
+    function toNumber(str7, options = {}) {
       options = Object.assign({}, consider, options);
-      if (!str6 || typeof str6 !== "string") return str6;
-      let trimmedStr = str6.trim();
-      if (options.skipLike !== void 0 && options.skipLike.test(trimmedStr)) return str6;
-      else if (str6 === "0") return 0;
+      if (!str7 || typeof str7 !== "string") return str7;
+      let trimmedStr = str7.trim();
+      if (options.skipLike !== void 0 && options.skipLike.test(trimmedStr)) return str7;
+      else if (str7 === "0") return 0;
       else if (options.hex && hexRegex.test(trimmedStr)) {
         return parse_int(trimmedStr, 16);
       } else if (trimmedStr.search(/[eE]/) !== -1) {
@@ -20669,12 +20669,12 @@ var require_strnum = __commonJS({
           } else {
             if (notation[2] === "0" && notation[3][0] === ".") {
             } else {
-              return str6;
+              return str7;
             }
           }
-          return options.eNotation ? Number(trimmedStr) : str6;
+          return options.eNotation ? Number(trimmedStr) : str7;
         } else {
-          return str6;
+          return str7;
         }
       } else {
         const match = numRegex.exec(trimmedStr);
@@ -20682,29 +20682,29 @@ var require_strnum = __commonJS({
           const sign = match[1];
           const leadingZeros = match[2];
           let numTrimmedByZeros = trimZeros(match[3]);
-          if (!options.leadingZeros && leadingZeros.length > 0 && sign && trimmedStr[2] !== ".") return str6;
-          else if (!options.leadingZeros && leadingZeros.length > 0 && !sign && trimmedStr[1] !== ".") return str6;
-          else if (options.leadingZeros && leadingZeros === str6) return 0;
+          if (!options.leadingZeros && leadingZeros.length > 0 && sign && trimmedStr[2] !== ".") return str7;
+          else if (!options.leadingZeros && leadingZeros.length > 0 && !sign && trimmedStr[1] !== ".") return str7;
+          else if (options.leadingZeros && leadingZeros === str7) return 0;
           else {
-            const num = Number(trimmedStr);
-            const numStr = "" + num;
+            const num2 = Number(trimmedStr);
+            const numStr = "" + num2;
             if (numStr.search(/[eE]/) !== -1) {
-              if (options.eNotation) return num;
-              else return str6;
+              if (options.eNotation) return num2;
+              else return str7;
             } else if (trimmedStr.indexOf(".") !== -1) {
-              if (numStr === "0" && numTrimmedByZeros === "") return num;
-              else if (numStr === numTrimmedByZeros) return num;
-              else if (sign && numStr === "-" + numTrimmedByZeros) return num;
-              else return str6;
+              if (numStr === "0" && numTrimmedByZeros === "") return num2;
+              else if (numStr === numTrimmedByZeros) return num2;
+              else if (sign && numStr === "-" + numTrimmedByZeros) return num2;
+              else return str7;
             }
             if (leadingZeros) {
-              return numTrimmedByZeros === numStr || sign + numTrimmedByZeros === numStr ? num : str6;
+              return numTrimmedByZeros === numStr || sign + numTrimmedByZeros === numStr ? num2 : str7;
             } else {
-              return trimmedStr === numStr || trimmedStr === sign + numStr ? num : str6;
+              return trimmedStr === numStr || trimmedStr === sign + numStr ? num2 : str7;
             }
           }
         } else {
-          return str6;
+          return str7;
         }
       }
     }
@@ -20789,8 +20789,8 @@ var require_OrderedObjParser = __commonJS({
           "copyright": { regex: /&(copy|#169);/g, val: "\xA9" },
           "reg": { regex: /&(reg|#174);/g, val: "\xAE" },
           "inr": { regex: /&(inr|#8377);/g, val: "\u20B9" },
-          "num_dec": { regex: /&#([0-9]{1,7});/g, val: (_, str6) => fromCodePoint(str6, 10, "&#") },
-          "num_hex": { regex: /&#x([0-9a-fA-F]{1,6});/g, val: (_, str6) => fromCodePoint(str6, 16, "&#x") }
+          "num_dec": { regex: /&#([0-9]{1,7});/g, val: (_, str7) => fromCodePoint(str7, 10, "&#") },
+          "num_hex": { regex: /&#x([0-9a-fA-F]{1,6});/g, val: (_, str7) => fromCodePoint(str7, 16, "&#x") }
         };
         this.addExternalEntities = addExternalEntities;
         this.parseXml = parseXml;
@@ -21248,12 +21248,12 @@ var require_OrderedObjParser = __commonJS({
         tagExp += ch;
       }
     }
-    function findClosingIndex(xmlData, str6, i, errMsg) {
-      const closingIndex = xmlData.indexOf(str6, i);
+    function findClosingIndex(xmlData, str7, i, errMsg) {
+      const closingIndex = xmlData.indexOf(str7, i);
       if (closingIndex === -1) {
         throw new Error(errMsg);
       } else {
-        return closingIndex + str6.length - 1;
+        return closingIndex + str7.length - 1;
       }
     }
     function readTagExp(xmlData, i, removeNSPrefix, closingChar = ">") {
@@ -21338,12 +21338,12 @@ var require_OrderedObjParser = __commonJS({
         }
       }
     }
-    function fromCodePoint(str6, base4, prefix) {
-      const codePoint = Number.parseInt(str6, base4);
+    function fromCodePoint(str7, base4, prefix) {
+      const codePoint = Number.parseInt(str7, base4);
       if (codePoint >= 0 && codePoint <= 1114111) {
         return String.fromCodePoint(codePoint);
       } else {
-        return prefix + str6 + ";";
+        return prefix + str7 + ";";
       }
     }
     function sanitizeName(name4, options) {
@@ -21366,7 +21366,7 @@ var require_node2json = __commonJS({
       return compress(node, options);
     }
     function compress(arr2, options, jPath) {
-      let text2;
+      let text3;
       const compressedObj = {};
       for (let i = 0; i < arr2.length; i++) {
         const tagObj = arr2[i];
@@ -21375,8 +21375,8 @@ var require_node2json = __commonJS({
         if (jPath === void 0) newJpath = property;
         else newJpath = jPath + "." + property;
         if (property === options.textNodeName) {
-          if (text2 === void 0) text2 = tagObj[property];
-          else text2 += "" + tagObj[property];
+          if (text3 === void 0) text3 = tagObj[property];
+          else text3 += "" + tagObj[property];
         } else if (property === void 0) {
           continue;
         } else if (tagObj[property]) {
@@ -21404,9 +21404,9 @@ var require_node2json = __commonJS({
           }
         }
       }
-      if (typeof text2 === "string") {
-        if (text2.length > 0) compressedObj[options.textNodeName] = text2;
-      } else if (text2 !== void 0) compressedObj[options.textNodeName] = text2;
+      if (typeof text3 === "string") {
+        if (text3.length > 0) compressedObj[options.textNodeName] = text3;
+      } else if (text3 !== void 0) compressedObj[options.textNodeName] = text3;
       return compressedObj;
     }
     function propName(obj) {
@@ -21519,9 +21519,9 @@ var require_orderedJs2Xml = __commonJS({
       let isPreviousElementTag = false;
       if (!Array.isArray(arr2)) {
         if (arr2 !== void 0 && arr2 !== null) {
-          let text2 = arr2.toString();
-          text2 = replaceEntitiesValue(text2, options);
-          return text2;
+          let text3 = arr2.toString();
+          text3 = replaceEntitiesValue(text3, options);
+          return text3;
         }
         return "";
       }
@@ -22045,9 +22045,9 @@ function idempotencyKey(ci2, testName, nonce = (0, import_node_crypto.randomByte
 
 // ../packages/cli/src/core/ci-inputs.ts
 var COMMANDS = ["run", "push", "apply", "plan", "export", "validate"];
-function parseKv(text2, input) {
+function parseKv(text3, input) {
   const out2 = {};
-  text2.split(/\r?\n/).forEach((line, i) => {
+  text3.split(/\r?\n/).forEach((line, i) => {
     if (!line.trim()) return;
     const eq = line.indexOf("=");
     const key = eq > 0 ? line.slice(0, eq).trim() : "";
@@ -22056,7 +22056,7 @@ function parseKv(text2, input) {
   });
   return out2;
 }
-var parseOverrides = (text2) => parseKv(text2, "config-overrides");
+var parseOverrides = (text3) => parseKv(text3, "config-overrides");
 function oneOf(name4, value2, allowed) {
   if (!allowed.includes(value2)) throw new Error(`${name4} must be one of: ${allowed.join(" | ")} (got "${value2}")`);
   return value2;
@@ -22136,7 +22136,8 @@ var asResult = (r) => ({ runId: null, status: null, criteria: [], failureExplana
 async function runFromInputs(inputs, { runCli, env, stderr, ...cliDeps }, extraArgs = []) {
   let stdout = "";
   const lines2 = [];
-  const exitCode = await runCli([...buildArgv(inputs), ...extraArgs], { ...env, MAXOPERF_API_KEY: inputs.apiKey, MAXOPERF_ACCOUNT_ID: inputs.accountId }, {
+  const fetchSummaries = inputs.command === "run" ? { MAXOPERF_FETCH_SUMMARIES: "1" } : {};
+  const exitCode = await runCli([...buildArgv(inputs), ...extraArgs], { ...env, ...fetchSummaries, MAXOPERF_API_KEY: inputs.apiKey, MAXOPERF_ACCOUNT_ID: inputs.accountId }, {
     ...cliDeps,
     stdout: (s) => void (stdout += s),
     stderr: (s) => {
@@ -22176,21 +22177,291 @@ async function runFromInputs(inputs, { runCli, env, stderr, ...cliDeps }, extraA
 }
 
 // ../packages/cli/src/core/summary.ts
-var cell = (s) => s.replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
+var INCOMPLETE = /* @__PURE__ */ new Set(["errored", "cancelled", "in progress", "not run"]);
+var DOCS_CRITERIA_URL = "https://maxoperf.com/docs/integrations/criteria-and-assets/";
+var BADGE_BASE = "https://maxoperf.com/assets/ci";
+var BADGE_ALT = { failed: "Failed", incomplete: "Not completed", passed: "Passed" };
+var DETAIL_BUDGET = 48e3;
+var HARD_LIMIT = 6e4;
+var TRUNCATED = "\u2026comment truncated";
+var DETAILED_FAILING = 10;
+var CHECK_ROWS = 20;
+var INCOMPLETE_ROWS = 50;
+var PASSING_ROWS = 50;
+var REPORT_URL_MAX = 300;
+var escapeMd = (s) => s.replace(/\\/g, "\\\\").replace(/`/g, "\\`").replace(/\*/g, "\\*").replace(/_/g, "\\_").replace(/\[/g, "\\[").replace(/\]/g, "\\]").replace(/</g, "\\<").replace(/>/g, "\\>");
+var cell = (s) => escapeMd(s).replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
+var clip = (s, n) => s.length > n ? `${s.slice(0, n - 1)}\u2026` : s;
+var text = (s, n) => cell(clip(s ?? "", n));
+var plain = (s, n) => clip(s ?? "", n).replace(/\r?\n/g, " ");
+function safeUrl(raw) {
+  if (!raw) return null;
+  const clipped = raw.length > REPORT_URL_MAX ? raw.slice(0, REPORT_URL_MAX) : raw;
+  try {
+    const parsed = new URL(clipped);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+  } catch {
+    return null;
+  }
+  return clipped.replace(/\)/g, "%29").replace(/ /g, "%20");
+}
+function reportLink(r) {
+  const url2 = safeUrl(r.reportUrl);
+  return url2 ? `[Full report (sign-in)](${url2})` : null;
+}
 var label = (r) => r.source && r.source !== "file" && r.name ? `${r.name} (${r.file})` : r.name ?? r.file;
-function renderMarkdownSummary(results) {
-  const lines2 = ["| Test | Result | Criteria breached | Report |", "| --- | --- | --- | --- |"];
-  for (const r of results) {
-    const verdict = r.error ? `error: ${r.error}` : r.status ?? "not run";
-    const breached = r.criteria.filter((c) => c.status === "breached").length;
-    lines2.push(`| ${cell(label(r))} | ${cell(verdict)} | ${breached} | ${r.reportUrl ? `[report](${r.reportUrl})` : "-"} |`);
+var labelCell = (r) => text(label(r), 120);
+var labelPlain = (r) => plain(label(r), 120);
+var stateOf = (r) => {
+  if (r.status === "failed") return "failed";
+  if (r.error) return "errored";
+  if (r.status === "cancelled") return "cancelled";
+  if (r.status === "queued" || r.status === "running") return "in progress";
+  if (r.status === "passed") return "passed";
+  return "not run";
+};
+var integer = (v) => v === null ? null : String(Math.round(v));
+var oneDecimal = (v) => v.toFixed(1);
+var duration = (ms) => {
+  if (ms === null) return null;
+  const seconds = Math.max(0, Math.round(ms / 1e3));
+  return `${Math.floor(seconds / 60)}m ${seconds % 60}s`;
+};
+var numericCell = (v) => v === null ? "\u2014" : text(String(v), 40);
+function metricsRows(r) {
+  const s = r.summary;
+  if (!s) return [];
+  const rows = [];
+  const push = (name4, value2) => {
+    if (value2 !== null) rows.push(`| ${name4} | ${value2} |`);
+  };
+  push("Peak users", integer(s.kpis.maxUsers));
+  push("Throughput", s.kpis.avgThroughputHps === null ? null : `${oneDecimal(s.kpis.avgThroughputHps)} hits/s`);
+  push("Error rate", s.kpis.errorRatePct === null ? null : `${oneDecimal(s.kpis.errorRatePct)}%`);
+  push("Avg response", s.kpis.avgResponseMs === null ? null : `${integer(s.kpis.avgResponseMs)} ms`);
+  push("p90 response", s.kpis.p90ResponseMs === null ? null : `${integer(s.kpis.p90ResponseMs)} ms`);
+  return rows;
+}
+function metricsFragment(r) {
+  const k = r.summary?.kpis;
+  if (!k) return null;
+  const bits = [];
+  if (k.p90ResponseMs !== null) bits.push(`p90 ${Math.round(k.p90ResponseMs)} ms`);
+  if (k.errorRatePct !== null) bits.push(`${oneDecimal(k.errorRatePct)}% errors`);
+  if (k.maxUsers !== null) bits.push(`${Math.round(k.maxUsers)} peak VUs`);
+  return bits.length ? bits.join(", ") : null;
+}
+function checksTable(r) {
+  if (!r.criteria.length) return [];
+  const ordered = [...r.criteria].sort((a, b) => (a.status === "breached" ? 0 : 1) - (b.status === "breached" ? 0 : 1));
+  const shown = ordered.slice(0, CHECK_ROWS);
+  const lines2 = ["| Check | Result | Limit | Status |", "| --- | ---: | ---: | --- |"];
+  for (const c of shown) {
+    lines2.push(`| ${text(c.label, 200)} | ${numericCell(c.observedValue)} | ${numericCell(c.threshold)} | ${c.status === "breached" ? "Breached" : "Passed"} |`);
   }
-  for (const r of results.filter((x2) => x2.criteria.length)) {
-    lines2.push("", `### ${cell(label(r))}`, "", "| Criterion | Status | Observed | Threshold |", "| --- | --- | --- | --- |");
-    for (const c of r.criteria) lines2.push(`| ${cell(c.label)} | ${c.status} | ${c.observedValue ?? "-"} | ${c.threshold ?? "-"} |`);
+  if (ordered.length > shown.length) lines2.push(`| \u2026and ${ordered.length - shown.length} more checks | | | |`);
+  return lines2;
+}
+function magnitude(r) {
+  if (!r.criteria.length) return null;
+  const breached = r.criteria.filter((c) => c.status === "breached");
+  const named2 = breached.slice(0, 2).map((c) => `${text(c.label, 200)} was **${numericCell(c.observedValue)}** against **${numericCell(c.threshold)}**`);
+  const extra = breached.length > named2.length ? `; and ${breached.length - named2.length} more` : "";
+  const detail = named2.length ? ` ${named2.join("; ")}${extra}.` : "";
+  return `**${breached.length} of ${r.criteria.length} checks breached.**${detail}`;
+}
+function codeSpan(s) {
+  const flat = s.replace(/\r?\n/g, " ");
+  const longest = Math.max(0, ...(flat.match(/`+/g) ?? []).map((m2) => m2.length));
+  const fence = "`".repeat(longest + 1);
+  const pad = flat.startsWith("`") || flat.endsWith("`") ? " " : "";
+  return `${fence}${pad}${flat}${pad}${fence}`;
+}
+function topErrorLine(r) {
+  const top = r.summary?.topError;
+  if (!top) return null;
+  const description5 = top.description ? ` ${clip(top.description, 80)}` : "";
+  return `**Top error:** ${codeSpan(`${clip(top.code, 40)}${description5}`)} \u2014 ${top.count} hits`;
+}
+function metaFooter(r) {
+  const s = r.summary;
+  const bits = [];
+  if (s?.engineKind) bits.push(text(s.engineKind, 40));
+  if (s?.locations.length) {
+    const shown = s.locations.slice(0, 3).map((l) => text(l, 40));
+    const extra = s.locations.length - shown.length;
+    bits.push(`${shown.join(", ")}${extra > 0 ? ` +${extra} more` : ""}`);
   }
-  return `${lines2.join("\n")}
+  if (safeUrl(r.reportUrl) && r.runId) bits.push(text(r.runId, 40));
+  return bits.length ? bits.join(" \xB7 ") : null;
+}
+function linksLine(r) {
+  const report = reportLink(r);
+  const bits = report ? [report] : [];
+  bits.push(`[Why criteria fail](${DOCS_CRITERIA_URL})`);
+  return bits.join(" \xB7 ");
+}
+function badge(kind) {
+  return `![${BADGE_ALT[kind]}](${BADGE_BASE}/status-${kind}.svg)`;
+}
+function failingBlock(r, heading) {
+  const lines2 = [];
+  if (heading) lines2.push(`### ${labelCell(r)} \u2014 failed`, "");
+  const magnitudes = magnitude(r);
+  if (magnitudes) lines2.push(magnitudes, "", ...checksTable(r), "");
+  const metrics = metricsRows(r);
+  if (metrics.length) lines2.push("| Metric | Value |", "| --- | ---: |", ...metrics, "");
+  const topError2 = topErrorLine(r);
+  if (topError2) lines2.push(topError2, "");
+  const meta = metaFooter(r);
+  if (meta) lines2.push(meta, "");
+  lines2.push(linksLine(r));
+  return lines2.join("\n");
+}
+function extraFailingLine(r) {
+  const report = reportLink(r);
+  return `\u2717 ${labelCell(r)} \u2014 failed${report ? ` \u2014 ${report}` : ""}`;
+}
+function incompleteBlock(r, state, heading) {
+  const lines2 = [];
+  if (heading) lines2.push(`### ${labelCell(r)} \u2014 ${state}`);
+  const error40 = state === "errored" || state === "not run" && r.error ? r.error : null;
+  if (error40) lines2.push("", `**Error:** ${text(error40, 300)}`);
+  lines2.push("", linksLine(r));
+  return lines2.join("\n");
+}
+function passingLine(r) {
+  let line = `\u2713 ${labelCell(r)} passed`;
+  const d2 = duration(r.summary?.durationMs ?? null);
+  if (d2) line += ` in ${d2}`;
+  const fragment = metricsFragment(r);
+  if (fragment) line += ` \xB7 ${fragment}`;
+  if (!r.criteria.length) line += " \xB7 no checks configured";
+  const report = reportLink(r);
+  if (report) line += ` \u2014 ${report}`;
+  return line;
+}
+function greenSingleLine(r) {
+  let line = `${badge("passed")} **${labelCell(r)} passed**`;
+  const d2 = duration(r.summary?.durationMs ?? null);
+  if (d2) line += ` in ${d2}`;
+  const fragment = metricsFragment(r);
+  if (fragment) line += ` \u2014 ${fragment}`;
+  if (!r.criteria.length) line += " \xB7 no checks configured";
+  const report = reportLink(r);
+  if (report) line += `. ${report}`;
+  return line;
+}
+function verdictText(states, labels2, single) {
+  const total = states.length;
+  const failed = states.filter((s) => s === "failed").length;
+  const incomplete = states.filter((s) => INCOMPLETE.has(s)).length;
+  if (failed) {
+    if (single) return `${labels2[0]} \u2014 failed`;
+    return `${failed} of ${total} tests failed${incomplete ? ` (${incomplete} did not complete)` : ""}`;
+  }
+  if (incomplete) {
+    if (single) return `${labels2[0]} \u2014 ${states[0]}`;
+    return `${incomplete} of ${total} tests did not complete`;
+  }
+  return single ? `${labels2[0]} passed` : `${total} tests passed`;
+}
+function markdownBlocks(results, states, single) {
+  const rows = results.map((r, i) => ({ r, state: states[i] }));
+  const failed = rows.filter((x2) => x2.state === "failed");
+  const incomplete = rows.filter((x2) => INCOMPLETE.has(x2.state));
+  const passed = rows.filter((x2) => x2.state === "passed");
+  const blocks = [];
+  failed.slice(0, DETAILED_FAILING).forEach((x2) => blocks.push({ text: failingBlock(x2.r, !single), result: true, reportUrl: x2.r.reportUrl }));
+  failed.slice(DETAILED_FAILING).forEach((x2) => blocks.push({ text: extraFailingLine(x2.r), result: true, reportUrl: x2.r.reportUrl }));
+  const shownIncomplete = incomplete.slice(0, INCOMPLETE_ROWS);
+  shownIncomplete.forEach((x2) => blocks.push({ text: incompleteBlock(x2.r, x2.state, !single), result: true, reportUrl: x2.r.reportUrl }));
+  if (incomplete.length > shownIncomplete.length) {
+    blocks.push({ text: `\u2026and ${incomplete.length - shownIncomplete.length} tests did not complete`, result: false, reportUrl: null });
+  }
+  const shownPassing = passed.slice(0, PASSING_ROWS);
+  shownPassing.forEach((x2) => blocks.push({ text: passingLine(x2.r), result: true, reportUrl: x2.r.reportUrl }));
+  if (passed.length > shownPassing.length) {
+    blocks.push({ text: `\u2026and ${passed.length - shownPassing.length} tests passed`, result: false, reportUrl: null });
+  }
+  return blocks;
+}
+function guardCommentSize(body9) {
+  return body9.length <= HARD_LIMIT ? body9 : `${body9.slice(0, HARD_LIMIT - TRUNCATED.length)}${TRUNCATED}`;
+}
+function renderMarkdown(results, states) {
+  const single = results.length === 1;
+  if (single && states[0] === "passed") return `${guardCommentSize(greenSingleLine(results[0]))}
 `;
+  const failed = states.includes("failed");
+  const incomplete = states.some((s) => INCOMPLETE.has(s));
+  const kind = failed ? "failed" : incomplete ? "incomplete" : "passed";
+  const verdict = verdictText(states, results.map((r) => labelCell(r)), single);
+  let out2 = `${badge(kind)} **${single ? verdict : `MaxoPerf \u2014 ${verdict}`}**`;
+  const blocks = markdownBlocks(results, states, single);
+  let remaining = 0;
+  let report = null;
+  for (let i = 0; i < blocks.length; i++) {
+    const block = blocks[i];
+    if (block.result && out2.length >= DETAIL_BUDGET) {
+      const rest = blocks.slice(i).filter((b) => b.result);
+      remaining = rest.length;
+      report = rest.map((b) => safeUrl(b.reportUrl)).find((u) => !!u) ?? null;
+      break;
+    }
+    out2 += `
+
+${block.text}`;
+  }
+  if (remaining > 0) out2 += `
+
+${remaining} more results \u2014 ${report ? `[open the full report](${report})` : "open MaxoPerf"}`;
+  return `${guardCommentSize(out2)}
+`;
+}
+function renderText(results, states) {
+  const single = results.length === 1;
+  const lines2 = [`MaxoPerf \u2014 ${verdictText(states, results.map((r) => labelPlain(r)), single)}`];
+  const rows = results.map((r, i) => ({ r, state: states[i] }));
+  const urlOf = (r) => {
+    const url2 = safeUrl(r.reportUrl);
+    return url2 ? ` \xB7 ${url2}` : "";
+  };
+  const failed = rows.filter((x2) => x2.state === "failed");
+  const incomplete = rows.filter((x2) => INCOMPLETE.has(x2.state));
+  const passed = rows.filter((x2) => x2.state === "passed");
+  for (const { r } of failed.slice(0, DETAILED_FAILING)) {
+    const durationText = duration(r.summary?.durationMs ?? null);
+    const tail = `${durationText ? ` \xB7 ${durationText}` : ""}${urlOf(r)}`;
+    if (!r.criteria.length) {
+      lines2.push(`\u2717 ${labelPlain(r)}: failed${tail}`);
+      continue;
+    }
+    const breached = r.criteria.filter((c) => c.status === "breached");
+    const shown = breached.slice(0, 3).map((c) => `${plain(c.label, 200)} ${numericCell(c.observedValue)} vs ${numericCell(c.threshold)}`);
+    const checks = shown.length ? ` \u2014 ${shown.join("; ")}${breached.length > shown.length ? "; \u2026" : ""}` : "";
+    lines2.push(`\u2717 ${labelPlain(r)}: ${breached.length} of ${r.criteria.length} checks breached${checks}${tail}`);
+  }
+  if (failed.length > DETAILED_FAILING) lines2.push(`\u2026and ${failed.length - DETAILED_FAILING} more failed`);
+  for (const { r, state } of incomplete.slice(0, INCOMPLETE_ROWS)) {
+    const url2 = urlOf(r);
+    if (state === "errored") lines2.push(`\u2717 ${labelPlain(r)}: errored \u2014 ${plain(r.error, 300)}${url2}`);
+    else if (state === "cancelled") lines2.push(`\u2717 ${labelPlain(r)}: cancelled${url2}`);
+    else if (state === "in progress") lines2.push(`\u2026 ${labelPlain(r)}: in progress${url2}`);
+    else lines2.push(`\u2717 ${labelPlain(r)}: not run${url2}`);
+  }
+  if (incomplete.length > INCOMPLETE_ROWS) lines2.push(`\u2026and ${incomplete.length - INCOMPLETE_ROWS} more did not complete`);
+  for (const { r } of passed.slice(0, PASSING_ROWS)) {
+    lines2.push(`\u2713 ${labelPlain(r)} passed${r.criteria.length ? "" : " \xB7 no checks configured"}${urlOf(r)}`);
+  }
+  if (passed.length > PASSING_ROWS) lines2.push(`\u2026and ${passed.length - PASSING_ROWS} more passed`);
+  return `${guardCommentSize(lines2.join("\n"))}
+`;
+}
+function renderMarkdownSummary(results, opts) {
+  if (!results.length) return "";
+  const states = results.map(stateOf);
+  return opts?.format === "text" ? renderText(results, states) : renderMarkdown(results, states);
 }
 
 // ../packages/cli/src/core/pr-comment.ts
@@ -22199,7 +22470,7 @@ async function upsert(n) {
     n.denied();
     return "skipped";
   };
-  const text2 = `${n.marker}
+  const text3 = `${n.marker}
 ${n.body}`;
   for (let page = 1; ; page++) {
     const res = await n.call(`${n.list}?per_page=100&page=${page}`, "GET");
@@ -22208,14 +22479,14 @@ ${n.body}`;
     const rows = await res.json();
     const hit = rows.find((c) => c.body?.startsWith(n.marker));
     if (hit) {
-      const r2 = await n.call(n.item(hit.id), n.updateMethod, { body: text2 });
+      const r2 = await n.call(n.item(hit.id), n.updateMethod, { body: text3 });
       if (n.deniedStatuses.includes(r2.status)) return skipped();
       if (!r2.ok) throw new Error(`pr-comment: update failed (HTTP ${r2.status})`);
       return "updated";
     }
     if (rows.length < 100) break;
   }
-  const r = await n.call(n.list, "POST", { body: text2 });
+  const r = await n.call(n.list, "POST", { body: text3 });
   if (n.deniedStatuses.includes(r.status)) return skipped();
   if (!r.ok) throw new Error(`pr-comment: create failed (HTTP ${r.status})`);
   return "created";
@@ -22257,8 +22528,7 @@ async function postCliPrComment(a) {
     if (!token) return skip(`${tokenEnv} is not set`);
     const doFetch = a.fetchImpl ?? fetch;
     const timed = ((url2, init2) => doFetch(url2, { ...init2, signal: AbortSignal.timeout(1e4) }));
-    const body9 = `## MaxoPerf results
-${renderMarkdownSummary(a.results)}`;
+    const body9 = renderMarkdownSummary(a.results);
     const marker = (job, stage = "") => `<!-- maxoperf-cli:${job || "default"}:${stage} -->`;
     if (ci2?.provider === "gitlab") {
       const { CI_API_V4_URL: api2, CI_MERGE_REQUEST_PROJECT_ID: project, CI_MERGE_REQUEST_IID: iid } = a.env;
@@ -23024,14 +23294,14 @@ function promiseAllObject(promisesObj) {
 }
 function randomString(length = 10) {
   const chars = "abcdefghijklmnopqrstuvwxyz";
-  let str6 = "";
+  let str7 = "";
   for (let i = 0; i < length; i++) {
-    str6 += chars[Math.floor(Math.random() * chars.length)];
+    str7 += chars[Math.floor(Math.random() * chars.length)];
   }
-  return str6;
+  return str7;
 }
-function esc(str6) {
-  return JSON.stringify(str6);
+function esc(str7) {
+  return JSON.stringify(str7);
 }
 var captureStackTrace = Error.captureStackTrace ? Error.captureStackTrace : (..._args) => {
 };
@@ -23119,8 +23389,8 @@ var getParsedType = (data3) => {
 };
 var propertyKeyTypes = /* @__PURE__ */ new Set(["string", "number", "symbol"]);
 var primitiveTypes = /* @__PURE__ */ new Set(["string", "number", "bigint", "boolean", "symbol", "undefined"]);
-function escapeRegex(str6) {
-  return str6.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function escapeRegex(str7) {
+  return str7.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 function clone(inst, def, params) {
   const cl = new inst._zod.constr(def ?? inst._zod.def);
@@ -23606,7 +23876,7 @@ __export(regexes_exports, {
   date: () => date,
   datetime: () => datetime,
   domain: () => domain,
-  duration: () => duration,
+  duration: () => duration2,
   e164: () => e164,
   email: () => email,
   emoji: () => emoji,
@@ -23614,7 +23884,7 @@ __export(regexes_exports, {
   guid: () => guid,
   hostname: () => hostname,
   html5Email: () => html5Email,
-  integer: () => integer,
+  integer: () => integer2,
   ipv4: () => ipv4,
   ipv6: () => ipv6,
   ksuid: () => ksuid,
@@ -23641,7 +23911,7 @@ var ulid = /^[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}$/;
 var xid = /^[0-9a-vA-V]{20}$/;
 var ksuid = /^[A-Za-z0-9]{27}$/;
 var nanoid = /^[a-zA-Z0-9_-]{21}$/;
-var duration = /^P(?:(\d+W)|(?!.*W)(?=\d|T\d)(\d+Y)?(\d+M)?(\d+D)?(T(?=\d)(\d+H)?(\d+M)?(\d+([.,]\d+)?S)?)?)$/;
+var duration2 = /^P(?:(\d+W)|(?!.*W)(?=\d|T\d)(\d+Y)?(\d+M)?(\d+D)?(T(?=\d)(\d+H)?(\d+M)?(\d+([.,]\d+)?S)?)?)$/;
 var extendedDuration = /^[-+]?P(?!$)(?:(?:[-+]?\d+Y)|(?:[-+]?\d+[.,]\d+Y$))?(?:(?:[-+]?\d+M)|(?:[-+]?\d+[.,]\d+M$))?(?:(?:[-+]?\d+W)|(?:[-+]?\d+[.,]\d+W$))?(?:(?:[-+]?\d+D)|(?:[-+]?\d+[.,]\d+D$))?(?:T(?=[\d+-])(?:(?:[-+]?\d+H)|(?:[-+]?\d+[.,]\d+H$))?(?:(?:[-+]?\d+M)|(?:[-+]?\d+[.,]\d+M$))?(?:[-+]?\d+(?:[.,]\d+)?S)?)??$/;
 var guid = /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$/;
 var uuid = (version3) => {
@@ -23695,7 +23965,7 @@ var string = (params) => {
   return new RegExp(`^${regex}$`);
 };
 var bigint = /^\d+n?$/;
-var integer = /^\d+$/;
+var integer2 = /^\d+$/;
 var number = /^-?\d+(?:\.\d+)?/i;
 var boolean = /true|false/i;
 var _null = /null/i;
@@ -23805,7 +24075,7 @@ var $ZodCheckNumberFormat = /* @__PURE__ */ $constructor("$ZodCheckNumberFormat"
     bag.minimum = minimum;
     bag.maximum = maximum;
     if (isInt)
-      bag.pattern = integer;
+      bag.pattern = integer2;
   });
   inst._zod.check = (payload) => {
     const input = payload.value;
@@ -24514,7 +24784,7 @@ var $ZodISOTime = /* @__PURE__ */ $constructor("$ZodISOTime", (inst, def) => {
   $ZodStringFormat.init(inst, def);
 });
 var $ZodISODuration = /* @__PURE__ */ $constructor("$ZodISODuration", (inst, def) => {
-  def.pattern ?? (def.pattern = duration);
+  def.pattern ?? (def.pattern = duration2);
   $ZodStringFormat.init(inst, def);
 });
 var $ZodIPv4 = /* @__PURE__ */ $constructor("$ZodIPv4", (inst, def) => {
@@ -32433,7 +32703,7 @@ __export(iso_exports, {
   ZodISOTime: () => ZodISOTime,
   date: () => date2,
   datetime: () => datetime2,
-  duration: () => duration2,
+  duration: () => duration3,
   time: () => time2
 });
 var ZodISODateTime = /* @__PURE__ */ $constructor("ZodISODateTime", (inst, def) => {
@@ -32461,7 +32731,7 @@ var ZodISODuration = /* @__PURE__ */ $constructor("ZodISODuration", (inst, def) 
   $ZodISODuration.init(inst, def);
   ZodStringFormat.init(inst, def);
 });
-function duration2(params) {
+function duration3(params) {
   return _isoDuration(ZodISODuration, params);
 }
 
@@ -32623,7 +32893,7 @@ var ZodString = /* @__PURE__ */ $constructor("ZodString", (inst, def) => {
   inst.datetime = (params) => inst.check(datetime2(params));
   inst.date = (params) => inst.check(date2(params));
   inst.time = (params) => inst.check(time2(params));
-  inst.duration = (params) => inst.check(duration2(params));
+  inst.duration = (params) => inst.check(duration3(params));
 });
 function string2(params) {
   return _string(ZodString, params);
@@ -34440,7 +34710,7 @@ function varioChecks(v, issue2) {
 
 // ../packages/resource-schemas/src/kinds/test/browser-ai.ts
 var lineId = d(external_exports.string().regex(/^[A-Za-z0-9_-]{1,64}$/), "Stable source line identifier.");
-var text = external_exports.string().min(1).max(2e3);
+var text2 = external_exports.string().min(1).max(2e3);
 var locators = external_exports.array(
   external_exports.strictObject({
     by: d(external_exports.enum(["id", "name", "css", "xpath", "linktext"]), "Locator strategy."),
@@ -34450,19 +34720,19 @@ var locators = external_exports.array(
 var guidance = external_exports.array(external_exports.string().min(1).max(500)).max(10);
 var stepSource = external_exports.strictObject({
   lineId,
-  text,
+  text: text2,
   guidance: guidance.optional(),
   pinned: locators.optional(),
   edited: external_exports.boolean().optional(),
   modeBy: external_exports.enum(["ai", "user"]).optional(),
   modeReason: external_exports.string().min(1).max(300).optional(),
-  runtimeInstruction: text.optional()
+  runtimeInstruction: text2.optional()
 });
 var runtimeStep = external_exports.strictObject({
   id: external_exports.string().regex(/^[A-Za-z0-9_-]{1,128}$/),
   action: external_exports.literal("runtimeAi"),
   mode: external_exports.enum(["act", "assert"]),
-  instruction: text,
+  instruction: text2,
   source: stepSource,
   // The inactive compiled twin; the API validates it as a browser step.
   compiled: external_exports.looseObject({ id: external_exports.string(), action: external_exports.string() }).optional()
@@ -34472,7 +34742,7 @@ var bootstrapSteps = external_exports.array(external_exports.strictObject({
   action: external_exports.literal("go"),
   url: external_exports.strictObject({
     kind: external_exports.literal("literal"),
-    text: external_exports.string().max(8192).regex(/^https?:\/\/[^/?#@\s{}\\]+(?:[/?#][^\s{}\\]*)?$/).refine((text2) => URL.canParse(text2)).meta({ format: "uri" })
+    text: external_exports.string().max(8192).regex(/^https?:\/\/[^/?#@\s{}\\]+(?:[/?#][^\s{}\\]*)?$/).refine((text3) => URL.canParse(text3)).meta({ format: "uri" })
   }),
   source: stepSource.optional()
 })).length(1);
@@ -34527,11 +34797,11 @@ var aiStepVersion = external_exports.strictObject({
     external_exports.array(
       external_exports.strictObject({
         lineId,
-        text: d(text, "Original instruction."),
+        text: d(text2, "Original instruction."),
         guidance: d(guidance.optional(), "Author guidance for recompiling this line."),
         pin: d(locators.optional(), "Browser locators pinned by the author."),
         skip: d(external_exports.boolean().optional(), "Whether the author skipped the line."),
-        transaction: d(text.optional(), "Transaction containing the line."),
+        transaction: d(text2.optional(), "Transaction containing the line."),
         depth: d(
           external_exports.number().int().min(0).max(4).optional(),
           "Nesting depth inside control blocks. Defaults to zero."
@@ -37552,11 +37822,11 @@ function indentString(string4, spaces) {
 function generateNextLine(state, level) {
   return "\n" + common.repeat(" ", state.indent * level);
 }
-function testImplicitResolving(state, str6) {
+function testImplicitResolving(state, str7) {
   var index, length, type2;
   for (index = 0, length = state.implicitTypes.length; index < length; index += 1) {
     type2 = state.implicitTypes[index];
-    if (type2.resolve(str6)) {
+    if (type2.resolve(str7)) {
       return true;
     }
   }
@@ -37615,14 +37885,14 @@ function chooseScalarStyle(string4, singleLineOnly, indentPerLevel, lineWidth, t
   var hasFoldableLine = false;
   var shouldTrackWidth = lineWidth !== -1;
   var previousLineBreak = -1;
-  var plain = isPlainSafeFirst(codePointAt(string4, 0)) && isPlainSafeLast(codePointAt(string4, string4.length - 1));
+  var plain2 = isPlainSafeFirst(codePointAt(string4, 0)) && isPlainSafeLast(codePointAt(string4, string4.length - 1));
   if (singleLineOnly || forceQuotes) {
     for (i = 0; i < string4.length; char >= 65536 ? i += 2 : i++) {
       char = codePointAt(string4, i);
       if (!isPrintable(char)) {
         return STYLE_DOUBLE;
       }
-      plain = plain && isPlainSafe(char, prevChar, inblock);
+      plain2 = plain2 && isPlainSafe(char, prevChar, inblock);
       prevChar = char;
     }
   } else {
@@ -37638,13 +37908,13 @@ function chooseScalarStyle(string4, singleLineOnly, indentPerLevel, lineWidth, t
       } else if (!isPrintable(char)) {
         return STYLE_DOUBLE;
       }
-      plain = plain && isPlainSafe(char, prevChar, inblock);
+      plain2 = plain2 && isPlainSafe(char, prevChar, inblock);
       prevChar = char;
     }
     hasFoldableLine = hasFoldableLine || shouldTrackWidth && (i - previousLineBreak - 1 > lineWidth && string4[previousLineBreak + 1] !== " ");
   }
   if (!hasLineBreak && !hasFoldableLine) {
-    if (plain && !forceQuotes && !testAmbiguousType(string4)) {
+    if (plain2 && !forceQuotes && !testAmbiguousType(string4)) {
       return STYLE_PLAIN;
     }
     return quotingType === QUOTING_TYPE_DOUBLE ? STYLE_DOUBLE : STYLE_SINGLE;
@@ -37700,9 +37970,9 @@ function writeScalar(state, string4, level, iskey, inblock) {
 }
 function blockHeader(string4, indentPerLevel) {
   var indentIndicator = needIndentIndicator(string4) ? String(indentPerLevel) : "";
-  var clip = string4[string4.length - 1] === "\n";
-  var keep = clip && (string4[string4.length - 2] === "\n" || string4 === "\n");
-  var chomp = keep ? "+" : clip ? "" : "-";
+  var clip2 = string4[string4.length - 1] === "\n";
+  var keep = clip2 && (string4[string4.length - 2] === "\n" || string4 === "\n");
+  var chomp = keep ? "+" : clip2 ? "" : "-";
   return indentIndicator + chomp + "\n";
 }
 function dropEndingNewline(string4) {
@@ -38128,10 +38398,10 @@ function validateRefs(kind, value2) {
 
 // ../packages/resource-schemas/src/envelope.ts
 var isObj = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
-function parseResourceYaml(text2, path) {
+function parseResourceYaml(text3, path) {
   let docs2;
   try {
-    docs2 = loadAll(text2, void 0, { schema: JSON_SCHEMA });
+    docs2 = loadAll(text3, void 0, { schema: JSON_SCHEMA });
   } catch (e) {
     return { ok: false, errors: [`${path}: invalid YAML: ${e.message.split("\n")[0]}`] };
   }
@@ -38221,8 +38491,8 @@ var ApiError = class extends Error {
     return this.status >= 400 && this.status < 500 && ![401, 403, 429].includes(this.status);
   }
 };
-function scrub(text2, secret) {
-  let out2 = secret ? text2.split(secret).join("[REDACTED]") : text2;
+function scrub(text3, secret) {
+  let out2 = secret ? text3.split(secret).join("[REDACTED]") : text3;
   out2 = out2.replace(/mpdh_[A-Za-z0-9_-]+/g, "mpdh_[REDACTED]");
   out2 = out2.replace(/https?:\/\/[^\s"'<>]+/g, (url2) => /X-Amz-/i.test(url2) ? url2.split("?")[0] + "?[REDACTED]" : url2);
   return out2;
@@ -38323,10 +38593,10 @@ function createClient(o) {
         await backoff(1e3 * transport, res.status);
         continue;
       }
-      const text2 = await res.text();
+      const text3 = await res.text();
       let data3 = null;
       try {
-        data3 = text2 ? JSON.parse(text2) : null;
+        data3 = text3 ? JSON.parse(text3) : null;
       } catch {
       }
       if (!res.ok) {
@@ -39081,19 +39351,19 @@ async function readCsv(ctx, doc) {
 }
 async function uploadCsv(ctx, ws2, csv) {
   const existing = await listAll2(ctx, `${wsBase2(ws2)}/csv-files`, (b) => b["items"]);
-  const plain = (0, import_node_path5.basename)(csv.path);
+  const plain2 = (0, import_node_path5.basename)(csv.path);
   const taken = new Set(existing.map((f) => String(f["filename"]).toLowerCase()));
-  const filename = taken.has(plain.toLowerCase()) ? plain.replace(/(\.csv)?$/i, `-${csv.sha.slice(0, 8)}.csv`) : plain;
-  const text2 = csv.bytes.toString("utf8");
-  const same = filename !== plain ? existing.find((f) => String(f["filename"]).toLowerCase() === filename.toLowerCase()) : void 0;
-  if (same) return { id: same.id, text: text2 };
+  const filename = taken.has(plain2.toLowerCase()) ? plain2.replace(/(\.csv)?$/i, `-${csv.sha.slice(0, 8)}.csv`) : plain2;
+  const text3 = csv.bytes.toString("utf8");
+  const same = filename !== plain2 ? existing.find((f) => String(f["filename"]).toLowerCase() === filename.toLowerCase()) : void 0;
+  if (same) return { id: same.id, text: text3 };
   const r = await ctx.client.request("POST", `${wsBase2(ws2)}/csv-files`, {
-    body: { filename, s3ObjectKey: "inline", fileSizeBytes: csv.bytes.length, inlineContent: text2 }
+    body: { filename, s3ObjectKey: "inline", fileSizeBytes: csv.bytes.length, inlineContent: text3 }
   });
-  return { id: r.data.id, text: text2 };
+  return { id: r.data.id, text: text3 };
 }
-async function deriveColumns(ctx, text2, live) {
-  const r = await ctx.client.request("POST", "/v1/datasets/sniff", { body: { csvText: text2 } });
+async function deriveColumns(ctx, text3, live) {
+  const r = await ctx.client.request("POST", "/v1/datasets/sniff", { body: { csvText: text3 } });
   return r.data.headers.map((h) => live?.find((l) => l["name"] === h) ?? { name: h, sourceType: "csv", sourceColumn: h, ...COLUMN_DEFAULTS, transforms: [] }).map(stripColumn);
 }
 var cmpOf2 = (live) => ({
@@ -40295,10 +40565,10 @@ function getOptions(opts) {
   return options;
 }
 function pushComment(options, array2) {
-  return function(block, text2, start2, end, startLoc, endLoc) {
+  return function(block, text3, start2, end, startLoc, endLoc) {
     var comment = {
       type: block ? "Block" : "Line",
-      value: text2,
+      value: text3,
       start: start2,
       end
     };
@@ -45091,9 +45361,9 @@ pp.getTokenFromCode = function(code) {
   this.raise(this.pos, "Unexpected character '" + codePointToString(code) + "'");
 };
 pp.finishOp = function(type2, size) {
-  var str6 = this.input.slice(this.pos, this.pos + size);
+  var str7 = this.input.slice(this.pos, this.pos + size);
   this.pos += size;
-  return this.finishToken(type2, str6);
+  return this.finishToken(type2, str7);
 };
 pp.readRegexp = function() {
   var escaped, inClass, start2 = this.pos;
@@ -45179,17 +45449,17 @@ pp.readInt = function(radix, len, maybeLegacyOctalNumericLiteral) {
   }
   return total;
 };
-function stringToNumber(str6, isLegacyOctalNumericLiteral) {
+function stringToNumber(str7, isLegacyOctalNumericLiteral) {
   if (isLegacyOctalNumericLiteral) {
-    return parseInt(str6, 8);
+    return parseInt(str7, 8);
   }
-  return parseFloat(str6.replace(/_/g, ""));
+  return parseFloat(str7.replace(/_/g, ""));
 }
-function stringToBigInt(str6) {
+function stringToBigInt(str7) {
   if (typeof BigInt !== "function") {
     return null;
   }
-  return BigInt(str6.replace(/_/g, ""));
+  return BigInt(str7.replace(/_/g, ""));
 }
 pp.readRadixNumber = function(radix) {
   var start2 = this.pos;
@@ -46454,11 +46724,11 @@ function getBrowserActionDescriptor(action) {
 // ../packages/test-config/src/page-contains.ts
 var PAGE_CONTAINS_LIMITS = { maxTextLength: 500 };
 function pageContainsError(spec) {
-  const { text: text2, match, ignoreCase, negate } = spec;
-  if (typeof text2 !== "string" || text2.trim() === "") {
+  const { text: text3, match, ignoreCase, negate } = spec;
+  if (typeof text3 !== "string" || text3.trim() === "") {
     return { field: "text", message: "text must be a non-empty string" };
   }
-  if (text2.length > PAGE_CONTAINS_LIMITS.maxTextLength) {
+  if (text3.length > PAGE_CONTAINS_LIMITS.maxTextLength) {
     return {
       field: "text",
       message: `text must be at most ${PAGE_CONTAINS_LIMITS.maxTextLength} characters`
@@ -46475,7 +46745,7 @@ function pageContainsError(spec) {
   }
   if (match === "regex") {
     try {
-      new RegExp(text2, ignoreCase ? "i" : "");
+      new RegExp(text3, ignoreCase ? "i" : "");
     } catch {
       return { field: "text", message: "Not a valid regular expression" };
     }
@@ -46739,10 +47009,10 @@ function validateStepSource(raw, strict3 = false) {
     return void 0;
   }
   const L = BROWSER_STEP_SOURCE_LIMITS;
-  const { lineId: lineId2, text: text2 } = raw;
+  const { lineId: lineId2, text: text3 } = raw;
   if (typeof lineId2 !== "string" || !L.lineIdPattern.test(lineId2)) return void 0;
-  if (typeof text2 !== "string" || text2.length === 0 || text2.length > L.textMax) return void 0;
-  const source2 = { lineId: lineId2, text: text2 };
+  if (typeof text3 !== "string" || text3.length === 0 || text3.length > L.textMax) return void 0;
+  const source2 = { lineId: lineId2, text: text3 };
   if (Array.isArray(raw["guidance"])) {
     if (strict3 && raw["guidance"].length > L.guidanceMax) return void 0;
     const guidance2 = raw["guidance"].filter((g) => typeof g === "string" && g.length > 0 && g.length <= L.guidanceTextMax).slice(0, L.guidanceMax);
@@ -46869,8 +47139,8 @@ function validateStepCore(raw, path, depth, errors, stepCount) {
     case "type":
     case "typeSecret": {
       const locators2 = validateLocators(raw["locators"], `${path}.locators`, errors);
-      const text2 = validateStepValue(raw["text"], `${path}.text`, errors);
-      return locators2 && text2 ? { id, action: raw["action"], locators: locators2, text: text2 } : void 0;
+      const text3 = validateStepValue(raw["text"], `${path}.text`, errors);
+      return locators2 && text3 ? { id, action: raw["action"], locators: locators2, text: text3 } : void 0;
     }
     case "keys": {
       const locators2 = validateLocators(raw["locators"], `${path}.locators`, errors);
@@ -46884,8 +47154,8 @@ function validateStepCore(raw, path, depth, errors, stepCount) {
     }
     case "editContent": {
       const locators2 = validateLocators(raw["locators"], `${path}.locators`, errors);
-      const text2 = validateStepValue(raw["text"], `${path}.text`, errors);
-      return locators2 && text2 ? { id, action: "editContent", locators: locators2, text: text2 } : void 0;
+      const text3 = validateStepValue(raw["text"], `${path}.text`, errors);
+      return locators2 && text3 ? { id, action: "editContent", locators: locators2, text: text3 } : void 0;
     }
     case "drag": {
       const source2 = validateLocators(raw["source"], `${path}.source`, errors);
@@ -47040,8 +47310,8 @@ function validateStepCore(raw, path, depth, errors, stepCount) {
       return code ? { id, action: "scriptEval", code } : void 0;
     }
     case "echoString": {
-      const text2 = validateStepValue(raw["text"], `${path}.text`, errors);
-      return text2 ? { id, action: "echoString", text: text2 } : void 0;
+      const text3 = validateStepValue(raw["text"], `${path}.text`, errors);
+      return text3 ? { id, action: "echoString", text: text3 } : void 0;
     }
     case "if": {
       const condition = validateStringField(
@@ -47436,9 +47706,9 @@ var isGlob = (p) => /[*?{]/.test(p);
 var isTaurusYaml = (p) => /\.ya?ml$/i.test(p);
 var external = (r) => /^[a-z][a-z0-9+.-]*:\/\//i.test(r) || r.includes("${");
 var norm = (p) => import_node_path6.posix.normalize(p).replace(/^\.\//, "");
-function whereIn(text2, ref2) {
+function whereIn(text3, ref2) {
   try {
-    const doc = load(text2, { schema: JSON_SCHEMA });
+    const doc = load(text3, { schema: JSON_SCHEMA });
     const sc = doc?.["scenarios"] ?? {};
     for (const [name4, s] of Object.entries(sc)) {
       if (s?.["script"] === ref2) return `scenarios.${name4}.script`;
@@ -47476,10 +47746,10 @@ async function discoverAssets(fs, doc) {
   const followTaurus = async (path, depth, seen) => {
     if (seen.has(path)) return;
     seen.add(path);
-    const text2 = (await fs.read(path)).toString("utf8");
-    for (const ref2 of executorFromTaurusYaml(text2).references) {
+    const text3 = (await fs.read(path)).toString("utf8");
+    for (const ref2 of executorFromTaurusYaml(text3).references) {
       if (external(ref2)) continue;
-      const where = `referenced by ${path} ${whereIn(text2, ref2)}`;
+      const where = `referenced by ${path} ${whereIn(text3, ref2)}`;
       const resolved = await resolveRef2(ref2, path);
       if (!resolved) throw new ConfigError(`${doc.path}: cannot read '${ref2}' (${where})`);
       await add(resolved, "test_asset", where);
@@ -48533,10 +48803,10 @@ async function importFile(ctx, serviceId, file3, bytes, format, tags2) {
   const path = `${VS}/services/${serviceId}/import`;
   const { apiBase, apiKey } = ctx.opts;
   const res = await ctx.client.fetchImpl(`${apiBase}${path}`, { method: "POST", headers: { Authorization: `Bearer ${apiKey}`, "X-Account-Id": ctx.accountId }, body: form });
-  const text2 = await res.text();
+  const text3 = await res.text();
   let data3 = {};
   try {
-    data3 = text2 ? JSON.parse(text2) : {};
+    data3 = text3 ? JSON.parse(text3) : {};
   } catch {
   }
   if (!res.ok) throw new ApiError(ctx.client.scrub(`import of ${file3} (${path}): HTTP ${res.status}${data3["code"] ? ` ${String(data3["code"])}` : ""}${data3["message"] ? ` - ${String(data3["message"])}` : ""}`), res.status, typeof data3["code"] === "string" ? data3["code"] : void 0, data3);
@@ -49070,13 +49340,13 @@ function walk2(v, look, file3, field) {
   if (isObj2(v)) return Object.fromEntries(Object.entries(v).map(([k, x2]) => [k, walk2(x2, look, file3, field ? `${field}.${k}` : k)]));
   return v;
 }
-function substituteVars(text2, look, path) {
-  if (!text2.includes("${var.") && !text2.includes("$${var.")) return text2;
+function substituteVars(text3, look, path) {
+  if (!text3.includes("${var.") && !text3.includes("$${var.")) return text3;
   let docs2;
   try {
-    docs2 = loadAll(text2, void 0, { schema: JSON_SCHEMA });
+    docs2 = loadAll(text3, void 0, { schema: JSON_SCHEMA });
   } catch {
-    return text2;
+    return text3;
   }
   return docs2.filter((d2) => d2 !== void 0 && d2 !== null).map((d2) => dump(walk2(d2, look, path, ""), { lineWidth: -1, noRefs: true })).join("---\n");
 }
@@ -49226,18 +49496,18 @@ function assetPaths(path, spec) {
   return out2;
 }
 async function parseFile(fs, path, look, expect) {
-  let text2;
+  let text3;
   try {
-    text2 = (await fs.read(path)).toString("utf8");
+    text3 = (await fs.read(path)).toString("utf8");
   } catch (e) {
     return { error: e instanceof ConfigError ? e.message : `cannot read '${path}'` };
   }
   try {
-    text2 = substituteVars(text2, look, path);
+    text3 = substituteVars(text3, look, path);
   } catch (e) {
     return { error: e.message };
   }
-  const r = parseResourceYaml(text2, path);
+  const r = parseResourceYaml(text3, path);
   if (!r.ok) return { error: r.errors.join("\n") };
   const docs2 = [];
   for (const res of r.resources) {
@@ -49261,15 +49531,15 @@ async function parseFile(fs, path, look, expect) {
       scope: {},
       spec,
       path,
-      sha: sha256(text2),
+      sha: sha256(text3),
       id: typeof spec["id"] === "string" ? spec["id"] : void 0
     });
   }
   return { docs: docs2, warnings: r.warnings };
 }
-var mapping = (text2) => {
+var mapping = (text3) => {
   try {
-    return loadAll(text2, void 0, { schema: JSON_SCHEMA }).filter(isObj2);
+    return loadAll(text3, void 0, { schema: JSON_SCHEMA }).filter(isObj2);
   } catch {
     return [];
   }
@@ -49299,14 +49569,14 @@ async function discover(fs, look, files, opts = {}) {
     const zone = zoneKind(f);
     const strictZone = /^\.maxoperf\/tests\/[^/]+\.ya?ml$/.test(f) || zone !== void 0;
     if (!strictZone) {
-      let text2;
+      let text3;
       try {
-        text2 = (await fs.read(f)).toString("utf8");
+        text3 = (await fs.read(f)).toString("utf8");
       } catch {
         skipped.push(f);
         continue;
       }
-      if (!mapping(text2).some(looksLikeResource)) {
+      if (!mapping(text3).some(looksLikeResource)) {
         skipped.push(f);
         continue;
       }
@@ -49953,7 +50223,7 @@ var blank = (file3, name4, kind, key) => ({
   errorKind: null,
   ...kind ? { kind, key, uri: keyUri(kind, key) } : {}
 });
-var stateOf = (...parts) => {
+var stateOf2 = (...parts) => {
   const out2 = Object.assign({}, ...parts.filter(isObj2));
   return Object.keys(out2).length ? out2 : void 0;
 };
@@ -50104,7 +50374,7 @@ async function execute(c, plan2, lost) {
       if (ledger) {
         const prev = i.action === "create" ? void 0 : i.revive ? stateOfRevive(i) : i.entry?.state ?? i.retarget?.state;
         const digestState = i.digest && i.secret !== "unset" ? { digest: i.digest } : void 0;
-        const merged = stateOf(prev, handlerState, digestState);
+        const merged = stateOf2(prev, handlerState, digestState);
         const stateChanged = JSON.stringify(merged ?? null) !== JSON.stringify(prev ?? null);
         const moved = h.opaque && (i.entry?.resourceId !== id || i.entry?.path !== i.doc.path);
         if (i.action === "create" || !i.entry && !i.revive || i.repoint || stateChanged || moved) await ledger.put(ledgerEntry(i, id, merged));
@@ -50115,7 +50385,7 @@ async function execute(c, plan2, lost) {
     } catch (e) {
       if (e instanceof PartialWrite && ledger) {
         try {
-          await ledger.put(ledgerEntry(i, e.resourceId, stateOf(i.action === "create" ? void 0 : i.entry?.state ?? i.retarget?.state, e.state)));
+          await ledger.put(ledgerEntry(i, e.resourceId, stateOf2(i.action === "create" ? void 0 : i.entry?.state ?? i.retarget?.state, e.state)));
           results.get(i).resourceId = e.resourceId;
         } catch (e2) {
           log(`warning: could not record ${i.doc.kind}/${i.doc.key} in the ledger: ${e2.message}`);
@@ -50355,6 +50625,89 @@ async function cancelRun(client, state) {
   }
 }
 
+// ../packages/cli/src/core/run-summary.ts
+var ATTEMPT_TIMEOUT_MS = 5e3;
+var MAX_ATTEMPTS = 3;
+var RETRY_DELAY_MS = 2e3;
+var MAX_CONCURRENT_ENRICH = 4;
+var num = (v) => typeof v === "number" && Number.isFinite(v) ? v : null;
+var str6 = (v) => typeof v === "string" ? v : null;
+function allNullKpis(kpis) {
+  if (!kpis || typeof kpis !== "object") return true;
+  return [kpis.maxUsers, kpis.avgThroughputHps, kpis.errorRatePct, kpis.avgResponseMs, kpis.p90ResponseMs].every(
+    (v) => num(v) === null
+  );
+}
+function topError(errors) {
+  const groups = errors?.groupedByLabel;
+  if (!Array.isArray(groups)) return null;
+  let best = null;
+  for (const group2 of groups) {
+    const codes = group2?.codes;
+    if (!Array.isArray(codes)) continue;
+    for (const raw of codes) {
+      const code = str6(raw?.code);
+      const count2 = num(raw?.count);
+      if (!code || count2 === null) continue;
+      if (!best || count2 > best.count) best = { code, description: str6(raw.description), count: count2 };
+    }
+  }
+  return best;
+}
+function mapSummary(data3) {
+  const k = data3.kpis ?? {};
+  const locations = Array.isArray(data3.setup?.locations) ? data3.setup.locations.filter((l) => typeof l === "string") : [];
+  return {
+    kpis: {
+      maxUsers: num(k.maxUsers),
+      avgThroughputHps: num(k.avgThroughputHps),
+      errorRatePct: num(k.errorRatePct),
+      avgResponseMs: num(k.avgResponseMs),
+      p90ResponseMs: num(k.p90ResponseMs)
+    },
+    engineKind: str6(data3.run?.engineKind),
+    durationMs: num(data3.run?.durationMs),
+    locations,
+    topError: topError(data3.errors)
+  };
+}
+async function fetchRunSummary(client, runId) {
+  if (!runId) return void 0;
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+    if (attempt > 0) await delay(RETRY_DELAY_MS);
+    const abort = new AbortController();
+    const timer = setTimeout(() => abort.abort(), ATTEMPT_TIMEOUT_MS);
+    try {
+      const reply = await client.request(
+        "GET",
+        `/v1/runs/${encodeURIComponent(runId)}/executive-summary?includeShareLink=false`,
+        { signal: abort.signal }
+      );
+      if (!reply.data || typeof reply.data !== "object") return void 0;
+      if (!allNullKpis(reply.data.kpis)) return mapSummary(reply.data);
+      if (attempt === MAX_ATTEMPTS - 1) return mapSummary(reply.data);
+    } catch (e) {
+      if (!(e instanceof ApiError && e.status === 404)) return void 0;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  return void 0;
+}
+async function enrichRunSummaries(client, rows) {
+  const queue = rows.filter((r) => r.runId && !r.error && r.status !== "cancelled" && TERMINAL.has(r.status ?? ""));
+  const worker = async () => {
+    for (let row2 = queue.shift(); row2; row2 = queue.shift()) {
+      try {
+        const summary2 = await fetchRunSummary(client, row2.runId);
+        if (summary2 && !row2.error) row2.summary = summary2;
+      } catch {
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(MAX_CONCURRENT_ENRICH, queue.length) }, worker));
+}
+
 // ../packages/cli/src/core/selectors.ts
 async function resolveSelectors(client, s) {
   const tests = /* @__PURE__ */ new Map();
@@ -50519,6 +50872,7 @@ async function runTests(o) {
   } finally {
     abort?.disarm();
   }
+  if (o.fetchSummaries) await enrichRunSummaries(client, rows);
   return { results: rows, exitCode: runExitCode({ config: config3, api: api2, gated }) };
 }
 
@@ -50567,7 +50921,7 @@ var import_node_fs4 = require("node:fs");
 var import_node_path8 = require("node:path");
 
 // ../packages/cli/src/core/engine/render.ts
-var OUTPUT_SCHEMA_VERSION = "1.1";
+var OUTPUT_SCHEMA_VERSION = "1.2";
 var val = (v) => v === void 0 ? "(unset)" : JSON.stringify(v);
 var diffLine = (d2) => d2.note ?? `${d2.path}: ${val(d2.from)} -> ${val(d2.to)}`;
 function mark(i) {
@@ -51395,8 +51749,8 @@ async function followCursor(client, path, first) {
   delete out2["nextCursor"];
   return out2;
 }
-function readJson(ctx, text2) {
-  const src = text2.startsWith("@") ? (0, import_node_fs4.readFileSync)((0, import_node_path8.resolve)(ctx.str("root") ?? ctx.deps.cwd ?? process.cwd(), text2.slice(1)), "utf8") : text2;
+function readJson(ctx, text3) {
+  const src = text3.startsWith("@") ? (0, import_node_fs4.readFileSync)((0, import_node_path8.resolve)(ctx.str("root") ?? ctx.deps.cwd ?? process.cwd(), text3.slice(1)), "utf8") : text3;
   try {
     return JSON.parse(src);
   } catch {
@@ -51509,9 +51863,9 @@ var api = {
     let body9;
     const data3 = ctx.str("data");
     if (data3 !== void 0) {
-      const text2 = data3.startsWith("@") ? (0, import_node_fs5.readFileSync)((0, import_node_path9.resolve)(ctx.str("root") ?? ctx.deps.cwd ?? process.cwd(), data3.slice(1)), "utf8") : data3;
+      const text3 = data3.startsWith("@") ? (0, import_node_fs5.readFileSync)((0, import_node_path9.resolve)(ctx.str("root") ?? ctx.deps.cwd ?? process.cwd(), data3.slice(1)), "utf8") : data3;
       try {
-        body9 = JSON.parse(text2);
+        body9 = JSON.parse(text3);
       } catch {
         throw new ConfigError("--data must be JSON (or @file containing JSON)");
       }
@@ -51733,8 +52087,8 @@ var ci = {
     if (!result.results.length && result.message) ctx.err(`${ctx.scrubbed(result.message)}
 `);
     if (fromEnv) {
-      const text2 = result.command === "run" && result.results.length ? renderMarkdownSummary(result.results) : result.output;
-      if (text2) ctx.out(ctx.scrubbed(`${text2.trimEnd()}
+      const text3 = result.command === "run" && result.results.length ? renderMarkdownSummary(result.results, { format: "text" }) : result.output;
+      if (text3) ctx.out(ctx.scrubbed(`${text3.trimEnd()}
 `));
     }
     try {
@@ -51885,8 +52239,8 @@ var skill = {
     }
     if (!/^[a-z0-9-]{1,64}$/.test(section)) throw new ConfigError(`unknown skill section '${section}'`);
     try {
-      const text2 = await fetchText(ctx, `${raw}/${section === "main" ? "SKILL.md" : `reference/${section}.md`}`);
-      out(ctx, "skill", { section, text: text2 }, text2);
+      const text3 = await fetchText(ctx, `${raw}/${section === "main" ? "SKILL.md" : `reference/${section}.md`}`);
+      out(ctx, "skill", { section, text: text3 }, text3);
     } catch (e) {
       if (e instanceof ApiError && e.status === 404) return ctx.fail(2, `unknown skill section '${section}' (run 'maxoperf skill' to list them)`);
       throw e;
@@ -52284,18 +52638,18 @@ var exportCmd = {
     const path = `.maxoperf/${resolveKind(d2.kind)?.plural ?? d2.kind}/${d2.filename}`;
     const outDir = ctx.str("out");
     const repoPath = outDir ? import_node_path12.posix.join((0, import_node_path12.relative)(o.root, (0, import_node_path12.resolve)(o.root, outDir)).split("\\").join("/"), path) : path;
-    const text2 = withModeline(d2.kind, inject(d2.yaml, d2.key !== deriveKey(repoPath) ? [`key: ${d2.key}`] : []));
+    const text3 = withModeline(d2.kind, inject(d2.yaml, d2.key !== deriveKey(repoPath) ? [`key: ${d2.key}`] : []));
     if (outDir) {
       const dest = new DiskFileSource((0, import_node_path12.resolve)(o.root, outDir));
-      await dest.write(path, text2);
+      await dest.write(path, text3);
       await writeAssets(a.ctx, dest, d2.files);
       ctx.out(`exported ${uri} -> ${repoPath}
 `);
     } else {
       const pl = d2.placement ? Object.entries(d2.placement).filter(([, v]) => v).map(([k, v]) => `${k}=${v}`).join(", ") : "";
-      const lines2 = text2.split("\n");
+      const lines2 = text3.split("\n");
       if (pl) lines2.splice(lines2[0].startsWith("# yaml-language-server") ? 1 : 0, 0, `# placement: ${pl}`);
-      ctx.out(`${lines2.join("\n")}${text2.endsWith("\n") ? "" : "\n"}`);
+      ctx.out(`${lines2.join("\n")}${text3.endsWith("\n") ? "" : "\n"}`);
     }
     return 0;
   }
@@ -52412,7 +52766,8 @@ var run = {
     const wait = !ctx.flag("no-wait");
     const abortFile = ctx.str("abort-file");
     const armAbort = ctx.flag("no-cancel-on-abort") ? void 0 : abortHandling(ctx, abortFile && (0, import_node_path13.resolve)(cwd, abortFile));
-    const r = await runTests({ ...o, files: files.length ? files : void 0, testIds, tags: ctx.list("tag"), noApply: ctx.flag("no-apply"), configOverrides, wait, failOn, timeoutMinutes, armAbort, onStarted: ctx.deps.onRunStarted });
+    const fetchSummaries = ctx.flag("pr-comment") || ctx.env.MAXOPERF_FETCH_SUMMARIES === "1";
+    const r = await runTests({ ...o, files: files.length ? files : void 0, testIds, tags: ctx.list("tag"), noApply: ctx.flag("no-apply"), configOverrides, wait, failOn, timeoutMinutes, armAbort, onStarted: ctx.deps.onRunStarted, fetchSummaries });
     let exitCode = r.exitCode;
     const junit = ctx.str("junit");
     if (junit && r.results.length) {
@@ -52556,7 +52911,7 @@ ${ENV_HELP}`;
 async function main(argv, env, deps = {}, commands = COMMANDS2) {
   const out2 = deps.stdout ?? ((s) => process.stdout.write(s));
   const err = deps.stderr ?? ((s) => process.stderr.write(s));
-  const hide = (text2) => [env.MAXOPERF_GITHUB_TOKEN, env.MAXOPERF_GITLAB_TOKEN].reduce((t, token) => scrub(t, token?.trim()), scrub(text2, env.MAXOPERF_API_KEY));
+  const hide = (text3) => [env.MAXOPERF_GITHUB_TOKEN, env.MAXOPERF_GITLAB_TOKEN].reduce((t, token) => scrub(t, token?.trim()), scrub(text3, env.MAXOPERF_API_KEY));
   const fail2 = (code, msg) => {
     err(`${hide(msg)}
 `);
@@ -52588,7 +52943,7 @@ ${usageOf(commands)}`);
     const v = values[name4];
     return Array.isArray(v) ? v : typeof v === "string" ? [v] : [];
   };
-  const str6 = (name4) => {
+  const str7 = (name4) => {
     const v = values[name4];
     return typeof v === "string" && v !== "" ? v : void 0;
   };
@@ -52603,7 +52958,7 @@ ${usageOf(commands)}`);
     fail: fail2,
     runCli: (a, e, d2) => main(a, e, d2),
     scrubbed: hide,
-    str: str6,
+    str: str7,
     list: list4,
     flag: (n) => values[n] === true,
     engine: (extra = {}) => {
@@ -52611,10 +52966,10 @@ ${usageOf(commands)}`);
       return {
         apiKey: env.MAXOPERF_API_KEY ?? "",
         accountId: env.MAXOPERF_ACCOUNT_ID ?? "",
-        apiBase: (str6("api-base") || env.MAXOPERF_API_BASE || "https://app.maxoperf.com").replace(/\/+$/, ""),
+        apiBase: (str7("api-base") || env.MAXOPERF_API_BASE || "https://app.maxoperf.com").replace(/\/+$/, ""),
         // the shipped `--project prj-...` flag (the engine's own placement flag below accepts a name or an id)
-        projectId: str6("project"),
-        root: str6("root") ?? deps.cwd ?? process.cwd(),
+        projectId: str7("project"),
+        root: str7("root") ?? deps.cwd ?? process.cwd(),
         globs: [],
         source: deps.source ?? "cli",
         env,
@@ -52624,18 +52979,18 @@ ${usageOf(commands)}`);
         log: (line) => err(`${hide(line)}
 `),
         files: files.length ? files : void 0,
-        target: str6("target"),
-        accountFlag: str6("account"),
-        workspace: str6("workspace"),
-        project: str6("project"),
+        target: str7("target"),
+        accountFlag: str7("account"),
+        workspace: str7("workspace"),
+        project: str7("project"),
         vars: parseVars(list4("var")),
-        sourceId: str6("source"),
+        sourceId: str7("source"),
         useLedger: true,
         gitRemote: deps.gitRemote,
         noAdopt: values["no-adopt"] === true,
         allowRestart: values["allow-restart"] === true,
-        lockTimeoutMs: str6("lock-timeout") ? durationMs(str6("lock-timeout"), "--lock-timeout") : void 0,
-        concurrency: str6("concurrency") ? Math.max(1, Number(str6("concurrency")) || 4) : void 0,
+        lockTimeoutMs: str7("lock-timeout") ? durationMs(str7("lock-timeout"), "--lock-timeout") : void 0,
+        concurrency: str7("concurrency") ? Math.max(1, Number(str7("concurrency")) || 4) : void 0,
         ...extra
       };
     }
@@ -52691,8 +53046,7 @@ async function run2() {
     } catch {
       if (r.output) core2.info(r.output);
     }
-    const markdown = `## MaxoPerf results
-${renderMarkdownSummary(r.results)}`;
+    const markdown = renderMarkdownSummary(r.results);
     if (r.results.length) {
       await core2.summary.addRaw(markdown).write();
       if (i.prComment) {

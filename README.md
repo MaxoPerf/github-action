@@ -68,6 +68,38 @@ jobs:
 
 Vercel and other hosts that send a `repository_dispatch` use `TARGET_URL=${{ github.event.client_payload.url }}`.
 
+## What the pull request comment shows
+
+With `pr-comment: true`, the posted pull request comment looks like this:
+
+```markdown
+![Failed](https://maxoperf.com/assets/ci/status-failed.svg) **Checkout soak — failed**
+
+**2 of 3 checks breached.** error rate (%) was **3** against **1**; throughput (hits/s) was **12** against **20**.
+
+| Check | Result | Limit | Status |
+| --- | ---: | ---: | --- |
+| error rate (%) | 3 | 1 | Breached |
+| throughput (hits/s) | 12 | 20 | Breached |
+| p95 latency (ms) | 640 | 800 | Passed |
+
+| Metric | Value |
+| --- | ---: |
+| Peak users | 25 |
+| Throughput | 34.0 hits/s |
+| Error rate | 1.4% |
+| Avg response | 480 ms |
+| p90 response | 640 ms |
+
+**Top error:** `ERR_CONNECTION_TIMED_OUT connect timeout` — 42 hits
+
+k6 · us-east-1, eu-west-1 · run-a1b2c3
+
+[Full report (sign-in)](https://app.maxoperf.com/runs/run-a1b2c3) · [Why criteria fail](https://maxoperf.com/docs/integrations/criteria-and-assets/)
+```
+
+The status badge and the metrics come from the run's executive summary. Run-over-run deltas are not shown yet. The report link opens the console and asks you to sign in. If the badge image cannot load, its alt text shows the same word.
+
 ## Examples
 
 Complete workflows (PR gate, after deploy, nightly, matrix, reusable, and more) and test files are in
