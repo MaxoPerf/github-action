@@ -22180,6 +22180,8 @@ async function runFromInputs(inputs, { runCli, env, stderr, ...cliDeps }, extraA
 var INCOMPLETE = /* @__PURE__ */ new Set(["errored", "cancelled", "in progress", "not run"]);
 var DOCS_CRITERIA_URL = "https://maxoperf.com/docs/integrations/criteria-and-assets/";
 var BADGE_BASE = "https://maxoperf.com/assets/ci";
+var BRAND_NAME = "MaxoPerf Load Test";
+var BRAND_HEADER = `![MaxoPerf logo](${BADGE_BASE}/logo.svg) **${BRAND_NAME}**`;
 var BADGE_ALT = { failed: "Failed", incomplete: "Not completed", passed: "Passed" };
 var DETAIL_BUDGET = 48e3;
 var HARD_LIMIT = 6e4;
@@ -22302,11 +22304,11 @@ function linksLine(r) {
   return bits.join(" \xB7 ");
 }
 function badge(kind) {
-  return `![${BADGE_ALT[kind]}](${BADGE_BASE}/status-${kind}.svg)`;
+  return `![${BADGE_ALT[kind]}](${BADGE_BASE}/status-${kind}.svg?v=2)`;
 }
 function failingBlock(r, heading) {
   const lines2 = [];
-  if (heading) lines2.push(`### ${labelCell(r)} \u2014 failed`, "");
+  if (heading) lines2.push(`### ${labelCell(r)} \u2014 failed ${badge("failed")}`, "");
   const magnitudes = magnitude(r);
   if (magnitudes) lines2.push(magnitudes, "", ...checksTable(r), "");
   const metrics = metricsRows(r);
@@ -22320,26 +22322,31 @@ function failingBlock(r, heading) {
 }
 function extraFailingLine(r) {
   const report = reportLink(r);
-  return `\u2717 ${labelCell(r)} \u2014 failed${report ? ` \u2014 ${report}` : ""}`;
+  return `### ${labelCell(r)} \u2014 failed ${badge("failed")}${report ? `
+
+${report}` : ""}`;
 }
 function incompleteBlock(r, state, heading) {
   const lines2 = [];
-  if (heading) lines2.push(`### ${labelCell(r)} \u2014 ${state}`);
+  if (heading) lines2.push(`### ${labelCell(r)} \u2014 ${state} ${badge("incomplete")}`);
   const error40 = state === "errored" || state === "not run" && r.error ? r.error : null;
   if (error40) lines2.push("", `**Error:** ${text(error40, 300)}`);
   lines2.push("", linksLine(r));
   return lines2.join("\n");
 }
-function passingLine(r) {
-  let line = `\u2713 ${labelCell(r)} passed`;
+function passingBlock(r) {
+  const heading = `### ${labelCell(r)} passed ${badge("passed")}`;
+  const details = [];
   const d2 = duration(r.summary?.durationMs ?? null);
-  if (d2) line += ` in ${d2}`;
+  if (d2) details.push(d2);
   const fragment = metricsFragment(r);
-  if (fragment) line += ` \xB7 ${fragment}`;
-  if (!r.criteria.length) line += " \xB7 no checks configured";
+  if (fragment) details.push(fragment);
+  if (!r.criteria.length) details.push("no checks configured");
   const report = reportLink(r);
-  if (report) line += ` \u2014 ${report}`;
-  return line;
+  if (report) details.push(report);
+  return details.length ? `${heading}
+
+${details.join(" \xB7 ")}` : heading;
 }
 function greenSingleLine(r) {
   let line = `${badge("passed")} **${labelCell(r)} passed**`;
@@ -22380,7 +22387,7 @@ function markdownBlocks(results, states, single) {
     blocks.push({ text: `\u2026and ${incomplete.length - shownIncomplete.length} tests did not complete`, result: false, reportUrl: null });
   }
   const shownPassing = passed.slice(0, PASSING_ROWS);
-  shownPassing.forEach((x2) => blocks.push({ text: passingLine(x2.r), result: true, reportUrl: x2.r.reportUrl }));
+  shownPassing.forEach((x2) => blocks.push({ text: passingBlock(x2.r), result: true, reportUrl: x2.r.reportUrl }));
   if (passed.length > shownPassing.length) {
     blocks.push({ text: `\u2026and ${passed.length - shownPassing.length} tests passed`, result: false, reportUrl: null });
   }
@@ -22391,13 +22398,17 @@ function guardCommentSize(body9) {
 }
 function renderMarkdown(results, states) {
   const single = results.length === 1;
-  if (single && states[0] === "passed") return `${guardCommentSize(greenSingleLine(results[0]))}
+  if (single && states[0] === "passed") return `${guardCommentSize(`${BRAND_HEADER}
+
+${greenSingleLine(results[0])}`)}
 `;
   const failed = states.includes("failed");
   const incomplete = states.some((s) => INCOMPLETE.has(s));
   const kind = failed ? "failed" : incomplete ? "incomplete" : "passed";
   const verdict = verdictText(states, results.map((r) => labelCell(r)), single);
-  let out2 = `${badge(kind)} **${single ? verdict : `MaxoPerf \u2014 ${verdict}`}**`;
+  let out2 = `${BRAND_HEADER}
+
+${badge(kind)} **${verdict}**`;
   const blocks = markdownBlocks(results, states, single);
   let remaining = 0;
   let report = null;
@@ -22411,7 +22422,7 @@ function renderMarkdown(results, states) {
     }
     out2 += `
 
-${block.text}`;
+${!single && block.result ? "---\n\n" : ""}${block.text}`;
   }
   if (remaining > 0) out2 += `
 
@@ -22421,7 +22432,7 @@ ${remaining} more results \u2014 ${report ? `[open the full report](${report})` 
 }
 function renderText(results, states) {
   const single = results.length === 1;
-  const lines2 = [`MaxoPerf \u2014 ${verdictText(states, results.map((r) => labelPlain(r)), single)}`];
+  const lines2 = [`${BRAND_NAME} \u2014 ${verdictText(states, results.map((r) => labelPlain(r)), single)}`];
   const rows = results.map((r, i) => ({ r, state: states[i] }));
   const urlOf = (r) => {
     const url2 = safeUrl(r.reportUrl);

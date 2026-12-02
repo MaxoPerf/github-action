@@ -73,7 +73,9 @@ Vercel and other hosts that send a `repository_dispatch` use `TARGET_URL=${{ git
 With `pr-comment: true`, the posted pull request comment looks like this:
 
 ```markdown
-![Failed](https://maxoperf.com/assets/ci/status-failed.svg) **Checkout soak — failed**
+![MaxoPerf logo](https://maxoperf.com/assets/ci/logo.svg) **MaxoPerf Load Test**
+
+![Failed](https://maxoperf.com/assets/ci/status-failed.svg?v=2) **Checkout soak — failed**
 
 **2 of 3 checks breached.** error rate (%) was **3** against **1**; throughput (hits/s) was **12** against **20**.
 
