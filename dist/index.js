@@ -50632,12 +50632,26 @@ var RETRY_DELAY_MS = 2e3;
 var MAX_CONCURRENT_ENRICH = 4;
 var num = (v) => typeof v === "number" && Number.isFinite(v) ? v : null;
 var str6 = (v) => typeof v === "string" ? v : null;
-function allNullKpis(kpis) {
-  if (!kpis || typeof kpis !== "object") return true;
-  return [kpis.maxUsers, kpis.avgThroughputHps, kpis.errorRatePct, kpis.avgResponseMs, kpis.p90ResponseMs].every(
-    (v) => num(v) === null
-  );
+function combinedRequestStat(data3) {
+  const rows = data3.requestStats;
+  if (!Array.isArray(rows)) return null;
+  return rows.find((row2) => row2?.label === "COMBINED") ?? null;
 }
+function mapKpis(data3) {
+  const k = data3.kpis ?? {};
+  const row2 = combinedRequestStat(data3);
+  const samples = row2 ? num(row2.samples) : null;
+  const errorCount = row2 ? num(row2.errorCount) : null;
+  const fallbackErrorRate = samples !== null && samples > 0 && errorCount !== null ? errorCount / samples * 100 : null;
+  return {
+    maxUsers: num(k.maxUsers),
+    avgThroughputHps: num(k.avgThroughputHps) ?? (row2 ? num(row2.avgHps) : null),
+    errorRatePct: num(k.errorRatePct) ?? fallbackErrorRate,
+    avgResponseMs: num(k.avgResponseMs) ?? (row2 ? num(row2.avgResponseMs) : null),
+    p90ResponseMs: num(k.p90ResponseMs) ?? (row2 ? num(row2.p90Ms) : null)
+  };
+}
+var kpisAllNull = (k) => [k.maxUsers, k.avgThroughputHps, k.errorRatePct, k.avgResponseMs, k.p90ResponseMs].every((v) => v === null);
 function topError(errors) {
   const groups = errors?.groupedByLabel;
   if (!Array.isArray(groups)) return null;
@@ -50655,16 +50669,9 @@ function topError(errors) {
   return best;
 }
 function mapSummary(data3) {
-  const k = data3.kpis ?? {};
   const locations = Array.isArray(data3.setup?.locations) ? data3.setup.locations.filter((l) => typeof l === "string") : [];
   return {
-    kpis: {
-      maxUsers: num(k.maxUsers),
-      avgThroughputHps: num(k.avgThroughputHps),
-      errorRatePct: num(k.errorRatePct),
-      avgResponseMs: num(k.avgResponseMs),
-      p90ResponseMs: num(k.p90ResponseMs)
-    },
+    kpis: mapKpis(data3),
     engineKind: str6(data3.run?.engineKind),
     durationMs: num(data3.run?.durationMs),
     locations,
@@ -50684,8 +50691,8 @@ async function fetchRunSummary(client, runId) {
         { signal: abort.signal }
       );
       if (!reply.data || typeof reply.data !== "object") return void 0;
-      if (!allNullKpis(reply.data.kpis)) return mapSummary(reply.data);
-      if (attempt === MAX_ATTEMPTS - 1) return mapSummary(reply.data);
+      const summary2 = mapSummary(reply.data);
+      if (!kpisAllNull(summary2.kpis) || attempt === MAX_ATTEMPTS - 1) return summary2;
     } catch (e) {
       if (!(e instanceof ApiError && e.status === 404)) return void 0;
     } finally {
