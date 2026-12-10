@@ -3,7 +3,7 @@
 # Apply saves aiStepVersion inactive. Approve and activate the reviewed version separately
 # using the CLI commands in the examples README.
 version: 1
-schemaVersion: '1.2'
+schemaVersion: '1.7'
 name: Visual storefront
 type: browser-ai-version
 testKind: browser
@@ -15,6 +15,7 @@ locationPlan:
 browserSteps:
   version: 3
   browser: Chrome
+  variablesLifetime: iteration
   scenarios:
     - id: scn-1
       label: main
@@ -29,6 +30,7 @@ aiStepVersion:
   source:
     - { lineId: L1, text: Open https://shop.example.test/, executionMode: compiled }
     - { lineId: L2, text: The main cover shows a family and pets, executionMode: runtime }
+    - { lineId: L3, text: Remember the title as title, executionMode: compiled }
   lineResults:
     - { lineId: L1, status: native, stepIds: [s1], executionMode: compiled }
     - {
@@ -38,9 +40,11 @@ aiStepVersion:
         executionMode: runtime,
         runtimeReason: requested_runtime,
       }
+    - { lineId: L3, status: native, stepIds: [s3], executionMode: compiled }
   compiledModel:
     version: 3
     browser: Chrome
+    variablesLifetime: iteration
     scenarios:
       - id: scn-1
         label: main
@@ -57,3 +61,7 @@ aiStepVersion:
                 mode: assert
                 instruction: The main cover shows a family and pets
                 source: { lineId: L2, text: The main cover shows a family and pets }
+              - id: s3
+                action: storeTitle
+                variable: title
+                source: { lineId: L3, text: Remember the title as title }

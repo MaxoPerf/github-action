@@ -9,8 +9,8 @@ var __commonJS = (cb, mod) => function __require() {
   return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
 };
 var __export = (target, all) => {
-  for (var name4 in all)
-    __defProp(target, name4, { get: all[name4], enumerable: true });
+  for (var name5 in all)
+    __defProp(target, name5, { get: all[name5], enumerable: true });
 };
 var __copyProps = (to, from, except, desc) => {
   if (from && typeof from === "object" || typeof from === "function") {
@@ -102,8 +102,8 @@ var require_command = __commonJS({
       process.stdout.write(cmd.toString() + os.EOL);
     }
     exports2.issueCommand = issueCommand;
-    function issue2(name4, message = "") {
-      issueCommand(name4, {}, message);
+    function issue2(name5, message = "") {
+      issueCommand(name5, {}, message);
     }
     exports2.issue = issue2;
     var CMD_STRING = "::";
@@ -198,9 +198,9 @@ var require_file_command = __commonJS({
       });
     }
     exports2.issueFileCommand = issueFileCommand;
-    function prepareKeyValueMessage(key, value2) {
+    function prepareKeyValueMessage(key, value3) {
       const delimiter = `ghadelimiter_${crypto2.randomUUID()}`;
-      const convertedValue = (0, utils_1.toCommandValue)(value2);
+      const convertedValue = (0, utils_1.toCommandValue)(value3);
       if (key.includes(delimiter)) {
         throw new Error(`Unexpected input: name should not contain the delimiter "${delimiter}"`);
       }
@@ -1087,8 +1087,8 @@ var require_util = __commonJS({
       const m2 = val2.toString().match(KEEPALIVE_TIMEOUT_EXPR);
       return m2 ? parseInt(m2[1], 10) * 1e3 : null;
     }
-    function headerNameToString(value2) {
-      return headerNameLowerCasedRecord[value2] || value2.toLowerCase();
+    function headerNameToString(value3) {
+      return headerNameLowerCasedRecord[value3] || value3.toLowerCase();
     }
     function parseHeaders(headers, obj = {}) {
       if (!Array.isArray(headers)) return headers;
@@ -1212,13 +1212,13 @@ var require_util = __commonJS({
             iterator = iterable[Symbol.asyncIterator]();
           },
           async pull(controller) {
-            const { done, value: value2 } = await iterator.next();
+            const { done, value: value3 } = await iterator.next();
             if (done) {
               queueMicrotask(() => {
                 controller.close();
               });
             } else {
-              const buf = Buffer.isBuffer(value2) ? value2 : Buffer.from(value2);
+              const buf = Buffer.isBuffer(value3) ? value3 : Buffer.from(value3);
               controller.enqueue(new Uint8Array(buf));
             }
             return controller.desiredSize > 0;
@@ -1554,14 +1554,14 @@ var require_PartStream = __commonJS({
 var require_getLimit = __commonJS({
   "../node_modules/.pnpm/@fastify+busboy@2.1.1/node_modules/@fastify/busboy/lib/utils/getLimit.js"(exports2, module2) {
     "use strict";
-    module2.exports = function getLimit(limits, name4, defaultLimit) {
-      if (!limits || limits[name4] === void 0 || limits[name4] === null) {
+    module2.exports = function getLimit(limits, name5, defaultLimit) {
+      if (!limits || limits[name5] === void 0 || limits[name5] === null) {
         return defaultLimit;
       }
-      if (typeof limits[name4] !== "number" || isNaN(limits[name4])) {
-        throw new TypeError("Limit " + name4 + " is not a valid number");
+      if (typeof limits[name5] !== "number" || isNaN(limits[name5])) {
+        throw new TypeError("Limit " + name5 + " is not a valid number");
       }
-      return limits[name4];
+      return limits[name5];
     };
   }
 });
@@ -3547,7 +3547,7 @@ var require_constants2 = __commonJS({
     var channel;
     var structuredClone2 = globalThis.structuredClone ?? // https://github.com/nodejs/node/blob/b27ae24dcc4251bad726d9d84baf678d1f707fed/lib/internal/structured_clone.js
     // structuredClone was added in v17.0.0, but fetch supports v16.8
-    function structuredClone3(value2, options2 = void 0) {
+    function structuredClone3(value3, options2 = void 0) {
       if (arguments.length === 0) {
         throw new TypeError("missing argument");
       }
@@ -3556,7 +3556,7 @@ var require_constants2 = __commonJS({
       }
       channel.port1.unref();
       channel.port2.unref();
-      channel.port1.postMessage(value2, options2?.transfer);
+      channel.port1.postMessage(value3, options2?.transfer);
       return receiveMessageOnPort(channel.port2).message;
     };
     module2.exports = {
@@ -4053,8 +4053,8 @@ var require_util2 = __commonJS({
     function normalizeMethod(method) {
       return normalizeMethodRecord[method.toLowerCase()] ?? method;
     }
-    function serializeJavascriptValueToJSONString(value2) {
-      const result = JSON.stringify(value2);
+    function serializeJavascriptValueToJSONString(value3) {
+      const result = JSON.stringify(value3);
       if (result === void 0) {
         throw new TypeError("Value is not JSON serializable");
       }
@@ -4062,7 +4062,7 @@ var require_util2 = __commonJS({
       return result;
     }
     var esIteratorPrototype = Object.getPrototypeOf(Object.getPrototypeOf([][Symbol.iterator]()));
-    function makeIterator(iterator, name4, kind) {
+    function makeIterator(iterator, name5, kind) {
       const object3 = {
         index: 0,
         kind,
@@ -4072,7 +4072,7 @@ var require_util2 = __commonJS({
         next() {
           if (Object.getPrototypeOf(this) !== i) {
             throw new TypeError(
-              `'next' called on an object that does not implement interface ${name4} Iterator.`
+              `'next' called on an object that does not implement interface ${name5} Iterator.`
             );
           }
           const { index, kind: kind2, target } = object3;
@@ -4087,7 +4087,7 @@ var require_util2 = __commonJS({
         },
         // The class string of an iterator prototype object for a given interface is the
         // result of concatenating the identifier of the interface and the string " Iterator".
-        [Symbol.toStringTag]: `${name4} Iterator`
+        [Symbol.toStringTag]: `${name5} Iterator`
       };
       Object.setPrototypeOf(i, esIteratorPrototype);
       return Object.setPrototypeOf({}, i);
@@ -4404,11 +4404,11 @@ var require_webidl = __commonJS({
           });
         }
         while (true) {
-          const { done, value: value2 } = method.next();
+          const { done, value: value3 } = method.next();
           if (done) {
             break;
           }
-          seq2.push(converter(value2));
+          seq2.push(converter(value3));
         }
         return seq2;
       };
@@ -4476,20 +4476,20 @@ var require_webidl = __commonJS({
               });
             }
           }
-          let value2 = dictionary[key];
+          let value3 = dictionary[key];
           const hasDefault = hasOwn2(options2, "defaultValue");
-          if (hasDefault && value2 !== null) {
-            value2 = value2 ?? defaultValue;
+          if (hasDefault && value3 !== null) {
+            value3 = value3 ?? defaultValue;
           }
-          if (required2 || hasDefault || value2 !== void 0) {
-            value2 = converter(value2);
-            if (options2.allowedValues && !options2.allowedValues.includes(value2)) {
+          if (required2 || hasDefault || value3 !== void 0) {
+            value3 = converter(value3);
+            if (options2.allowedValues && !options2.allowedValues.includes(value3)) {
               throw webidl.errors.exception({
                 header: "Dictionary",
-                message: `${value2} is not an accepted type. Expected one of ${options2.allowedValues.join(", ")}.`
+                message: `${value3} is not an accepted type. Expected one of ${options2.allowedValues.join(", ")}.`
               });
             }
-            dict[key] = value2;
+            dict[key] = value3;
           }
         }
         return dict;
@@ -4818,11 +4818,11 @@ var require_dataURL = __commonJS({
     }
     function collectAnHTTPQuotedString(input, position, extractValue) {
       const positionStart = position.position;
-      let value2 = "";
+      let value3 = "";
       assert2(input[position.position] === '"');
       position.position++;
       while (true) {
-        value2 += collectASequenceOfCodePoints(
+        value3 += collectASequenceOfCodePoints(
           (char) => char !== '"' && char !== "\\",
           input,
           position
@@ -4834,10 +4834,10 @@ var require_dataURL = __commonJS({
         position.position++;
         if (quoteOrBackslash === "\\") {
           if (position.position >= input.length) {
-            value2 += "\\";
+            value3 += "\\";
             break;
           }
-          value2 += input[position.position];
+          value3 += input[position.position];
           position.position++;
         } else {
           assert2(quoteOrBackslash === '"');
@@ -4845,7 +4845,7 @@ var require_dataURL = __commonJS({
         }
       }
       if (extractValue) {
-        return value2;
+        return value3;
       }
       return input.slice(positionStart, position.position);
     }
@@ -4853,16 +4853,16 @@ var require_dataURL = __commonJS({
       assert2(mimeType !== "failure");
       const { parameters, essence } = mimeType;
       let serialization = essence;
-      for (let [name4, value2] of parameters.entries()) {
+      for (let [name5, value3] of parameters.entries()) {
         serialization += ";";
-        serialization += name4;
+        serialization += name5;
         serialization += "=";
-        if (!HTTP_TOKEN_CODEPOINTS.test(value2)) {
-          value2 = value2.replace(/(\\|")/g, "\\$1");
-          value2 = '"' + value2;
-          value2 += '"';
+        if (!HTTP_TOKEN_CODEPOINTS.test(value3)) {
+          value3 = value3.replace(/(\\|")/g, "\\$1");
+          value3 = '"' + value3;
+          value3 += '"';
         }
-        serialization += value2;
+        serialization += value3;
       }
       return serialization;
     }
@@ -5045,13 +5045,13 @@ var require_file = __commonJS({
       },
       {
         key: "endings",
-        converter: (value2) => {
-          value2 = webidl.converters.DOMString(value2);
-          value2 = value2.toLowerCase();
-          if (value2 !== "native") {
-            value2 = "transparent";
+        converter: (value3) => {
+          value3 = webidl.converters.DOMString(value3);
+          value3 = value3.toLowerCase();
+          if (value3 !== "native") {
+            value3 = "transparent";
           }
-          return value2;
+          return value3;
         },
         defaultValue: "transparent"
       }
@@ -5114,66 +5114,66 @@ var require_formdata = __commonJS({
         }
         this[kState] = [];
       }
-      append(name4, value2, filename = void 0) {
+      append(name5, value3, filename = void 0) {
         webidl.brandCheck(this, _FormData);
         webidl.argumentLengthCheck(arguments, 2, { header: "FormData.append" });
-        if (arguments.length === 3 && !isBlobLike(value2)) {
+        if (arguments.length === 3 && !isBlobLike(value3)) {
           throw new TypeError(
             "Failed to execute 'append' on 'FormData': parameter 2 is not of type 'Blob'"
           );
         }
-        name4 = webidl.converters.USVString(name4);
-        value2 = isBlobLike(value2) ? webidl.converters.Blob(value2, { strict: false }) : webidl.converters.USVString(value2);
+        name5 = webidl.converters.USVString(name5);
+        value3 = isBlobLike(value3) ? webidl.converters.Blob(value3, { strict: false }) : webidl.converters.USVString(value3);
         filename = arguments.length === 3 ? webidl.converters.USVString(filename) : void 0;
-        const entry22 = makeEntry(name4, value2, filename);
+        const entry22 = makeEntry(name5, value3, filename);
         this[kState].push(entry22);
       }
-      delete(name4) {
+      delete(name5) {
         webidl.brandCheck(this, _FormData);
         webidl.argumentLengthCheck(arguments, 1, { header: "FormData.delete" });
-        name4 = webidl.converters.USVString(name4);
-        this[kState] = this[kState].filter((entry22) => entry22.name !== name4);
+        name5 = webidl.converters.USVString(name5);
+        this[kState] = this[kState].filter((entry22) => entry22.name !== name5);
       }
-      get(name4) {
+      get(name5) {
         webidl.brandCheck(this, _FormData);
         webidl.argumentLengthCheck(arguments, 1, { header: "FormData.get" });
-        name4 = webidl.converters.USVString(name4);
-        const idx = this[kState].findIndex((entry22) => entry22.name === name4);
+        name5 = webidl.converters.USVString(name5);
+        const idx = this[kState].findIndex((entry22) => entry22.name === name5);
         if (idx === -1) {
           return null;
         }
         return this[kState][idx].value;
       }
-      getAll(name4) {
+      getAll(name5) {
         webidl.brandCheck(this, _FormData);
         webidl.argumentLengthCheck(arguments, 1, { header: "FormData.getAll" });
-        name4 = webidl.converters.USVString(name4);
-        return this[kState].filter((entry22) => entry22.name === name4).map((entry22) => entry22.value);
+        name5 = webidl.converters.USVString(name5);
+        return this[kState].filter((entry22) => entry22.name === name5).map((entry22) => entry22.value);
       }
-      has(name4) {
+      has(name5) {
         webidl.brandCheck(this, _FormData);
         webidl.argumentLengthCheck(arguments, 1, { header: "FormData.has" });
-        name4 = webidl.converters.USVString(name4);
-        return this[kState].findIndex((entry22) => entry22.name === name4) !== -1;
+        name5 = webidl.converters.USVString(name5);
+        return this[kState].findIndex((entry22) => entry22.name === name5) !== -1;
       }
-      set(name4, value2, filename = void 0) {
+      set(name5, value3, filename = void 0) {
         webidl.brandCheck(this, _FormData);
         webidl.argumentLengthCheck(arguments, 2, { header: "FormData.set" });
-        if (arguments.length === 3 && !isBlobLike(value2)) {
+        if (arguments.length === 3 && !isBlobLike(value3)) {
           throw new TypeError(
             "Failed to execute 'set' on 'FormData': parameter 2 is not of type 'Blob'"
           );
         }
-        name4 = webidl.converters.USVString(name4);
-        value2 = isBlobLike(value2) ? webidl.converters.Blob(value2, { strict: false }) : webidl.converters.USVString(value2);
+        name5 = webidl.converters.USVString(name5);
+        value3 = isBlobLike(value3) ? webidl.converters.Blob(value3, { strict: false }) : webidl.converters.USVString(value3);
         filename = arguments.length === 3 ? toUSVString(filename) : void 0;
-        const entry22 = makeEntry(name4, value2, filename);
-        const idx = this[kState].findIndex((entry23) => entry23.name === name4);
+        const entry22 = makeEntry(name5, value3, filename);
+        const idx = this[kState].findIndex((entry23) => entry23.name === name5);
         if (idx !== -1) {
           this[kState] = [
             ...this[kState].slice(0, idx),
             entry22,
-            ...this[kState].slice(idx + 1).filter((entry23) => entry23.name !== name4)
+            ...this[kState].slice(idx + 1).filter((entry23) => entry23.name !== name5)
           ];
         } else {
           this[kState].push(entry22);
@@ -5215,8 +5215,8 @@ var require_formdata = __commonJS({
             "Failed to execute 'forEach' on 'FormData': parameter 1 is not of type 'Function'."
           );
         }
-        for (const [key, value2] of this) {
-          callbackFn.apply(thisArg, [value2, key, this]);
+        for (const [key, value3] of this) {
+          callbackFn.apply(thisArg, [value3, key, this]);
         }
       }
     };
@@ -5227,23 +5227,23 @@ var require_formdata = __commonJS({
         configurable: true
       }
     });
-    function makeEntry(name4, value2, filename) {
-      name4 = Buffer.from(name4).toString("utf8");
-      if (typeof value2 === "string") {
-        value2 = Buffer.from(value2).toString("utf8");
+    function makeEntry(name5, value3, filename) {
+      name5 = Buffer.from(name5).toString("utf8");
+      if (typeof value3 === "string") {
+        value3 = Buffer.from(value3).toString("utf8");
       } else {
-        if (!isFileLike(value2)) {
-          value2 = value2 instanceof Blob2 ? new File2([value2], "blob", { type: value2.type }) : new FileLike(value2, "blob", { type: value2.type });
+        if (!isFileLike(value3)) {
+          value3 = value3 instanceof Blob2 ? new File2([value3], "blob", { type: value3.type }) : new FileLike(value3, "blob", { type: value3.type });
         }
         if (filename !== void 0) {
           const options2 = {
-            type: value2.type,
-            lastModified: value2.lastModified
+            type: value3.type,
+            lastModified: value3.lastModified
           };
-          value2 = NativeFile && value2 instanceof NativeFile || value2 instanceof UndiciFile ? new File2([value2], filename, options2) : new FileLike(value2, filename, options2);
+          value3 = NativeFile && value3 instanceof NativeFile || value3 instanceof UndiciFile ? new File2([value3], filename, options2) : new FileLike(value3, filename, options2);
         }
       }
-      return { name: name4, value: value2 };
+      return { name: name5, value: value3 };
     }
     module2.exports = { FormData: FormData2 };
   }
@@ -5327,27 +5327,27 @@ var require_body = __commonJS({
         const prefix = `--${boundary}\r
 Content-Disposition: form-data`;
         const escape = (str7) => str7.replace(/\n/g, "%0A").replace(/\r/g, "%0D").replace(/"/g, "%22");
-        const normalizeLinefeeds = (value2) => value2.replace(/\r?\n|\r/g, "\r\n");
+        const normalizeLinefeeds = (value3) => value3.replace(/\r?\n|\r/g, "\r\n");
         const blobParts = [];
         const rn = new Uint8Array([13, 10]);
         length = 0;
         let hasUnknownSizeValue = false;
-        for (const [name4, value2] of object3) {
-          if (typeof value2 === "string") {
-            const chunk2 = textEncoder.encode(prefix + `; name="${escape(normalizeLinefeeds(name4))}"\r
+        for (const [name5, value3] of object3) {
+          if (typeof value3 === "string") {
+            const chunk2 = textEncoder.encode(prefix + `; name="${escape(normalizeLinefeeds(name5))}"\r
 \r
-${normalizeLinefeeds(value2)}\r
+${normalizeLinefeeds(value3)}\r
 `);
             blobParts.push(chunk2);
             length += chunk2.byteLength;
           } else {
-            const chunk2 = textEncoder.encode(`${prefix}; name="${escape(normalizeLinefeeds(name4))}"` + (value2.name ? `; filename="${escape(value2.name)}"` : "") + `\r
-Content-Type: ${value2.type || "application/octet-stream"}\r
+            const chunk2 = textEncoder.encode(`${prefix}; name="${escape(normalizeLinefeeds(name5))}"` + (value3.name ? `; filename="${escape(value3.name)}"` : "") + `\r
+Content-Type: ${value3.type || "application/octet-stream"}\r
 \r
 `);
-            blobParts.push(chunk2, value2, rn);
-            if (typeof value2.size === "number") {
-              length += chunk2.byteLength + value2.size + rn.byteLength;
+            blobParts.push(chunk2, value3, rn);
+            if (typeof value3.size === "number") {
+              length += chunk2.byteLength + value3.size + rn.byteLength;
             } else {
               hasUnknownSizeValue = true;
             }
@@ -5397,14 +5397,14 @@ Content-Type: ${value2.type || "application/octet-stream"}\r
             iterator = action(object3)[Symbol.asyncIterator]();
           },
           async pull(controller) {
-            const { value: value2, done } = await iterator.next();
+            const { value: value3, done } = await iterator.next();
             if (done) {
               queueMicrotask(() => {
                 controller.close();
               });
             } else {
               if (!isErrored(stream)) {
-                controller.enqueue(new Uint8Array(value2));
+                controller.enqueue(new Uint8Array(value3));
               }
             }
             return controller.desiredSize > 0;
@@ -5491,7 +5491,7 @@ Content-Type: ${value2.type || "application/octet-stream"}\r
           const contentType2 = this.headers.get("Content-Type");
           if (/multipart\/form-data/.test(contentType2)) {
             const headers = {};
-            for (const [key, value2] of this.headers) headers[key.toLowerCase()] = value2;
+            for (const [key, value3] of this.headers) headers[key.toLowerCase()] = value3;
             const responseFormData = new FormData2();
             let busboy;
             try {
@@ -5502,29 +5502,29 @@ Content-Type: ${value2.type || "application/octet-stream"}\r
             } catch (err) {
               throw new DOMException2(`${err}`, "AbortError");
             }
-            busboy.on("field", (name4, value2) => {
-              responseFormData.append(name4, value2);
+            busboy.on("field", (name5, value3) => {
+              responseFormData.append(name5, value3);
             });
-            busboy.on("file", (name4, value2, filename, encoding, mimeType) => {
+            busboy.on("file", (name5, value3, filename, encoding, mimeType) => {
               const chunks = [];
               if (encoding === "base64" || encoding.toLowerCase() === "base64") {
                 let base64chunk = "";
-                value2.on("data", (chunk) => {
+                value3.on("data", (chunk) => {
                   base64chunk += chunk.toString().replace(/[\r\n]/gm, "");
                   const end = base64chunk.length - base64chunk.length % 4;
                   chunks.push(Buffer.from(base64chunk.slice(0, end), "base64"));
                   base64chunk = base64chunk.slice(end);
                 });
-                value2.on("end", () => {
+                value3.on("end", () => {
                   chunks.push(Buffer.from(base64chunk, "base64"));
-                  responseFormData.append(name4, new File2(chunks, filename, { type: mimeType }));
+                  responseFormData.append(name5, new File2(chunks, filename, { type: mimeType }));
                 });
               } else {
-                value2.on("data", (chunk) => {
+                value3.on("data", (chunk) => {
                   chunks.push(chunk);
                 });
-                value2.on("end", () => {
-                  responseFormData.append(name4, new File2(chunks, filename, { type: mimeType }));
+                value3.on("end", () => {
+                  responseFormData.append(name5, new File2(chunks, filename, { type: mimeType }));
                 });
               }
             });
@@ -5553,8 +5553,8 @@ Content-Type: ${value2.type || "application/octet-stream"}\r
               throw Object.assign(new TypeError(), { cause: err });
             }
             const formData = new FormData2();
-            for (const [name4, value2] of entries) {
-              formData.append(name4, value2);
+            for (const [name5, value3] of entries) {
+              formData.append(name5, value3);
             }
             return formData;
           } else {
@@ -5887,8 +5887,8 @@ var require_request = __commonJS({
         }
       }
       // TODO: adjust to support H2
-      addHeader(key, value2) {
-        processHeader(this, key, value2);
+      addHeader(key, value3) {
+        processHeader(this, key, value3);
         return this;
       }
       static [kHTTP1BuildRequest](origin, opts, handler) {
@@ -5921,10 +5921,10 @@ var require_request = __commonJS({
         const rawHeaders = raw.split("\r\n");
         const headers = {};
         for (const header of rawHeaders) {
-          const [key, value2] = header.split(": ");
-          if (value2 == null || value2.length === 0) continue;
-          if (headers[key]) headers[key] += `,${value2}`;
-          else headers[key] = value2;
+          const [key, value3] = header.split(": ");
+          if (value3 == null || value3.length === 0) continue;
+          if (headers[key]) headers[key] += `,${value3}`;
+          else headers[key] = value3;
         }
         return headers;
       }
@@ -5963,10 +5963,10 @@ var require_request = __commonJS({
       } else if (key.length === 17 && key.toLowerCase() === "transfer-encoding") {
         throw new InvalidArgumentError("invalid transfer-encoding header");
       } else if (key.length === 10 && key.toLowerCase() === "connection") {
-        const value2 = typeof val2 === "string" ? val2.toLowerCase() : null;
-        if (value2 !== "close" && value2 !== "keep-alive") {
+        const value3 = typeof val2 === "string" ? val2.toLowerCase() : null;
+        if (value3 !== "close" && value3 !== "keep-alive") {
           throw new InvalidArgumentError("invalid connection header");
-        } else if (value2 === "close") {
+        } else if (value3 === "close") {
           request.reset = true;
         }
       } else if (key.length === 10 && key.toLowerCase() === "keep-alive") {
@@ -6345,9 +6345,9 @@ var require_utils2 = __commonJS({
     function enumToMap(obj) {
       const res = {};
       Object.keys(obj).forEach((key) => {
-        const value2 = obj[key];
-        if (typeof value2 === "number") {
-          res[key] = value2;
+        const value3 = obj[key];
+        if (typeof value3 === "number") {
+          res[key] = value3;
         }
       });
       return res;
@@ -6799,8 +6799,8 @@ var require_RedirectHandler = __commonJS({
         return true;
       }
       if (unknownOrigin && (header.length === 13 || header.length === 6 || header.length === 19)) {
-        const name4 = util.headerNameToString(header);
-        return name4 === "authorization" || name4 === "cookie" || name4 === "proxy-authorization";
+        const name5 = util.headerNameToString(header);
+        return name5 === "authorization" || name5 === "cookie" || name5 === "proxy-authorization";
       }
       return false;
     }
@@ -7126,8 +7126,8 @@ var require_client = __commonJS({
       get pipelining() {
         return this[kPipelining];
       }
-      set pipelining(value2) {
-        this[kPipelining] = value2;
+      set pipelining(value3) {
+        this[kPipelining] = value3;
         resume(this, true);
       }
       get [kPending]() {
@@ -7335,19 +7335,19 @@ var require_client = __commonJS({
         this.connection = "";
         this.maxResponseSize = client[kMaxResponseSize];
       }
-      setTimeout(value2, type2) {
+      setTimeout(value3, type2) {
         this.timeoutType = type2;
-        if (value2 !== this.timeoutValue) {
+        if (value3 !== this.timeoutValue) {
           timers.clearTimeout(this.timeout);
-          if (value2) {
-            this.timeout = timers.setTimeout(onParserTimeout, value2, this);
+          if (value3) {
+            this.timeout = timers.setTimeout(onParserTimeout, value3, this);
             if (this.timeout.unref) {
               this.timeout.unref();
             }
           } else {
             this.timeout = null;
           }
-          this.timeoutValue = value2;
+          this.timeoutValue = value3;
         } else if (this.timeout) {
           if (this.timeout.refresh) {
             this.timeout.refresh();
@@ -9045,8 +9045,8 @@ var require_dispatcher_weakref = __commonJS({
     "use strict";
     var { kConnected, kSize } = require_symbols();
     var CompatWeakRef = class {
-      constructor(value2) {
-        this.value = value2;
+      constructor(value3) {
+        this.value = value3;
       }
       deref() {
         return this.value[kConnected] === 0 && this.value[kSize] === 0 ? void 0 : this.value;
@@ -10325,15 +10325,15 @@ var require_mock_utils = __commonJS({
         isPromise
       }
     } = require("util");
-    function matchValue(match, value2) {
+    function matchValue(match, value3) {
       if (typeof match === "string") {
-        return match === value2;
+        return match === value3;
       }
       if (match instanceof RegExp) {
-        return match.test(value2);
+        return match.test(value3);
       }
       if (typeof match === "function") {
-        return match(value2) === true;
+        return match(value3) === true;
       }
       return false;
     }
@@ -10465,10 +10465,10 @@ var require_mock_utils = __commonJS({
       };
     }
     function generateKeyValues(data3) {
-      return Object.entries(data3).reduce((keyValuePairs, [key, value2]) => [
+      return Object.entries(data3).reduce((keyValuePairs, [key, value3]) => [
         ...keyValuePairs,
         Buffer.from(`${key}`),
-        Array.isArray(value2) ? value2.map((x2) => Buffer.from(`${x2}`)) : Buffer.from(`${value2}`)
+        Array.isArray(value3) ? value3.map((x2) => Buffer.from(`${x2}`)) : Buffer.from(`${value3}`)
       ], []);
     }
     function getStatusText(statusCode) {
@@ -10948,8 +10948,8 @@ var require_mock_agent = __commonJS({
     var Pluralizer = require_pluralizer();
     var PendingInterceptorsFormatter = require_pending_interceptors_formatter();
     var FakeWeakRef = class {
-      constructor(value2) {
-        this.value = value2;
+      constructor(value3) {
+        this.value = value3;
       }
       deref() {
         return this.value;
@@ -11597,18 +11597,18 @@ var require_headers = __commonJS({
         });
       }
     }
-    function appendHeader(headers, name4, value2) {
-      value2 = headerValueNormalize(value2);
-      if (!isValidHeaderName(name4)) {
+    function appendHeader(headers, name5, value3) {
+      value3 = headerValueNormalize(value3);
+      if (!isValidHeaderName(name5)) {
         throw webidl.errors.invalidArgument({
           prefix: "Headers.append",
-          value: name4,
+          value: name5,
           type: "header name"
         });
-      } else if (!isValidHeaderValue(value2)) {
+      } else if (!isValidHeaderValue(value3)) {
         throw webidl.errors.invalidArgument({
           prefix: "Headers.append",
-          value: value2,
+          value: value3,
           type: "header value"
         });
       }
@@ -11616,7 +11616,7 @@ var require_headers = __commonJS({
         throw new TypeError("immutable");
       } else if (headers[kGuard] === "request-no-cors") {
       }
-      return headers[kHeadersList].append(name4, value2);
+      return headers[kHeadersList].append(name5, value3);
     }
     var HeadersList = class _HeadersList {
       /** @type {[string, string][]|null} */
@@ -11632,9 +11632,9 @@ var require_headers = __commonJS({
         }
       }
       // https://fetch.spec.whatwg.org/#header-list-contains
-      contains(name4) {
-        name4 = name4.toLowerCase();
-        return this[kHeadersMap].has(name4);
+      contains(name5) {
+        name5 = name5.toLowerCase();
+        return this[kHeadersMap].has(name5);
       }
       clear() {
         this[kHeadersMap].clear();
@@ -11642,57 +11642,57 @@ var require_headers = __commonJS({
         this.cookies = null;
       }
       // https://fetch.spec.whatwg.org/#concept-header-list-append
-      append(name4, value2) {
+      append(name5, value3) {
         this[kHeadersSortedMap] = null;
-        const lowercaseName = name4.toLowerCase();
+        const lowercaseName = name5.toLowerCase();
         const exists = this[kHeadersMap].get(lowercaseName);
         if (exists) {
           const delimiter = lowercaseName === "cookie" ? "; " : ", ";
           this[kHeadersMap].set(lowercaseName, {
             name: exists.name,
-            value: `${exists.value}${delimiter}${value2}`
+            value: `${exists.value}${delimiter}${value3}`
           });
         } else {
-          this[kHeadersMap].set(lowercaseName, { name: name4, value: value2 });
+          this[kHeadersMap].set(lowercaseName, { name: name5, value: value3 });
         }
         if (lowercaseName === "set-cookie") {
           this.cookies ??= [];
-          this.cookies.push(value2);
+          this.cookies.push(value3);
         }
       }
       // https://fetch.spec.whatwg.org/#concept-header-list-set
-      set(name4, value2) {
+      set(name5, value3) {
         this[kHeadersSortedMap] = null;
-        const lowercaseName = name4.toLowerCase();
+        const lowercaseName = name5.toLowerCase();
         if (lowercaseName === "set-cookie") {
-          this.cookies = [value2];
+          this.cookies = [value3];
         }
-        this[kHeadersMap].set(lowercaseName, { name: name4, value: value2 });
+        this[kHeadersMap].set(lowercaseName, { name: name5, value: value3 });
       }
       // https://fetch.spec.whatwg.org/#concept-header-list-delete
-      delete(name4) {
+      delete(name5) {
         this[kHeadersSortedMap] = null;
-        name4 = name4.toLowerCase();
-        if (name4 === "set-cookie") {
+        name5 = name5.toLowerCase();
+        if (name5 === "set-cookie") {
           this.cookies = null;
         }
-        this[kHeadersMap].delete(name4);
+        this[kHeadersMap].delete(name5);
       }
       // https://fetch.spec.whatwg.org/#concept-header-list-get
-      get(name4) {
-        const value2 = this[kHeadersMap].get(name4.toLowerCase());
-        return value2 === void 0 ? null : value2.value;
+      get(name5) {
+        const value3 = this[kHeadersMap].get(name5.toLowerCase());
+        return value3 === void 0 ? null : value3.value;
       }
       *[Symbol.iterator]() {
-        for (const [name4, { value: value2 }] of this[kHeadersMap]) {
-          yield [name4, value2];
+        for (const [name5, { value: value3 }] of this[kHeadersMap]) {
+          yield [name5, value3];
         }
       }
       get entries() {
         const headers = {};
         if (this[kHeadersMap].size) {
-          for (const { name: name4, value: value2 } of this[kHeadersMap].values()) {
-            headers[name4] = value2;
+          for (const { name: name5, value: value3 } of this[kHeadersMap].values()) {
+            headers[name5] = value3;
           }
         }
         return headers;
@@ -11711,22 +11711,22 @@ var require_headers = __commonJS({
         }
       }
       // https://fetch.spec.whatwg.org/#dom-headers-append
-      append(name4, value2) {
+      append(name5, value3) {
         webidl.brandCheck(this, _Headers);
         webidl.argumentLengthCheck(arguments, 2, { header: "Headers.append" });
-        name4 = webidl.converters.ByteString(name4);
-        value2 = webidl.converters.ByteString(value2);
-        return appendHeader(this, name4, value2);
+        name5 = webidl.converters.ByteString(name5);
+        value3 = webidl.converters.ByteString(value3);
+        return appendHeader(this, name5, value3);
       }
       // https://fetch.spec.whatwg.org/#dom-headers-delete
-      delete(name4) {
+      delete(name5) {
         webidl.brandCheck(this, _Headers);
         webidl.argumentLengthCheck(arguments, 1, { header: "Headers.delete" });
-        name4 = webidl.converters.ByteString(name4);
-        if (!isValidHeaderName(name4)) {
+        name5 = webidl.converters.ByteString(name5);
+        if (!isValidHeaderName(name5)) {
           throw webidl.errors.invalidArgument({
             prefix: "Headers.delete",
-            value: name4,
+            value: name5,
             type: "header name"
           });
         }
@@ -11734,56 +11734,56 @@ var require_headers = __commonJS({
           throw new TypeError("immutable");
         } else if (this[kGuard] === "request-no-cors") {
         }
-        if (!this[kHeadersList].contains(name4)) {
+        if (!this[kHeadersList].contains(name5)) {
           return;
         }
-        this[kHeadersList].delete(name4);
+        this[kHeadersList].delete(name5);
       }
       // https://fetch.spec.whatwg.org/#dom-headers-get
-      get(name4) {
+      get(name5) {
         webidl.brandCheck(this, _Headers);
         webidl.argumentLengthCheck(arguments, 1, { header: "Headers.get" });
-        name4 = webidl.converters.ByteString(name4);
-        if (!isValidHeaderName(name4)) {
+        name5 = webidl.converters.ByteString(name5);
+        if (!isValidHeaderName(name5)) {
           throw webidl.errors.invalidArgument({
             prefix: "Headers.get",
-            value: name4,
+            value: name5,
             type: "header name"
           });
         }
-        return this[kHeadersList].get(name4);
+        return this[kHeadersList].get(name5);
       }
       // https://fetch.spec.whatwg.org/#dom-headers-has
-      has(name4) {
+      has(name5) {
         webidl.brandCheck(this, _Headers);
         webidl.argumentLengthCheck(arguments, 1, { header: "Headers.has" });
-        name4 = webidl.converters.ByteString(name4);
-        if (!isValidHeaderName(name4)) {
+        name5 = webidl.converters.ByteString(name5);
+        if (!isValidHeaderName(name5)) {
           throw webidl.errors.invalidArgument({
             prefix: "Headers.has",
-            value: name4,
+            value: name5,
             type: "header name"
           });
         }
-        return this[kHeadersList].contains(name4);
+        return this[kHeadersList].contains(name5);
       }
       // https://fetch.spec.whatwg.org/#dom-headers-set
-      set(name4, value2) {
+      set(name5, value3) {
         webidl.brandCheck(this, _Headers);
         webidl.argumentLengthCheck(arguments, 2, { header: "Headers.set" });
-        name4 = webidl.converters.ByteString(name4);
-        value2 = webidl.converters.ByteString(value2);
-        value2 = headerValueNormalize(value2);
-        if (!isValidHeaderName(name4)) {
+        name5 = webidl.converters.ByteString(name5);
+        value3 = webidl.converters.ByteString(value3);
+        value3 = headerValueNormalize(value3);
+        if (!isValidHeaderName(name5)) {
           throw webidl.errors.invalidArgument({
             prefix: "Headers.set",
-            value: name4,
+            value: name5,
             type: "header name"
           });
-        } else if (!isValidHeaderValue(value2)) {
+        } else if (!isValidHeaderValue(value3)) {
           throw webidl.errors.invalidArgument({
             prefix: "Headers.set",
-            value: value2,
+            value: value3,
             type: "header value"
           });
         }
@@ -11791,7 +11791,7 @@ var require_headers = __commonJS({
           throw new TypeError("immutable");
         } else if (this[kGuard] === "request-no-cors") {
         }
-        this[kHeadersList].set(name4, value2);
+        this[kHeadersList].set(name5, value3);
       }
       // https://fetch.spec.whatwg.org/#dom-headers-getsetcookie
       getSetCookie() {
@@ -11811,14 +11811,14 @@ var require_headers = __commonJS({
         const names3 = [...this[kHeadersList]].sort((a, b) => a[0] < b[0] ? -1 : 1);
         const cookies = this[kHeadersList].cookies;
         for (let i = 0; i < names3.length; ++i) {
-          const [name4, value2] = names3[i];
-          if (name4 === "set-cookie") {
+          const [name5, value3] = names3[i];
+          if (name5 === "set-cookie") {
             for (let j = 0; j < cookies.length; ++j) {
-              headers.push([name4, cookies[j]]);
+              headers.push([name5, cookies[j]]);
             }
           } else {
-            assert2(value2 !== null);
-            headers.push([name4, value2]);
+            assert2(value3 !== null);
+            headers.push([name5, value3]);
           }
         }
         this[kHeadersList][kHeadersSortedMap] = headers;
@@ -11827,9 +11827,9 @@ var require_headers = __commonJS({
       keys() {
         webidl.brandCheck(this, _Headers);
         if (this[kGuard] === "immutable") {
-          const value2 = this[kHeadersSortedMap];
+          const value3 = this[kHeadersSortedMap];
           return makeIterator(
-            () => value2,
+            () => value3,
             "Headers",
             "key"
           );
@@ -11843,9 +11843,9 @@ var require_headers = __commonJS({
       values() {
         webidl.brandCheck(this, _Headers);
         if (this[kGuard] === "immutable") {
-          const value2 = this[kHeadersSortedMap];
+          const value3 = this[kHeadersSortedMap];
           return makeIterator(
-            () => value2,
+            () => value3,
             "Headers",
             "value"
           );
@@ -11859,9 +11859,9 @@ var require_headers = __commonJS({
       entries() {
         webidl.brandCheck(this, _Headers);
         if (this[kGuard] === "immutable") {
-          const value2 = this[kHeadersSortedMap];
+          const value3 = this[kHeadersSortedMap];
           return makeIterator(
-            () => value2,
+            () => value3,
             "Headers",
             "key+value"
           );
@@ -11884,8 +11884,8 @@ var require_headers = __commonJS({
             "Failed to execute 'forEach' on 'Headers': parameter 1 is not of type 'Function'."
           );
         }
-        for (const [key, value2] of this) {
-          callbackFn.apply(thisArg, [value2, key, this]);
+        for (const [key, value3] of this) {
+          callbackFn.apply(thisArg, [value3, key, this]);
         }
       }
       [Symbol.for("nodejs.util.inspect.custom")]() {
@@ -12019,8 +12019,8 @@ var require_response = __commonJS({
         responseObject[kHeaders][kGuard] = "immutable";
         responseObject[kHeaders][kRealm] = relevantRealm;
         responseObject[kState].status = status;
-        const value2 = isomorphicEncode(URLSerializer(parsedURL));
-        responseObject[kState].headersList.append("location", value2);
+        const value3 = isomorphicEncode(URLSerializer(parsedURL));
+        responseObject[kState].headersList.append("location", value3);
         return responseObject;
       }
       // https://fetch.spec.whatwg.org/#dom-response
@@ -12178,9 +12178,9 @@ var require_response = __commonJS({
         get(target, p) {
           return p in state ? state[p] : target[p];
         },
-        set(target, p, value2) {
+        set(target, p, value3) {
           assert2(!(p in state));
-          target[p] = value2;
+          target[p] = value3;
           return true;
         }
       });
@@ -13228,8 +13228,8 @@ var require_fetch = __commonJS({
         }
       }
       if (!request.headersList.contains("accept")) {
-        const value2 = "*/*";
-        request.headersList.append("accept", value2);
+        const value3 = "*/*";
+        request.headersList.append("accept", value3);
       }
       if (!request.headersList.contains("accept-language")) {
         request.headersList.append("accept-language", "*");
@@ -13795,11 +13795,11 @@ var require_fetch = __commonJS({
           let bytes;
           let isFailure;
           try {
-            const { done, value: value2 } = await fetchParams.controller.next();
+            const { done, value: value3 } = await fetchParams.controller.next();
             if (isAborted(fetchParams)) {
               break;
             }
-            bytes = done ? void 0 : value2;
+            bytes = done ? void 0 : value3;
           } catch (err) {
             if (fetchParams.controller.ended && !timingInfo.encodedBodySize) {
               bytes = void 0;
@@ -14375,7 +14375,7 @@ var require_util4 = __commonJS({
     var { serializeAMimeType, parseMIMEType } = require_dataURL();
     var { types: types3 } = require("util");
     var { StringDecoder } = require("string_decoder");
-    var { btoa } = require("buffer");
+    var { btoa: btoa2 } = require("buffer");
     var staticPropertyDescriptors = {
       enumerable: true,
       writable: false,
@@ -14396,15 +14396,15 @@ var require_util4 = __commonJS({
       (async () => {
         while (!fr[kAborted]) {
           try {
-            const { done, value: value2 } = await chunkPromise;
+            const { done, value: value3 } = await chunkPromise;
             if (isFirstChunk && !fr[kAborted]) {
               queueMicrotask(() => {
                 fireAProgressEvent("loadstart", fr);
               });
             }
             isFirstChunk = false;
-            if (!done && types3.isUint8Array(value2)) {
-              bytes.push(value2);
+            if (!done && types3.isUint8Array(value3)) {
+              bytes.push(value3);
               if ((fr[kLastProgressEventFired] === void 0 || Date.now() - fr[kLastProgressEventFired] >= 50) && !fr[kAborted]) {
                 fr[kLastProgressEventFired] = Date.now();
                 queueMicrotask(() => {
@@ -14467,9 +14467,9 @@ var require_util4 = __commonJS({
           dataURL += ";base64,";
           const decoder = new StringDecoder("latin1");
           for (const chunk of bytes) {
-            dataURL += btoa(decoder.write(chunk));
+            dataURL += btoa2(decoder.write(chunk));
           }
-          dataURL += btoa(decoder.end());
+          dataURL += btoa2(decoder.end());
           return dataURL;
         }
         case "Text": {
@@ -14828,14 +14828,14 @@ var require_util5 = __commonJS({
     function fieldValues(header) {
       assert2(header !== null);
       const values = [];
-      for (let value2 of header.split(",")) {
-        value2 = value2.trim();
-        if (!value2.length) {
+      for (let value3 of header.split(",")) {
+        value3 = value3.trim();
+        if (!value3.length) {
           continue;
-        } else if (!isValidHeaderName(value2)) {
+        } else if (!isValidHeaderName(value3)) {
           continue;
         }
-        values.push(value2);
+        values.push(value3);
       }
       return values;
     }
@@ -15501,27 +15501,27 @@ var require_constants4 = __commonJS({
 var require_util6 = __commonJS({
   "../node_modules/.pnpm/undici@5.29.0/node_modules/undici/lib/cookies/util.js"(exports2, module2) {
     "use strict";
-    function isCTLExcludingHtab(value2) {
-      if (value2.length === 0) {
+    function isCTLExcludingHtab(value3) {
+      if (value3.length === 0) {
         return false;
       }
-      for (const char of value2) {
+      for (const char of value3) {
         const code = char.charCodeAt(0);
         if (code >= 0 || code <= 8 || (code >= 10 || code <= 31) || code === 127) {
           return false;
         }
       }
     }
-    function validateCookieName(name4) {
-      for (const char of name4) {
+    function validateCookieName(name5) {
+      for (const char of name5) {
         const code = char.charCodeAt(0);
         if (code <= 32 || code > 127 || char === "(" || char === ")" || char === ">" || char === "<" || char === "@" || char === "," || char === ";" || char === ":" || char === "\\" || char === '"' || char === "/" || char === "[" || char === "]" || char === "?" || char === "=" || char === "{" || char === "}") {
           throw new Error("Invalid cookie name");
         }
       }
     }
-    function validateCookieValue(value2) {
-      for (const char of value2) {
+    function validateCookieValue(value3) {
+      for (const char of value3) {
         const code = char.charCodeAt(0);
         if (code < 33 || // exclude CTLs (0-31)
         code === 34 || code === 44 || code === 59 || code === 92 || code > 126) {
@@ -15583,51 +15583,51 @@ var require_util6 = __commonJS({
         throw new Error("Invalid cookie max-age");
       }
     }
-    function stringify(cookie) {
-      if (cookie.name.length === 0) {
+    function stringify(cookie2) {
+      if (cookie2.name.length === 0) {
         return null;
       }
-      validateCookieName(cookie.name);
-      validateCookieValue(cookie.value);
-      const out2 = [`${cookie.name}=${cookie.value}`];
-      if (cookie.name.startsWith("__Secure-")) {
-        cookie.secure = true;
+      validateCookieName(cookie2.name);
+      validateCookieValue(cookie2.value);
+      const out2 = [`${cookie2.name}=${cookie2.value}`];
+      if (cookie2.name.startsWith("__Secure-")) {
+        cookie2.secure = true;
       }
-      if (cookie.name.startsWith("__Host-")) {
-        cookie.secure = true;
-        cookie.domain = null;
-        cookie.path = "/";
+      if (cookie2.name.startsWith("__Host-")) {
+        cookie2.secure = true;
+        cookie2.domain = null;
+        cookie2.path = "/";
       }
-      if (cookie.secure) {
+      if (cookie2.secure) {
         out2.push("Secure");
       }
-      if (cookie.httpOnly) {
+      if (cookie2.httpOnly) {
         out2.push("HttpOnly");
       }
-      if (typeof cookie.maxAge === "number") {
-        validateCookieMaxAge(cookie.maxAge);
-        out2.push(`Max-Age=${cookie.maxAge}`);
+      if (typeof cookie2.maxAge === "number") {
+        validateCookieMaxAge(cookie2.maxAge);
+        out2.push(`Max-Age=${cookie2.maxAge}`);
       }
-      if (cookie.domain) {
-        validateCookieDomain(cookie.domain);
-        out2.push(`Domain=${cookie.domain}`);
+      if (cookie2.domain) {
+        validateCookieDomain(cookie2.domain);
+        out2.push(`Domain=${cookie2.domain}`);
       }
-      if (cookie.path) {
-        validateCookiePath(cookie.path);
-        out2.push(`Path=${cookie.path}`);
+      if (cookie2.path) {
+        validateCookiePath(cookie2.path);
+        out2.push(`Path=${cookie2.path}`);
       }
-      if (cookie.expires && cookie.expires.toString() !== "Invalid Date") {
-        out2.push(`Expires=${toIMFDate(cookie.expires)}`);
+      if (cookie2.expires && cookie2.expires.toString() !== "Invalid Date") {
+        out2.push(`Expires=${toIMFDate(cookie2.expires)}`);
       }
-      if (cookie.sameSite) {
-        out2.push(`SameSite=${cookie.sameSite}`);
+      if (cookie2.sameSite) {
+        out2.push(`SameSite=${cookie2.sameSite}`);
       }
-      for (const part of cookie.unparsed) {
+      for (const part of cookie2.unparsed) {
         if (!part.includes("=")) {
           throw new Error("Invalid unparsed");
         }
-        const [key, ...value2] = part.split("=");
-        out2.push(`${key.trim()}=${value2.join("=")}`);
+        const [key, ...value3] = part.split("=");
+        out2.push(`${key.trim()}=${value3.join("=")}`);
       }
       return out2.join("; ");
     }
@@ -15656,8 +15656,8 @@ var require_parse = __commonJS({
       }
       let nameValuePair = "";
       let unparsedAttributes = "";
-      let name4 = "";
-      let value2 = "";
+      let name5 = "";
+      let value3 = "";
       if (header.includes(";")) {
         const position = { position: 0 };
         nameValuePair = collectASequenceOfCodePointsFast(";", header, position);
@@ -15666,24 +15666,24 @@ var require_parse = __commonJS({
         nameValuePair = header;
       }
       if (!nameValuePair.includes("=")) {
-        value2 = nameValuePair;
+        value3 = nameValuePair;
       } else {
         const position = { position: 0 };
-        name4 = collectASequenceOfCodePointsFast(
+        name5 = collectASequenceOfCodePointsFast(
           "=",
           nameValuePair,
           position
         );
-        value2 = nameValuePair.slice(position.position + 1);
+        value3 = nameValuePair.slice(position.position + 1);
       }
-      name4 = name4.trim();
-      value2 = value2.trim();
-      if (name4.length + value2.length > maxNameValuePairSize) {
+      name5 = name5.trim();
+      value3 = value3.trim();
+      if (name5.length + value3.length > maxNameValuePairSize) {
         return null;
       }
       return {
-        name: name4,
-        value: value2,
+        name: name5,
+        value: value3,
         ...parseUnparsedAttributes(unparsedAttributes)
       };
     }
@@ -15793,24 +15793,24 @@ var require_cookies = __commonJS({
     function getCookies(headers) {
       webidl.argumentLengthCheck(arguments, 1, { header: "getCookies" });
       webidl.brandCheck(headers, Headers, { strict: false });
-      const cookie = headers.get("cookie");
+      const cookie2 = headers.get("cookie");
       const out2 = {};
-      if (!cookie) {
+      if (!cookie2) {
         return out2;
       }
-      for (const piece of cookie.split(";")) {
-        const [name4, ...value2] = piece.split("=");
-        out2[name4.trim()] = value2.join("=");
+      for (const piece of cookie2.split(";")) {
+        const [name5, ...value3] = piece.split("=");
+        out2[name5.trim()] = value3.join("=");
       }
       return out2;
     }
-    function deleteCookie(headers, name4, attributes) {
+    function deleteCookie(headers, name5, attributes) {
       webidl.argumentLengthCheck(arguments, 2, { header: "deleteCookie" });
       webidl.brandCheck(headers, Headers, { strict: false });
-      name4 = webidl.converters.DOMString(name4);
+      name5 = webidl.converters.DOMString(name5);
       attributes = webidl.converters.DeleteCookieAttributes(attributes);
       setCookie(headers, {
-        name: name4,
+        name: name5,
         value: "",
         expires: /* @__PURE__ */ new Date(0),
         ...attributes
@@ -15825,13 +15825,13 @@ var require_cookies = __commonJS({
       }
       return cookies.map((pair) => parseSetCookie(pair));
     }
-    function setCookie(headers, cookie) {
+    function setCookie(headers, cookie2) {
       webidl.argumentLengthCheck(arguments, 2, { header: "setCookie" });
       webidl.brandCheck(headers, Headers, { strict: false });
-      cookie = webidl.converters.Cookie(cookie);
-      const str7 = stringify(cookie);
+      cookie2 = webidl.converters.Cookie(cookie2);
+      const str7 = stringify(cookie2);
       if (str7) {
-        headers.append("Set-Cookie", stringify(cookie));
+        headers.append("Set-Cookie", stringify(cookie2));
       }
     }
     webidl.converters.DeleteCookieAttributes = webidl.dictionaryConverter([
@@ -15856,11 +15856,11 @@ var require_cookies = __commonJS({
         key: "value"
       },
       {
-        converter: webidl.nullableConverter((value2) => {
-          if (typeof value2 === "number") {
-            return webidl.converters["unsigned long long"](value2);
+        converter: webidl.nullableConverter((value3) => {
+          if (typeof value3 === "number") {
+            return webidl.converters["unsigned long long"](value3);
           }
-          return new Date(value2);
+          return new Date(value3);
         }),
         key: "expires",
         defaultValue: null
@@ -16909,20 +16909,20 @@ var require_websocket = __commonJS({
         }
         const socket = this[kResponse].socket;
         if (typeof data3 === "string") {
-          const value2 = Buffer.from(data3);
-          const frame = new WebsocketFrameSend(value2);
+          const value3 = Buffer.from(data3);
+          const frame = new WebsocketFrameSend(value3);
           const buffer = frame.createFrame(opcodes.TEXT);
-          this.#bufferedAmount += value2.byteLength;
+          this.#bufferedAmount += value3.byteLength;
           socket.write(buffer, () => {
-            this.#bufferedAmount -= value2.byteLength;
+            this.#bufferedAmount -= value3.byteLength;
           });
         } else if (types3.isArrayBuffer(data3)) {
-          const value2 = Buffer.from(data3);
-          const frame = new WebsocketFrameSend(value2);
+          const value3 = Buffer.from(data3);
+          const frame = new WebsocketFrameSend(value3);
           const buffer = frame.createFrame(opcodes.BINARY);
-          this.#bufferedAmount += value2.byteLength;
+          this.#bufferedAmount += value3.byteLength;
           socket.write(buffer, () => {
-            this.#bufferedAmount -= value2.byteLength;
+            this.#bufferedAmount -= value3.byteLength;
           });
         } else if (ArrayBuffer.isView(data3)) {
           const ab = Buffer.from(data3, data3.byteOffset, data3.byteLength);
@@ -16935,12 +16935,12 @@ var require_websocket = __commonJS({
         } else if (isBlobLike(data3)) {
           const frame = new WebsocketFrameSend();
           data3.arrayBuffer().then((ab) => {
-            const value2 = Buffer.from(ab);
-            frame.frameData = value2;
+            const value3 = Buffer.from(ab);
+            frame.frameData = value3;
             const buffer = frame.createFrame(opcodes.BINARY);
-            this.#bufferedAmount += value2.byteLength;
+            this.#bufferedAmount += value3.byteLength;
             socket.write(buffer, () => {
-              this.#bufferedAmount -= value2.byteLength;
+              this.#bufferedAmount -= value3.byteLength;
             });
           });
         }
@@ -17321,22 +17321,22 @@ var require_lib = __commonJS({
       return result;
     };
     var __awaiter = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
-      function adopt(value2) {
-        return value2 instanceof P ? value2 : new P(function(resolve9) {
-          resolve9(value2);
+      function adopt(value3) {
+        return value3 instanceof P ? value3 : new P(function(resolve9) {
+          resolve9(value3);
         });
       }
       return new (P || (P = Promise))(function(resolve9, reject) {
-        function fulfilled(value2) {
+        function fulfilled(value3) {
           try {
-            step(generator.next(value2));
+            step(generator.next(value3));
           } catch (e) {
             reject(e);
           }
         }
-        function rejected(value2) {
+        function rejected(value3) {
           try {
-            step(generator["throw"](value2));
+            step(generator["throw"](value3));
           } catch (e) {
             reject(e);
           }
@@ -17860,14 +17860,14 @@ var require_lib = __commonJS({
             if (statusCode === HttpCodes.NotFound) {
               resolve9(response);
             }
-            function dateTimeDeserializer(key, value2) {
-              if (typeof value2 === "string") {
-                const a = new Date(value2);
+            function dateTimeDeserializer(key, value3) {
+              if (typeof value3 === "string") {
+                const a = new Date(value3);
                 if (!isNaN(a.valueOf())) {
                   return a;
                 }
               }
-              return value2;
+              return value3;
             }
             let obj;
             let contents;
@@ -17913,22 +17913,22 @@ var require_auth = __commonJS({
   "../node_modules/.pnpm/@actions+http-client@2.2.3/node_modules/@actions/http-client/lib/auth.js"(exports2) {
     "use strict";
     var __awaiter = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
-      function adopt(value2) {
-        return value2 instanceof P ? value2 : new P(function(resolve9) {
-          resolve9(value2);
+      function adopt(value3) {
+        return value3 instanceof P ? value3 : new P(function(resolve9) {
+          resolve9(value3);
         });
       }
       return new (P || (P = Promise))(function(resolve9, reject) {
-        function fulfilled(value2) {
+        function fulfilled(value3) {
           try {
-            step(generator.next(value2));
+            step(generator.next(value3));
           } catch (e) {
             reject(e);
           }
         }
-        function rejected(value2) {
+        function rejected(value3) {
           try {
-            step(generator["throw"](value2));
+            step(generator["throw"](value3));
           } catch (e) {
             reject(e);
           }
@@ -18017,22 +18017,22 @@ var require_oidc_utils = __commonJS({
   "../node_modules/.pnpm/@actions+core@1.11.1/node_modules/@actions/core/lib/oidc-utils.js"(exports2) {
     "use strict";
     var __awaiter = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
-      function adopt(value2) {
-        return value2 instanceof P ? value2 : new P(function(resolve9) {
-          resolve9(value2);
+      function adopt(value3) {
+        return value3 instanceof P ? value3 : new P(function(resolve9) {
+          resolve9(value3);
         });
       }
       return new (P || (P = Promise))(function(resolve9, reject) {
-        function fulfilled(value2) {
+        function fulfilled(value3) {
           try {
-            step(generator.next(value2));
+            step(generator.next(value3));
           } catch (e) {
             reject(e);
           }
         }
-        function rejected(value2) {
+        function rejected(value3) {
           try {
-            step(generator["throw"](value2));
+            step(generator["throw"](value3));
           } catch (e) {
             reject(e);
           }
@@ -18115,22 +18115,22 @@ var require_summary = __commonJS({
   "../node_modules/.pnpm/@actions+core@1.11.1/node_modules/@actions/core/lib/summary.js"(exports2) {
     "use strict";
     var __awaiter = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
-      function adopt(value2) {
-        return value2 instanceof P ? value2 : new P(function(resolve9) {
-          resolve9(value2);
+      function adopt(value3) {
+        return value3 instanceof P ? value3 : new P(function(resolve9) {
+          resolve9(value3);
         });
       }
       return new (P || (P = Promise))(function(resolve9, reject) {
-        function fulfilled(value2) {
+        function fulfilled(value3) {
           try {
-            step(generator.next(value2));
+            step(generator.next(value3));
           } catch (e) {
             reject(e);
           }
         }
-        function rejected(value2) {
+        function rejected(value3) {
           try {
-            step(generator["throw"](value2));
+            step(generator["throw"](value3));
           } catch (e) {
             reject(e);
           }
@@ -18186,7 +18186,7 @@ var require_summary = __commonJS({
        * @returns {string} content wrapped in HTML element
        */
       wrap(tag, content, attrs = {}) {
-        const htmlAttrs = Object.entries(attrs).map(([key, value2]) => ` ${key}="${value2}"`).join("");
+        const htmlAttrs = Object.entries(attrs).map(([key, value3]) => ` ${key}="${value3}"`).join("");
         if (!content) {
           return `<${tag}${htmlAttrs}>`;
         }
@@ -18481,22 +18481,22 @@ var require_io_util = __commonJS({
       return result;
     };
     var __awaiter = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
-      function adopt(value2) {
-        return value2 instanceof P ? value2 : new P(function(resolve9) {
-          resolve9(value2);
+      function adopt(value3) {
+        return value3 instanceof P ? value3 : new P(function(resolve9) {
+          resolve9(value3);
         });
       }
       return new (P || (P = Promise))(function(resolve9, reject) {
-        function fulfilled(value2) {
+        function fulfilled(value3) {
           try {
-            step(generator.next(value2));
+            step(generator.next(value3));
           } catch (e) {
             reject(e);
           }
         }
-        function rejected(value2) {
+        function rejected(value3) {
           try {
-            step(generator["throw"](value2));
+            step(generator["throw"](value3));
           } catch (e) {
             reject(e);
           }
@@ -18654,22 +18654,22 @@ var require_io = __commonJS({
       return result;
     };
     var __awaiter = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
-      function adopt(value2) {
-        return value2 instanceof P ? value2 : new P(function(resolve9) {
-          resolve9(value2);
+      function adopt(value3) {
+        return value3 instanceof P ? value3 : new P(function(resolve9) {
+          resolve9(value3);
         });
       }
       return new (P || (P = Promise))(function(resolve9, reject) {
-        function fulfilled(value2) {
+        function fulfilled(value3) {
           try {
-            step(generator.next(value2));
+            step(generator.next(value3));
           } catch (e) {
             reject(e);
           }
         }
-        function rejected(value2) {
+        function rejected(value3) {
           try {
-            step(generator["throw"](value2));
+            step(generator["throw"](value3));
           } catch (e) {
             reject(e);
           }
@@ -18902,22 +18902,22 @@ var require_toolrunner = __commonJS({
       return result;
     };
     var __awaiter = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
-      function adopt(value2) {
-        return value2 instanceof P ? value2 : new P(function(resolve9) {
-          resolve9(value2);
+      function adopt(value3) {
+        return value3 instanceof P ? value3 : new P(function(resolve9) {
+          resolve9(value3);
         });
       }
       return new (P || (P = Promise))(function(resolve9, reject) {
-        function fulfilled(value2) {
+        function fulfilled(value3) {
           try {
-            step(generator.next(value2));
+            step(generator.next(value3));
           } catch (e) {
             reject(e);
           }
         }
-        function rejected(value2) {
+        function rejected(value3) {
           try {
-            step(generator["throw"](value2));
+            step(generator["throw"](value3));
           } catch (e) {
             reject(e);
           }
@@ -19386,22 +19386,22 @@ var require_exec = __commonJS({
       return result;
     };
     var __awaiter = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
-      function adopt(value2) {
-        return value2 instanceof P ? value2 : new P(function(resolve9) {
-          resolve9(value2);
+      function adopt(value3) {
+        return value3 instanceof P ? value3 : new P(function(resolve9) {
+          resolve9(value3);
         });
       }
       return new (P || (P = Promise))(function(resolve9, reject) {
-        function fulfilled(value2) {
+        function fulfilled(value3) {
           try {
-            step(generator.next(value2));
+            step(generator.next(value3));
           } catch (e) {
             reject(e);
           }
         }
-        function rejected(value2) {
+        function rejected(value3) {
           try {
-            step(generator["throw"](value2));
+            step(generator["throw"](value3));
           } catch (e) {
             reject(e);
           }
@@ -19497,22 +19497,22 @@ var require_platform = __commonJS({
       return result;
     };
     var __awaiter = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
-      function adopt(value2) {
-        return value2 instanceof P ? value2 : new P(function(resolve9) {
-          resolve9(value2);
+      function adopt(value3) {
+        return value3 instanceof P ? value3 : new P(function(resolve9) {
+          resolve9(value3);
         });
       }
       return new (P || (P = Promise))(function(resolve9, reject) {
-        function fulfilled(value2) {
+        function fulfilled(value3) {
           try {
-            step(generator.next(value2));
+            step(generator.next(value3));
           } catch (e) {
             reject(e);
           }
         }
-        function rejected(value2) {
+        function rejected(value3) {
           try {
-            step(generator["throw"](value2));
+            step(generator["throw"](value3));
           } catch (e) {
             reject(e);
           }
@@ -19534,11 +19534,11 @@ var require_platform = __commonJS({
       const { stdout: version3 } = yield exec.getExecOutput('powershell -command "(Get-CimInstance -ClassName Win32_OperatingSystem).Version"', void 0, {
         silent: true
       });
-      const { stdout: name4 } = yield exec.getExecOutput('powershell -command "(Get-CimInstance -ClassName Win32_OperatingSystem).Caption"', void 0, {
+      const { stdout: name5 } = yield exec.getExecOutput('powershell -command "(Get-CimInstance -ClassName Win32_OperatingSystem).Caption"', void 0, {
         silent: true
       });
       return {
-        name: name4.trim(),
+        name: name5.trim(),
         version: version3.trim()
       };
     });
@@ -19548,9 +19548,9 @@ var require_platform = __commonJS({
         silent: true
       });
       const version3 = (_b = (_a = stdout.match(/ProductVersion:\s*(.+)/)) === null || _a === void 0 ? void 0 : _a[1]) !== null && _b !== void 0 ? _b : "";
-      const name4 = (_d = (_c = stdout.match(/ProductName:\s*(.+)/)) === null || _c === void 0 ? void 0 : _c[1]) !== null && _d !== void 0 ? _d : "";
+      const name5 = (_d = (_c = stdout.match(/ProductName:\s*(.+)/)) === null || _c === void 0 ? void 0 : _c[1]) !== null && _d !== void 0 ? _d : "";
       return {
-        name: name4,
+        name: name5,
         version: version3
       };
     });
@@ -19558,9 +19558,9 @@ var require_platform = __commonJS({
       const { stdout } = yield exec.getExecOutput("lsb_release", ["-i", "-r", "-s"], {
         silent: true
       });
-      const [name4, version3] = stdout.trim().split("\n");
+      const [name5, version3] = stdout.trim().split("\n");
       return {
-        name: name4,
+        name: name5,
         version: version3
       };
     });
@@ -19616,22 +19616,22 @@ var require_core = __commonJS({
       return result;
     };
     var __awaiter = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
-      function adopt(value2) {
-        return value2 instanceof P ? value2 : new P(function(resolve9) {
-          resolve9(value2);
+      function adopt(value3) {
+        return value3 instanceof P ? value3 : new P(function(resolve9) {
+          resolve9(value3);
         });
       }
       return new (P || (P = Promise))(function(resolve9, reject) {
-        function fulfilled(value2) {
+        function fulfilled(value3) {
           try {
-            step(generator.next(value2));
+            step(generator.next(value3));
           } catch (e) {
             reject(e);
           }
         }
-        function rejected(value2) {
+        function rejected(value3) {
           try {
-            step(generator["throw"](value2));
+            step(generator["throw"](value3));
           } catch (e) {
             reject(e);
           }
@@ -19655,14 +19655,14 @@ var require_core = __commonJS({
       ExitCode2[ExitCode2["Success"] = 0] = "Success";
       ExitCode2[ExitCode2["Failure"] = 1] = "Failure";
     })(ExitCode || (exports2.ExitCode = ExitCode = {}));
-    function exportVariable(name4, val2) {
+    function exportVariable(name5, val2) {
       const convertedVal = (0, utils_1.toCommandValue)(val2);
-      process.env[name4] = convertedVal;
+      process.env[name5] = convertedVal;
       const filePath = process.env["GITHUB_ENV"] || "";
       if (filePath) {
-        return (0, file_command_1.issueFileCommand)("ENV", (0, file_command_1.prepareKeyValueMessage)(name4, val2));
+        return (0, file_command_1.issueFileCommand)("ENV", (0, file_command_1.prepareKeyValueMessage)(name5, val2));
       }
-      (0, command_1.issueCommand)("set-env", { name: name4 }, convertedVal);
+      (0, command_1.issueCommand)("set-env", { name: name5 }, convertedVal);
     }
     exports2.exportVariable = exportVariable;
     function setSecret2(secret) {
@@ -19679,10 +19679,10 @@ var require_core = __commonJS({
       process.env["PATH"] = `${inputPath}${path.delimiter}${process.env["PATH"]}`;
     }
     exports2.addPath = addPath;
-    function getInput2(name4, options2) {
-      const val2 = process.env[`INPUT_${name4.replace(/ /g, "_").toUpperCase()}`] || "";
+    function getInput2(name5, options2) {
+      const val2 = process.env[`INPUT_${name5.replace(/ /g, "_").toUpperCase()}`] || "";
       if (options2 && options2.required && !val2) {
-        throw new Error(`Input required and not supplied: ${name4}`);
+        throw new Error(`Input required and not supplied: ${name5}`);
       }
       if (options2 && options2.trimWhitespace === false) {
         return val2;
@@ -19690,33 +19690,33 @@ var require_core = __commonJS({
       return val2.trim();
     }
     exports2.getInput = getInput2;
-    function getMultilineInput(name4, options2) {
-      const inputs = getInput2(name4, options2).split("\n").filter((x2) => x2 !== "");
+    function getMultilineInput(name5, options2) {
+      const inputs = getInput2(name5, options2).split("\n").filter((x2) => x2 !== "");
       if (options2 && options2.trimWhitespace === false) {
         return inputs;
       }
       return inputs.map((input) => input.trim());
     }
     exports2.getMultilineInput = getMultilineInput;
-    function getBooleanInput(name4, options2) {
+    function getBooleanInput(name5, options2) {
       const trueValue = ["true", "True", "TRUE"];
       const falseValue = ["false", "False", "FALSE"];
-      const val2 = getInput2(name4, options2);
+      const val2 = getInput2(name5, options2);
       if (trueValue.includes(val2))
         return true;
       if (falseValue.includes(val2))
         return false;
-      throw new TypeError(`Input does not meet YAML 1.2 "Core Schema" specification: ${name4}
+      throw new TypeError(`Input does not meet YAML 1.2 "Core Schema" specification: ${name5}
 Support boolean input list: \`true | True | TRUE | false | False | FALSE\``);
     }
     exports2.getBooleanInput = getBooleanInput;
-    function setOutput2(name4, value2) {
+    function setOutput2(name5, value3) {
       const filePath = process.env["GITHUB_OUTPUT"] || "";
       if (filePath) {
-        return (0, file_command_1.issueFileCommand)("OUTPUT", (0, file_command_1.prepareKeyValueMessage)(name4, value2));
+        return (0, file_command_1.issueFileCommand)("OUTPUT", (0, file_command_1.prepareKeyValueMessage)(name5, value3));
       }
       process.stdout.write(os.EOL);
-      (0, command_1.issueCommand)("set-output", { name: name4 }, (0, utils_1.toCommandValue)(value2));
+      (0, command_1.issueCommand)("set-output", { name: name5 }, (0, utils_1.toCommandValue)(value3));
     }
     exports2.setOutput = setOutput2;
     function setCommandEcho(enabled) {
@@ -19752,17 +19752,17 @@ Support boolean input list: \`true | True | TRUE | false | False | FALSE\``);
       process.stdout.write(message + os.EOL);
     }
     exports2.info = info3;
-    function startGroup(name4) {
-      (0, command_1.issue)("group", name4);
+    function startGroup(name5) {
+      (0, command_1.issue)("group", name5);
     }
     exports2.startGroup = startGroup;
     function endGroup() {
       (0, command_1.issue)("endgroup");
     }
     exports2.endGroup = endGroup;
-    function group2(name4, fn) {
+    function group2(name5, fn) {
       return __awaiter(this, void 0, void 0, function* () {
-        startGroup(name4);
+        startGroup(name5);
         let result;
         try {
           result = yield fn();
@@ -19773,16 +19773,16 @@ Support boolean input list: \`true | True | TRUE | false | False | FALSE\``);
       });
     }
     exports2.group = group2;
-    function saveState(name4, value2) {
+    function saveState(name5, value3) {
       const filePath = process.env["GITHUB_STATE"] || "";
       if (filePath) {
-        return (0, file_command_1.issueFileCommand)("STATE", (0, file_command_1.prepareKeyValueMessage)(name4, value2));
+        return (0, file_command_1.issueFileCommand)("STATE", (0, file_command_1.prepareKeyValueMessage)(name5, value3));
       }
-      (0, command_1.issueCommand)("save-state", { name: name4 }, (0, utils_1.toCommandValue)(value2));
+      (0, command_1.issueCommand)("save-state", { name: name5 }, (0, utils_1.toCommandValue)(value3));
     }
     exports2.saveState = saveState;
-    function getState(name4) {
-      return process.env[`STATE_${name4}`] || "";
+    function getState(name5) {
+      return process.env[`STATE_${name5}`] || "";
     }
     exports2.getState = getState;
     function getIDToken(aud) {
@@ -20203,11 +20203,11 @@ var require_validator = __commonJS({
 var require_OptionsBuilder = __commonJS({
   "../node_modules/.pnpm/fast-xml-parser@4.5.6/node_modules/fast-xml-parser/src/xmlparser/OptionsBuilder.js"(exports2) {
     var { DANGEROUS_PROPERTY_NAMES, criticalProperties } = require_util8();
-    var defaultOnDangerousProperty = (name4) => {
-      if (DANGEROUS_PROPERTY_NAMES.includes(name4)) {
-        return "__" + name4;
+    var defaultOnDangerousProperty = (name5) => {
+      if (DANGEROUS_PROPERTY_NAMES.includes(name5)) {
+        return "__" + name5;
       }
-      return name4;
+      return name5;
     };
     var defaultOptions2 = {
       preserveOrder: false,
@@ -20273,10 +20273,10 @@ var require_OptionsBuilder = __commonJS({
         );
       }
     }
-    function normalizeProcessEntities(value2) {
-      if (typeof value2 === "boolean") {
+    function normalizeProcessEntities(value3) {
+      if (typeof value3 === "boolean") {
         return {
-          enabled: value2,
+          enabled: value3,
           // true or false
           maxEntitySize: 1e4,
           maxExpansionDepth: 10,
@@ -20286,16 +20286,16 @@ var require_OptionsBuilder = __commonJS({
           tagFilter: null
         };
       }
-      if (typeof value2 === "object" && value2 !== null) {
+      if (typeof value3 === "object" && value3 !== null) {
         return {
-          enabled: value2.enabled !== false,
-          maxEntitySize: Math.max(1, value2.maxEntitySize ?? 1e4),
-          maxExpansionDepth: Math.max(1, value2.maxExpansionDepth ?? 1e4),
-          maxTotalExpansions: Math.max(1, value2.maxTotalExpansions ?? Infinity),
-          maxExpandedLength: Math.max(1, value2.maxExpandedLength ?? 1e5),
-          maxEntityCount: Math.max(1, value2.maxEntityCount ?? 1e3),
-          allowedTags: value2.allowedTags ?? null,
-          tagFilter: value2.tagFilter ?? null
+          enabled: value3.enabled !== false,
+          maxEntitySize: Math.max(1, value3.maxEntitySize ?? 1e4),
+          maxExpansionDepth: Math.max(1, value3.maxExpansionDepth ?? 1e4),
+          maxTotalExpansions: Math.max(1, value3.maxTotalExpansions ?? Infinity),
+          maxExpandedLength: Math.max(1, value3.maxExpandedLength ?? 1e5),
+          maxEntityCount: Math.max(1, value3.maxEntityCount ?? 1e3),
+          allowedTags: value3.allowedTags ?? null,
+          tagFilter: value3.tagFilter ?? null
         };
       }
       return normalizeProcessEntities(true);
@@ -20309,9 +20309,9 @@ var require_OptionsBuilder = __commonJS({
         { value: built.cdataPropName, name: "cdataPropName" },
         { value: built.commentPropName, name: "commentPropName" }
       ];
-      for (const { value: value2, name: name4 } of propertyNameOptions) {
-        if (value2) {
-          validatePropertyName(value2, name4);
+      for (const { value: value3, name: name5 } of propertyNameOptions) {
+        if (value3) {
+          validatePropertyName(value3, name5);
         }
       }
       if (built.onDangerousProperty === null) {
@@ -20630,11 +20630,11 @@ var require_DocTypeReader = __commonJS({
       }
       return true;
     }
-    function validateEntityName(name4) {
-      if (util.isName(name4))
-        return name4;
+    function validateEntityName(name5) {
+      if (util.isName(name5))
+        return name5;
       else
-        throw new Error(`Invalid entity name ${name4}`);
+        throw new Error(`Invalid entity name ${name5}`);
     }
     module2.exports = DocTypeReader;
   }
@@ -21346,13 +21346,13 @@ var require_OrderedObjParser = __commonJS({
         return prefix + str7 + ";";
       }
     }
-    function sanitizeName(name4, options2) {
-      if (util.criticalProperties.includes(name4)) {
-        throw new Error(`[SECURITY] Invalid name: "${name4}" is a reserved JavaScript keyword that could cause prototype pollution`);
-      } else if (util.DANGEROUS_PROPERTY_NAMES.includes(name4)) {
-        return options2.onDangerousProperty(name4);
+    function sanitizeName(name5, options2) {
+      if (util.criticalProperties.includes(name5)) {
+        throw new Error(`[SECURITY] Invalid name: "${name5}" is a reserved JavaScript keyword that could cause prototype pollution`);
+      } else if (util.DANGEROUS_PROPERTY_NAMES.includes(name5)) {
+        return options2.onDangerousProperty(name5);
       }
-      return name4;
+      return name5;
     }
     module2.exports = OrderedObjParser;
   }
@@ -21487,15 +21487,15 @@ var require_XMLParser = __commonJS({
        * @param {string} key 
        * @param {string} value 
        */
-      addEntity(key, value2) {
-        if (value2.indexOf("&") !== -1) {
+      addEntity(key, value3) {
+        if (value3.indexOf("&") !== -1) {
           throw new Error("Entity value can't have '&'");
         } else if (key.indexOf("&") !== -1 || key.indexOf(";") !== -1) {
           throw new Error("An entity must be set without '&' and ';'. Eg. use '#xD' for '&#xD;'");
-        } else if (value2 === "&") {
+        } else if (value3 === "&") {
           throw new Error("An entity with value '&' is not permitted");
         } else {
-          this.externalEntities[key] = value2;
+          this.externalEntities[key] = value3;
         }
       }
     };
@@ -21871,9 +21871,9 @@ var require_json2xml = __commonJS({
     function indentate(level) {
       return this.options.indentBy.repeat(level);
     }
-    function isAttribute(name4) {
-      if (name4.startsWith(this.options.attributeNamePrefix) && name4 !== this.options.textNodeName) {
-        return name4.substr(this.attrPrefixLen);
+    function isAttribute(name5) {
+      if (name5.startsWith(this.options.attributeNamePrefix) && name5 !== this.options.textNodeName) {
+        return name5.substr(this.attrPrefixLen);
       } else {
         return false;
       }
@@ -22057,9 +22057,9 @@ function parseKv(text4, input) {
   return out2;
 }
 var parseOverrides = (text4) => parseKv(text4, "config-overrides");
-function oneOf(name4, value2, allowed) {
-  if (!allowed.includes(value2)) throw new Error(`${name4} must be one of: ${allowed.join(" | ")} (got "${value2}")`);
-  return value2;
+function oneOf(name5, value3, allowed) {
+  if (!allowed.includes(value3)) throw new Error(`${name5} must be one of: ${allowed.join(" | ")} (got "${value3}")`);
+  return value3;
 }
 var lines = (s) => s.split(/\r?\n/).map((g) => g.trim()).filter(Boolean);
 var list = (s) => lines(s).flatMap((l) => l.startsWith("maxoperf://") ? [l] : l.split(",").map((x2) => x2.trim()).filter(Boolean));
@@ -22103,8 +22103,8 @@ function buildArgv(i) {
   const a = [cmd];
   if (cmd === "export") a.push(...[i.kind, i.resource].filter((x2) => !!x2));
   else for (const p of i.paths) a.push("-f", p);
-  const flag2 = (name4, on) => void (on && a.push(`--${name4}`));
-  const val2 = (name4, v) => void (v && a.push(`--${name4}`, v));
+  const flag2 = (name5, on) => void (on && a.push(`--${name5}`));
+  const val2 = (name5, v) => void (v && a.push(`--${name5}`, v));
   val2("target", i.target);
   val2("source", i.source);
   val2("workspace", i.workspaceId);
@@ -22234,8 +22234,8 @@ function metricsRows(r) {
   const s = r.summary;
   if (!s) return [];
   const rows = [];
-  const push = (name4, value2) => {
-    if (value2 !== null) rows.push(`| ${name4} | ${value2} |`);
+  const push = (name5, value3) => {
+    if (value3 !== null) rows.push(`| ${name5} | ${value3} |`);
   };
   push("Peak users", integer(s.kpis.maxUsers));
   push("Throughput", s.kpis.avgThroughputHps === null ? null : `${oneDecimal(s.kpis.avgThroughputHps)} hits/s`);
@@ -22569,11 +22569,11 @@ async function postCliPrComment(a) {
         if (pr?.kind !== "pull" || pr.host !== "github.com" && !a.env.GITHUB_API_URL) return skip("CIRCLE_PULL_REQUEST is not a GitHub pull request (set GITHUB_API_URL for GitHub Enterprise)");
         [repo, prNumber] = [pr.repository, Number(pr.number)];
       } else {
-        const { CIRCLE_PROJECT_USERNAME: owner, CIRCLE_PROJECT_REPONAME: name4, CIRCLE_SHA1: sha2 } = a.env;
-        if (!owner || !name4 || !sha2) return skip("no pull request detected");
+        const { CIRCLE_PROJECT_USERNAME: owner, CIRCLE_PROJECT_REPONAME: name5, CIRCLE_SHA1: sha2 } = a.env;
+        if (!owner || !name5 || !sha2) return skip("no pull request detected");
         const remote = a.env.CIRCLE_REPOSITORY_URL;
         if (!a.env.GITHUB_API_URL && remote && !GITHUB_REMOTE.test(remote)) return skip("CIRCLE_REPOSITORY_URL is not on github.com (set GITHUB_API_URL for GitHub Enterprise)");
-        repo = `${owner}/${name4}`;
+        repo = `${owner}/${name5}`;
         const found = await openPrOfCommit(githubCall(timed, token), apiUrl, repo, sha2);
         if (found === "denied") return a.warn(CIRCLE_DENIED);
         if (!found) return skip("no open pull request for this commit");
@@ -23096,7 +23096,7 @@ var NEVER = Object.freeze({
   status: "aborted"
 });
 // @__NO_SIDE_EFFECTS__
-function $constructor(name4, initializer3, params) {
+function $constructor(name5, initializer3, params) {
   function init2(inst, def) {
     var _a;
     Object.defineProperty(inst, "_zod", {
@@ -23104,7 +23104,7 @@ function $constructor(name4, initializer3, params) {
       enumerable: false
     });
     (_a = inst._zod).traits ?? (_a.traits = /* @__PURE__ */ new Set());
-    inst._zod.traits.add(name4);
+    inst._zod.traits.add(name5);
     initializer3(inst, def);
     for (const k in _.prototype) {
       if (!(k in inst))
@@ -23116,7 +23116,7 @@ function $constructor(name4, initializer3, params) {
   const Parent = params?.Parent ?? Object;
   class Definition extends Parent {
   }
-  Object.defineProperty(Definition, "name", { value: name4 });
+  Object.defineProperty(Definition, "name", { value: name5 });
   function _(def) {
     var _a;
     const inst = params?.Parent ? new Definition() : this;
@@ -23132,10 +23132,10 @@ function $constructor(name4, initializer3, params) {
     value: (inst) => {
       if (params?.Parent && inst instanceof params.Parent)
         return true;
-      return inst?._zod?.traits?.has(name4);
+      return inst?._zod?.traits?.has(name5);
     }
   });
-  Object.defineProperty(_, "name", { value: name4 });
+  Object.defineProperty(_, "name", { value: name5 });
   return _;
 }
 var $brand = Symbol("zod_brand");
@@ -23225,19 +23225,19 @@ function getEnumValues(entries) {
 function joinValues(array2, separator = "|") {
   return array2.map((val2) => stringifyPrimitive(val2)).join(separator);
 }
-function jsonStringifyReplacer(_, value2) {
-  if (typeof value2 === "bigint")
-    return value2.toString();
-  return value2;
+function jsonStringifyReplacer(_, value3) {
+  if (typeof value3 === "bigint")
+    return value3.toString();
+  return value3;
 }
 function cached(getter) {
   const set3 = false;
   return {
     get value() {
       if (!set3) {
-        const value2 = getter();
-        Object.defineProperty(this, "value", { value: value2 });
-        return value2;
+        const value3 = getter();
+        Object.defineProperty(this, "value", { value: value3 });
+        return value3;
       }
       throw new Error("cached value already set");
     }
@@ -23264,9 +23264,9 @@ function defineLazy(object3, key, getter) {
   Object.defineProperty(object3, key, {
     get() {
       if (!set3) {
-        const value2 = getter();
-        object3[key] = value2;
-        return value2;
+        const value3 = getter();
+        object3[key] = value3;
+        return value3;
       }
       throw new Error("cached value already set");
     },
@@ -23279,9 +23279,9 @@ function defineLazy(object3, key, getter) {
     configurable: true
   });
 }
-function assignProp(target, prop, value2) {
+function assignProp(target, prop, value3) {
   Object.defineProperty(target, prop, {
-    value: value2,
+    value: value3,
     writable: true,
     enumerable: true,
     configurable: true
@@ -23432,9 +23432,9 @@ function createTransparentProxy(getter) {
       target ?? (target = getter());
       return Reflect.get(target, prop, receiver);
     },
-    set(_, prop, value2, receiver) {
+    set(_, prop, value3, receiver) {
       target ?? (target = getter());
-      return Reflect.set(target, prop, value2, receiver);
+      return Reflect.set(target, prop, value3, receiver);
     },
     has(_, prop) {
       target ?? (target = getter());
@@ -23458,12 +23458,12 @@ function createTransparentProxy(getter) {
     }
   });
 }
-function stringifyPrimitive(value2) {
-  if (typeof value2 === "bigint")
-    return value2.toString() + "n";
-  if (typeof value2 === "string")
-    return `"${value2}"`;
-  return `${value2}`;
+function stringifyPrimitive(value3) {
+  if (typeof value3 === "bigint")
+    return value3.toString() + "n";
+  if (typeof value3 === "string")
+    return `"${value3}"`;
+  return `${value3}`;
 }
 function optionalKeys(shape8) {
   return Object.keys(shape8).filter((k) => {
@@ -23820,9 +23820,9 @@ function prettifyError(error40) {
 }
 
 // ../node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/core/parse.js
-var _parse = (_Err) => (schema17, value2, _ctx, _params) => {
+var _parse = (_Err) => (schema17, value3, _ctx, _params) => {
   const ctx = _ctx ? Object.assign(_ctx, { async: false }) : { async: false };
-  const result = schema17._zod.run({ value: value2, issues: [] }, ctx);
+  const result = schema17._zod.run({ value: value3, issues: [] }, ctx);
   if (result instanceof Promise) {
     throw new $ZodAsyncError();
   }
@@ -23834,9 +23834,9 @@ var _parse = (_Err) => (schema17, value2, _ctx, _params) => {
   return result.value;
 };
 var parse = /* @__PURE__ */ _parse($ZodRealError);
-var _parseAsync = (_Err) => async (schema17, value2, _ctx, params) => {
+var _parseAsync = (_Err) => async (schema17, value3, _ctx, params) => {
   const ctx = _ctx ? Object.assign(_ctx, { async: true }) : { async: true };
-  let result = schema17._zod.run({ value: value2, issues: [] }, ctx);
+  let result = schema17._zod.run({ value: value3, issues: [] }, ctx);
   if (result instanceof Promise)
     result = await result;
   if (result.issues.length) {
@@ -23847,9 +23847,9 @@ var _parseAsync = (_Err) => async (schema17, value2, _ctx, params) => {
   return result.value;
 };
 var parseAsync = /* @__PURE__ */ _parseAsync($ZodRealError);
-var _safeParse = (_Err) => (schema17, value2, _ctx) => {
+var _safeParse = (_Err) => (schema17, value3, _ctx) => {
   const ctx = _ctx ? { ..._ctx, async: false } : { async: false };
-  const result = schema17._zod.run({ value: value2, issues: [] }, ctx);
+  const result = schema17._zod.run({ value: value3, issues: [] }, ctx);
   if (result instanceof Promise) {
     throw new $ZodAsyncError();
   }
@@ -23859,9 +23859,9 @@ var _safeParse = (_Err) => (schema17, value2, _ctx) => {
   } : { success: true, data: result.value };
 };
 var safeParse = /* @__PURE__ */ _safeParse($ZodRealError);
-var _safeParseAsync = (_Err) => async (schema17, value2, _ctx) => {
+var _safeParseAsync = (_Err) => async (schema17, value3, _ctx) => {
   const ctx = _ctx ? Object.assign(_ctx, { async: true }) : { async: true };
-  let result = schema17._zod.run({ value: value2, issues: [] }, ctx);
+  let result = schema17._zod.run({ value: value3, issues: [] }, ctx);
   if (result instanceof Promise)
     result = await result;
   return result.issues.length ? {
@@ -24638,12 +24638,12 @@ var $ZodType = /* @__PURE__ */ $constructor("$ZodType", (inst, def) => {
     };
   }
   inst["~standard"] = {
-    validate: (value2) => {
+    validate: (value3) => {
       try {
-        const r = safeParse(inst, value2);
+        const r = safeParse(inst, value3);
         return r.success ? { value: r.data } : { issues: r.error?.issues };
       } catch (_) {
-        return safeParseAsync(inst, value2).then((r) => r.success ? { value: r.data } : { issues: r.error?.issues });
+        return safeParseAsync(inst, value3).then((r) => r.success ? { value: r.data } : { issues: r.error?.issues });
       }
     },
     vendor: "zod",
@@ -25301,9 +25301,9 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
   const allowsEval2 = allowsEval;
   const fastEnabled = jit && allowsEval2.value;
   const catchall = def.catchall;
-  let value2;
+  let value3;
   inst._zod.parse = (payload, ctx) => {
-    value2 ?? (value2 = _normalized.value);
+    value3 ?? (value3 = _normalized.value);
     const input = payload.value;
     if (!isObject3(input)) {
       payload.issues.push({
@@ -25321,8 +25321,8 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
       payload = fastpass(payload, ctx);
     } else {
       payload.value = {};
-      const shape8 = value2.shape;
-      for (const key of value2.keys) {
+      const shape8 = value3.shape;
+      for (const key of value3.keys) {
         const el = shape8[key];
         const r = el._zod.run({ value: input[key], issues: [] }, ctx);
         const isOptional = el._zod.optin === "optional" && el._zod.optout === "optional";
@@ -25339,7 +25339,7 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
       return proms.length ? Promise.all(proms).then(() => payload) : payload;
     }
     const unrecognized = [];
-    const keySet = value2.keySet;
+    const keySet = value3.keySet;
     const _catchall = catchall._zod;
     const t = _catchall.def.type;
     for (const key of Object.keys(input)) {
@@ -25747,9 +25747,9 @@ var $ZodMap = /* @__PURE__ */ $constructor("$ZodMap", (inst, def) => {
     }
     const proms = [];
     payload.value = /* @__PURE__ */ new Map();
-    for (const [key, value2] of input) {
+    for (const [key, value3] of input) {
       const keyResult = def.keyType._zod.run({ value: key, issues: [] }, ctx);
-      const valueResult = def.valueType._zod.run({ value: value2, issues: [] }, ctx);
+      const valueResult = def.valueType._zod.run({ value: value3, issues: [] }, ctx);
       if (keyResult instanceof Promise || valueResult instanceof Promise) {
         proms.push(Promise.all([keyResult, valueResult]).then(([keyResult2, valueResult2]) => {
           handleMapResult(keyResult2, valueResult2, payload, key, input, inst, ctx);
@@ -31428,35 +31428,35 @@ function _nan(Class2, params) {
     ...normalizeParams(params)
   });
 }
-function _lt(value2, params) {
+function _lt(value3, params) {
   return new $ZodCheckLessThan({
     check: "less_than",
     ...normalizeParams(params),
-    value: value2,
+    value: value3,
     inclusive: false
   });
 }
-function _lte(value2, params) {
+function _lte(value3, params) {
   return new $ZodCheckLessThan({
     check: "less_than",
     ...normalizeParams(params),
-    value: value2,
+    value: value3,
     inclusive: true
   });
 }
-function _gt(value2, params) {
+function _gt(value3, params) {
   return new $ZodCheckGreaterThan({
     check: "greater_than",
     ...normalizeParams(params),
-    value: value2,
+    value: value3,
     inclusive: false
   });
 }
-function _gte(value2, params) {
+function _gte(value3, params) {
   return new $ZodCheckGreaterThan({
     check: "greater_than",
     ...normalizeParams(params),
-    value: value2,
+    value: value3,
     inclusive: true
   });
 }
@@ -31472,11 +31472,11 @@ function _nonpositive(params) {
 function _nonnegative(params) {
   return _gte(0, params);
 }
-function _multipleOf(value2, params) {
+function _multipleOf(value3, params) {
   return new $ZodCheckMultipleOf({
     check: "multiple_of",
     ...normalizeParams(params),
-    value: value2
+    value: value3
   });
 }
 function _maxSize(maximum, params) {
@@ -31682,10 +31682,10 @@ function _nativeEnum(Class2, entries, params) {
     ...normalizeParams(params)
   });
 }
-function _literal(Class2, value2, params) {
+function _literal(Class2, value3, params) {
   return new Class2({
     type: "literal",
-    values: Array.isArray(value2) ? value2 : [value2],
+    values: Array.isArray(value3) ? value3 : [value3],
     ...normalizeParams(params)
   });
 }
@@ -33065,20 +33065,20 @@ function stringFormat(format, fnOrRegex, _params = {}) {
 var ZodNumber = /* @__PURE__ */ $constructor("ZodNumber", (inst, def) => {
   $ZodNumber.init(inst, def);
   ZodType.init(inst, def);
-  inst.gt = (value2, params) => inst.check(_gt(value2, params));
-  inst.gte = (value2, params) => inst.check(_gte(value2, params));
-  inst.min = (value2, params) => inst.check(_gte(value2, params));
-  inst.lt = (value2, params) => inst.check(_lt(value2, params));
-  inst.lte = (value2, params) => inst.check(_lte(value2, params));
-  inst.max = (value2, params) => inst.check(_lte(value2, params));
+  inst.gt = (value3, params) => inst.check(_gt(value3, params));
+  inst.gte = (value3, params) => inst.check(_gte(value3, params));
+  inst.min = (value3, params) => inst.check(_gte(value3, params));
+  inst.lt = (value3, params) => inst.check(_lt(value3, params));
+  inst.lte = (value3, params) => inst.check(_lte(value3, params));
+  inst.max = (value3, params) => inst.check(_lte(value3, params));
   inst.int = (params) => inst.check(int(params));
   inst.safe = (params) => inst.check(int(params));
   inst.positive = (params) => inst.check(_gt(0, params));
   inst.nonnegative = (params) => inst.check(_gte(0, params));
   inst.negative = (params) => inst.check(_lt(0, params));
   inst.nonpositive = (params) => inst.check(_lte(0, params));
-  inst.multipleOf = (value2, params) => inst.check(_multipleOf(value2, params));
-  inst.step = (value2, params) => inst.check(_multipleOf(value2, params));
+  inst.multipleOf = (value3, params) => inst.check(_multipleOf(value3, params));
+  inst.step = (value3, params) => inst.check(_multipleOf(value3, params));
   inst.finite = () => inst;
   const bag = inst._zod.bag;
   inst.minValue = Math.max(bag.minimum ?? Number.NEGATIVE_INFINITY, bag.exclusiveMinimum ?? Number.NEGATIVE_INFINITY) ?? null;
@@ -33119,19 +33119,19 @@ function boolean2(params) {
 var ZodBigInt = /* @__PURE__ */ $constructor("ZodBigInt", (inst, def) => {
   $ZodBigInt.init(inst, def);
   ZodType.init(inst, def);
-  inst.gte = (value2, params) => inst.check(_gte(value2, params));
-  inst.min = (value2, params) => inst.check(_gte(value2, params));
-  inst.gt = (value2, params) => inst.check(_gt(value2, params));
-  inst.gte = (value2, params) => inst.check(_gte(value2, params));
-  inst.min = (value2, params) => inst.check(_gte(value2, params));
-  inst.lt = (value2, params) => inst.check(_lt(value2, params));
-  inst.lte = (value2, params) => inst.check(_lte(value2, params));
-  inst.max = (value2, params) => inst.check(_lte(value2, params));
+  inst.gte = (value3, params) => inst.check(_gte(value3, params));
+  inst.min = (value3, params) => inst.check(_gte(value3, params));
+  inst.gt = (value3, params) => inst.check(_gt(value3, params));
+  inst.gte = (value3, params) => inst.check(_gte(value3, params));
+  inst.min = (value3, params) => inst.check(_gte(value3, params));
+  inst.lt = (value3, params) => inst.check(_lt(value3, params));
+  inst.lte = (value3, params) => inst.check(_lte(value3, params));
+  inst.max = (value3, params) => inst.check(_lte(value3, params));
   inst.positive = (params) => inst.check(_gt(BigInt(0), params));
   inst.negative = (params) => inst.check(_lt(BigInt(0), params));
   inst.nonpositive = (params) => inst.check(_lte(BigInt(0), params));
   inst.nonnegative = (params) => inst.check(_gte(BigInt(0), params));
-  inst.multipleOf = (value2, params) => inst.check(_multipleOf(value2, params));
+  inst.multipleOf = (value3, params) => inst.check(_multipleOf(value3, params));
   const bag = inst._zod.bag;
   inst.minValue = bag.minimum ?? null;
   inst.maxValue = bag.maximum ?? null;
@@ -33202,8 +33202,8 @@ function _void2(params) {
 var ZodDate = /* @__PURE__ */ $constructor("ZodDate", (inst, def) => {
   $ZodDate.init(inst, def);
   ZodType.init(inst, def);
-  inst.min = (value2, params) => inst.check(_gte(value2, params));
-  inst.max = (value2, params) => inst.check(_lte(value2, params));
+  inst.min = (value3, params) => inst.check(_gte(value3, params));
+  inst.max = (value3, params) => inst.check(_lte(value3, params));
   const c = inst._zod.bag;
   inst.minDate = c.minimum ? new Date(c.minimum) : null;
   inst.maxDate = c.maximum ? new Date(c.maximum) : null;
@@ -33393,11 +33393,11 @@ var ZodEnum = /* @__PURE__ */ $constructor("ZodEnum", (inst, def) => {
   const keys = new Set(Object.keys(def.entries));
   inst.extract = (values, params) => {
     const newEntries = {};
-    for (const value2 of values) {
-      if (keys.has(value2)) {
-        newEntries[value2] = def.entries[value2];
+    for (const value3 of values) {
+      if (keys.has(value3)) {
+        newEntries[value3] = def.entries[value3];
       } else
-        throw new Error(`Key ${value2} not found in enum`);
+        throw new Error(`Key ${value3} not found in enum`);
     }
     return new ZodEnum({
       ...def,
@@ -33408,11 +33408,11 @@ var ZodEnum = /* @__PURE__ */ $constructor("ZodEnum", (inst, def) => {
   };
   inst.exclude = (values, params) => {
     const newEntries = { ...def.entries };
-    for (const value2 of values) {
-      if (keys.has(value2)) {
-        delete newEntries[value2];
+    for (const value3 of values) {
+      if (keys.has(value3)) {
+        delete newEntries[value3];
       } else
-        throw new Error(`Key ${value2} not found in enum`);
+        throw new Error(`Key ${value3} not found in enum`);
     }
     return new ZodEnum({
       ...def,
@@ -33450,10 +33450,10 @@ var ZodLiteral = /* @__PURE__ */ $constructor("ZodLiteral", (inst, def) => {
     }
   });
 });
-function literal(value2, params) {
+function literal(value3, params) {
   return new ZodLiteral({
     type: "literal",
-    values: Array.isArray(value2) ? value2 : [value2],
+    values: Array.isArray(value3) ? value3 : [value3],
     ...util_exports.normalizeParams(params)
   });
 }
@@ -34027,12 +34027,12 @@ function parseUri(uri, opts = {}) {
   }
   const qualifiers = {};
   let form = "key";
-  let value2 = tail;
+  let value3 = tail;
   try {
     if (tail.startsWith("name:")) {
       form = "name";
       const [n, qs] = tail.slice(5).split("?");
-      value2 = decodeURIComponent(n ?? "");
+      value3 = decodeURIComponent(n ?? "");
       for (const part of (qs ?? "").split("&").filter(Boolean)) {
         const eq = part.indexOf("=");
         const [k, v] = eq < 0 ? [part, ""] : [part.slice(0, eq), part.slice(eq + 1)];
@@ -34040,12 +34040,12 @@ function parseUri(uri, opts = {}) {
       }
     } else if (tail.startsWith("id:")) {
       form = "id";
-      value2 = tail.slice(3);
+      value3 = tail.slice(3);
     }
   } catch {
     return { ok: false, error: `${at3}'${uri}' has an invalid percent-encoding` };
   }
-  return { ok: true, kind, form, value: value2, qualifiers };
+  return { ok: true, kind, form, value: value3, qualifiers };
 }
 function formatUri(r) {
   if (r.key !== void 0) return `${URI_SCHEME}${r.kind}/${r.key}`;
@@ -34742,12 +34742,14 @@ var stepSource = external_exports.strictObject({
 var runtimeStep = external_exports.strictObject({
   id: external_exports.string().regex(/^[A-Za-z0-9_-]{1,128}$/),
   action: external_exports.literal("runtimeAi"),
-  mode: external_exports.enum(["act", "assert"]),
+  mode: external_exports.enum(["act", "assert", "type", "read"]),
+  input: text2.optional(),
+  variable: external_exports.string().regex(/^[A-Za-z_]\w*$/).optional(),
   instruction: text2,
   source: stepSource,
   // The inactive compiled twin; the API validates it as a browser step.
   compiled: external_exports.looseObject({ id: external_exports.string(), action: external_exports.string() }).optional()
-}).refine((step) => step.instruction.trim(), { path: ["instruction"], message: "must not be blank" });
+}).refine((step) => step.instruction.trim(), { path: ["instruction"], message: "must not be blank" }).refine((step) => step.mode === "type" === (step.input !== void 0), { path: ["input"], message: "required for mode type only" }).refine((step) => step.mode === "read" === (step.variable !== void 0), { path: ["variable"], message: "required for mode read only" });
 var bootstrapSteps = external_exports.array(external_exports.strictObject({
   id: external_exports.string(),
   action: external_exports.literal("go"),
@@ -34767,6 +34769,7 @@ var bootstrapModel = {
   timeoutSeconds: external_exports.number().optional(),
   thinkTime: external_exports.string().max(32).optional(),
   variables: external_exports.array(external_exports.strictObject({ name: external_exports.string(), value: external_exports.looseObject({ kind: external_exports.string() }) })).optional(),
+  variablesLifetime: external_exports.enum(["iteration", "virtualUser"]).optional(),
   directive: external_exports.string().min(1).max(2e3).optional(),
   compileOnRun: external_exports.boolean().optional()
 };
@@ -34779,23 +34782,26 @@ var aiStepBootstrap = external_exports.union([
     transactions: bootstrapTransactions
   })).length(1) })
 ]);
-function* runtimeSteps(model) {
+function* browserNodes(model) {
   const queue = [model];
   const seen = /* @__PURE__ */ new WeakSet();
   while (queue.length) {
-    const value2 = queue.pop();
-    if (value2 === null || typeof value2 !== "object" || Array.isArray(value2) || seen.has(value2))
+    const value3 = queue.pop();
+    if (value3 === null || typeof value3 !== "object" || Array.isArray(value3) || seen.has(value3))
       continue;
-    seen.add(value2);
-    const node = value2;
-    if (node["action"] === "runtimeAi") yield node;
+    seen.add(value3);
+    const node = value3;
+    yield node;
     for (const key of ["scenarios", "transactions", "steps", "then", "else", "do"]) {
       const children = node[key];
       if (Array.isArray(children)) for (const child of children) queue.push(child);
     }
   }
 }
-var aiStepVersionStored = external_exports.strictObject({
+function* runtimeSteps(model) {
+  for (const node of browserNodes(model)) if (node["action"] === "runtimeAi") yield node;
+}
+var aiStepVersion = external_exports.strictObject({
   driver: d(
     external_exports.enum(["cloud", "extension", "manual"]),
     "Browser driver used to author the version."
@@ -34922,8 +34928,7 @@ var aiStepVersionStored = external_exports.strictObject({
     }),
     "Validated browser model with compiled and Runtime AI steps."
   )
-});
-var aiStepVersion = aiStepVersionStored.check((ctx) => {
+}).check((ctx) => {
   for (const step of runtimeSteps(ctx.value.compiledModel)) {
     const parsed = runtimeStep.safeParse(step);
     if (!parsed.success) {
@@ -34955,31 +34960,70 @@ var browserAiShape = {
     since(2)
   )
 };
-function hasRuntimeAiSteps(value2) {
-  return runtimeSteps(value2).next().done === false;
+function hasRuntimeAiSteps(value3) {
+  return runtimeSteps(value3).next().done === false;
 }
-function browserAiChecks(value2, issue2) {
-  if (value2["aiStepVersion"] !== void 0) {
-    if (value2["type"] !== BROWSER_AI_FILE_TYPE) issue2("type", `must be '${BROWSER_AI_FILE_TYPE}' when aiStepVersion is set`);
-    if (value2["authoringMode"] !== "interactive" || value2["interactiveKind"] !== "browser" || value2["testKind"] !== "browser") {
+function browserAiChecks(value3, issue2) {
+  if (value3["aiStepVersion"] !== void 0) {
+    if (value3["type"] !== BROWSER_AI_FILE_TYPE) issue2("type", `must be '${BROWSER_AI_FILE_TYPE}' when aiStepVersion is set`);
+    if (value3["authoringMode"] !== "interactive" || value3["interactiveKind"] !== "browser" || value3["testKind"] !== "browser") {
       issue2("aiStepVersion", "requires an interactive browser test");
     }
-    if (value2["httpRequests"] !== void 0) issue2("httpRequests", "must be omitted when aiStepVersion is set");
-    if (value2["browserSteps"] !== void 0 && !aiStepBootstrap.safeParse(value2["browserSteps"]).success) {
+    if (value3["httpRequests"] !== void 0) issue2("httpRequests", "must be omitted when aiStepVersion is set");
+    if (value3["browserSteps"] !== void 0 && !aiStepBootstrap.safeParse(value3["browserSteps"]).success) {
       issue2("browserSteps", "must contain one literal HTTP(S) navigation as the creation model when aiStepVersion is set");
     }
     return;
   }
-  if (value2["type"] === BROWSER_AI_FILE_TYPE) issue2("aiStepVersion", `is required for type: ${BROWSER_AI_FILE_TYPE}`);
-  const model = value2["browserSteps"];
+  if (value3["type"] === BROWSER_AI_FILE_TYPE) issue2("aiStepVersion", `is required for type: ${BROWSER_AI_FILE_TYPE}`);
+  const model = value3["browserSteps"];
   if (model && typeof model === "object" && hasRuntimeAiSteps(model)) {
     issue2("browserSteps", "runtimeAi steps require aiStepVersion");
   }
 }
 
+// ../packages/resource-schemas/src/kinds/test/browser-model.ts
+var name4 = external_exports.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/);
+var cookie = external_exports.string().min(1).max(256).regex(/^(?!.*\$\{)[^\s;=,]+$/);
+var nonblank = external_exports.string().min(1).max(2e3).regex(/\S/);
+var keyed = external_exports.string().min(1).max(8192).regex(/^(?!.*\$\{)/);
+var value2 = external_exports.union([
+  external_exports.looseObject({ kind: external_exports.literal("literal"), text: external_exports.string().max(8192) }),
+  external_exports.looseObject({ kind: external_exports.literal("secret"), secretId: external_exports.string().min(1), envName: external_exports.string().regex(/^SECRET_[A-Za-z0-9_]{1,120}$/) }),
+  external_exports.looseObject({ kind: external_exports.literal("config"), configValueId: external_exports.string().min(1), envName: external_exports.string().regex(/^CONFIG_[A-Za-z0-9_]{1,120}$/) }),
+  external_exports.looseObject({ kind: external_exports.literal("dependency"), dependencyKind: external_exports.enum(["virtual_service", "tunnel"]), entityId: external_exports.string().min(1), envVarName: external_exports.string().regex(/^[A-Z][A-Z0-9_]*$/), path: external_exports.string().max(8192).regex(/^(?:|\/.*)$/).optional() })
+]);
+var variant2 = external_exports.union([
+  external_exports.looseObject({ action: external_exports.literal("runtimeAi"), mode: external_exports.literal("type"), input: nonblank, variable: external_exports.never().optional() }),
+  external_exports.looseObject({ action: external_exports.literal("runtimeAi"), mode: external_exports.literal("read"), variable: name4, input: external_exports.never().optional() }),
+  external_exports.looseObject({ action: external_exports.literal("runtimeAi"), mode: external_exports.string().regex(/^(?!type$|read$)/), input: external_exports.never().optional(), variable: external_exports.never().optional() }),
+  external_exports.looseObject({ action: external_exports.literal("storeCookie"), cookie, variable: name4 }),
+  external_exports.looseObject({ action: external_exports.literal("setCookie"), cookie, value: value2 }),
+  external_exports.looseObject({ action: external_exports.literal("storeAttribute"), attribute: external_exports.string().regex(/^[A-Za-z_:][-A-Za-z0-9_:.]*$/), variable: name4, locators: external_exports.array(external_exports.looseObject({ by: external_exports.enum(["id", "name", "css", "xpath", "linktext"]), value: external_exports.string().min(1) })).min(1).max(8) }),
+  external_exports.looseObject({ action: external_exports.literal("storeUrl"), variable: name4, queryParam: external_exports.string().min(1).max(256).regex(/^(?!.*\$\{)/).optional() }),
+  external_exports.looseObject({ action: external_exports.literal("storeStorage"), variable: name4, area: external_exports.enum(["local", "session"]), key: keyed }),
+  external_exports.looseObject({ action: external_exports.literal("resetVariables"), variables: external_exports.array(name4).min(1).max(50).refine((items) => new Set(items).size === items.length).meta({ uniqueItems: true }).optional() }),
+  external_exports.looseObject({ action: external_exports.string().regex(/^(?!(?:runtimeAi|storeCookie|setCookie|storeAttribute|storeUrl|storeStorage|resetVariables)$)/).optional() })
+]);
+var browserModel = external_exports.lazy(() => external_exports.intersection(
+  external_exports.looseObject({
+    variablesLifetime: external_exports.enum(["iteration", "virtualUser"]).optional(),
+    scenarios: external_exports.array(browserModel).optional(),
+    transactions: external_exports.array(browserModel).optional(),
+    steps: external_exports.array(browserModel).optional(),
+    then: external_exports.array(browserModel).optional(),
+    else: external_exports.array(browserModel).optional(),
+    do: external_exports.array(browserModel).optional(),
+    compiled: browserModel.optional()
+  }),
+  variant2
+));
+
 // ../packages/resource-schemas/src/kinds/test/v1.ts
 var bootstrapSchema = external_exports.toJSONSchema(aiStepBootstrap, { target: "draft-7" });
 delete bootstrapSchema.$schema;
+var VARIABLE_MINORS = /^1\.([7-9]|[1-9]\d+)$/;
+var { items: modelSchema, definitions: modelDefinitions } = external_exports.toJSONSchema(external_exports.array(browserModel), { target: "draft-7", io: "input" });
 var shape2 = { ...envelopeShape(metaFor("test"), { legacyTest: true }), ...baseShape, ...varioShape, ...attachmentsShape, ...browserAiShape };
 var schema3 = strict(shape2).check((ctx) => {
   const v = ctx.value;
@@ -34991,6 +35035,18 @@ var schema3 = strict(shape2).check((ctx) => {
   varioChecks(v, issue2);
   attachmentChecks(v, issue2);
   browserAiChecks(v, issue2);
+  if (VARIABLE_MINORS.test(String(v["schemaVersion"]))) {
+    const models = [
+      [["browserSteps"], v["browserSteps"]],
+      [["aiStepVersion", "compiledModel"], v["aiStepVersion"]?.["compiledModel"]]
+    ];
+    for (const [path, model] of models) {
+      if (model === void 0) continue;
+      for (const found of browserModel.safeParse(model).error?.issues ?? []) {
+        ctx.issues.push({ ...found, input: model, path: [...path, ...found.path] });
+      }
+    }
+  }
 });
 var v18 = {
   schema: schema3,
@@ -35007,7 +35063,11 @@ var v18 = {
   // a vario master needs members + intent only; a single test needs a load profile and a location, and (unless it is a
   // builder test, authoringMode: interactive, which has no files) an engine and an entrypoint
   jsonExtra: {
+    definitions: modelDefinitions,
     allOf: [{
+      if: { required: ["schemaVersion"], properties: { schemaVersion: { type: "string", pattern: VARIABLE_MINORS.source } } },
+      then: { properties: { browserSteps: modelSchema, aiStepVersion: { properties: { compiledModel: modelSchema } } } }
+    }, {
       if: { required: ["aiStepVersion"] },
       then: {
         required: ["type", "testKind", "authoringMode", "interactiveKind"],
@@ -35035,7 +35095,7 @@ var v18 = {
 var v1_default8 = v18;
 
 // ../packages/resource-schemas/src/kinds/test/index.ts
-var entry8 = { ...defineKind("test", { 1: v1_default8 }), schemaVersion: "1.6.0" };
+var entry8 = { ...defineKind("test", { 1: v1_default8 }), schemaVersion: "1.7.0" };
 
 // ../packages/resource-schemas/src/kinds/virtual-service/v1.ts
 var NO_MATCH_POLICIES = ["passthrough", "respond", "reject", "notFound"];
@@ -35317,22 +35377,22 @@ var entry13 = defineKind("alert-maintenance-window", { 1: v1_default13 });
 // ../packages/resource-schemas/src/credential-literal.ts
 var CREDENTIAL_TOKENS = /* @__PURE__ */ new Set(["authorization", "auth", "token", "tokens", "apikey", "secret", "secrets", "password", "passwd", "pwd", "passphrase", "cookie", "bearer", "credential", "credentials", "signature", "sig", "pass", "pw", "passwords", "pin"]);
 var NON_SECRET_KEY_PREFIXES = /* @__PURE__ */ new Set(["sort", "partition", "group", "primary", "foreign", "idempotency", "dedup", "cache", "order", "shard", "hash", "range", "public", "unique", "natural", "row", "object", "map", "i18n", "translation"]);
-var words = (name4) => name4.replace(/^\d+(?=[A-Za-z])/, "").replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/([A-Z])([A-Z][a-z])/g, "$1 $2").split(/[^A-Za-z0-9]+/).filter(Boolean).map((x2) => x2.toLowerCase());
-var isCredentialName = (name4) => {
-  const t = words(name4);
+var words = (name5) => name5.replace(/^\d+(?=[A-Za-z])/, "").replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/([A-Z])([A-Z][a-z])/g, "$1 $2").split(/[^A-Za-z0-9]+/).filter(Boolean).map((x2) => x2.toLowerCase());
+var isCredentialName = (name5) => {
+  const t = words(name5);
   return t.some((x2, i) => CREDENTIAL_TOKENS.has(x2) || x2 === "key" && !NON_SECRET_KEY_PREFIXES.has(t[i - 1] ?? ""));
 };
 var literal2 = (v) => typeof v === "string" ? v !== "" && !v.includes("{{") : typeof v === "number";
 var QUANTITY_FIRST = /* @__PURE__ */ new Set(["max", "min", "num", "total", "limit", "expires", "expiry"]);
 var QUANTITY_LAST = /* @__PURE__ */ new Set(["count", "limit", "size", "max", "min", "len", "length", "ttl"]);
-var quantity = (name4) => {
-  const t = words(name4);
+var quantity = (name5) => {
+  const t = words(name5);
   return QUANTITY_FIRST.has(t[0] ?? "") || QUANTITY_LAST.has(t[t.length - 1] ?? "");
 };
-var credEntry = (name4, v) => {
-  if (!literal2(v) || !isCredentialName(name4)) return false;
-  if ((typeof v === "number" || /^\d+(\.\d+)?$/.test(String(v))) && quantity(name4)) return false;
-  return !(words(name4).join("") === "key" && typeof v === "string" && /^[a-z]{1,11}$/.test(v));
+var credEntry = (name5, v) => {
+  if (!literal2(v) || !isCredentialName(name5)) return false;
+  if ((typeof v === "number" || /^\d+(\.\d+)?$/.test(String(v))) && quantity(name5)) return false;
+  return !(words(name5).join("") === "key" && typeof v === "string" && /^[a-z]{1,11}$/.test(v));
 };
 var DESCRIPTIVE = /* @__PURE__ */ new Set(["type", "scheme", "alg", "algorithm", "format", "kind", "method"]);
 var walk = (node, inCred = false) => {
@@ -35463,8 +35523,8 @@ var schema8 = strict({ ...envelopeShape(metaFor("notification-integration")), ..
   if (v.integrationKind === "email" && !v.config?.recipients) ctx.issues.push({ code: "custom", message: "email integrations need config.recipients", input: ctx.value, path: ["config"] });
   if (v.integrationKind === "webhook" && !v.config?.url) ctx.issues.push({ code: "custom", message: "webhook integrations need config.url", input: ctx.value, path: ["config", "url"] });
 });
-var warnings = (value2) => {
-  const cfg = value2["config"];
+var warnings = (value3) => {
+  const cfg = value3["config"];
   const headers = cfg?.headers ?? [];
   const urlWarn = urlCredential(cfg?.url) ? ["config.url holds something that looks like a credential (userinfo, a credential query key or a token path segment); move it to a header secret reference (a literal URL is stored in git)"] : [];
   const bodyWarn = bodyCredential(cfg?.bodyTemplate) ? ["config.bodyTemplate holds a literal that looks like a credential; reference a secret or config value instead (a literal body is stored in git)"] : [];
@@ -35734,8 +35794,8 @@ var entry21 = defineKind("account-settings", { 1: v1_default21 });
 var REGISTRY = [entry, entry2, entry3, entry4, entry5, entry6, entry7, entry8, entry9, entry10, entry11, entry12, entry13, entry14, entry15, entry16, entry17, entry18, entry19, entry20, entry21];
 var kindNames = () => REGISTRY.map((k) => k.kind);
 var entryFor = (kind) => REGISTRY.find((k) => k.kind === kind);
-function resolveKind(name4) {
-  const n = name4.toLowerCase();
+function resolveKind(name5) {
+  const n = name5.toLowerCase();
   return REGISTRY.find((k) => k.kind === n || k.plural === n || k.aliases.includes(n));
 }
 function kindDirs() {
@@ -35921,9 +35981,9 @@ function compileStyleAliases(map3) {
 }
 function Type$1(tag, options2) {
   options2 = options2 || {};
-  Object.keys(options2).forEach(function(name4) {
-    if (TYPE_CONSTRUCTOR_OPTIONS.indexOf(name4) === -1) {
-      throw new exception('Unknown option "' + name4 + '" is met in definition of "' + tag + '" YAML type.');
+  Object.keys(options2).forEach(function(name5) {
+    if (TYPE_CONSTRUCTOR_OPTIONS.indexOf(name5) === -1) {
+      throw new exception('Unknown option "' + name5 + '" is met in definition of "' + tag + '" YAML type.');
     }
   });
   this.options = options2;
@@ -35947,9 +36007,9 @@ function Type$1(tag, options2) {
   }
 }
 var type = Type$1;
-function compileList(schema17, name4) {
+function compileList(schema17, name5) {
   var result = [];
-  schema17[name4].forEach(function(currentType) {
+  schema17[name5].forEach(function(currentType) {
     var newIndex = result.length;
     result.forEach(function(previousType, previousIndex) {
       if (previousType.tag === currentType.tag && previousType.kind === currentType.kind && previousType.multi === currentType.multi) {
@@ -36180,23 +36240,23 @@ function resolveYamlInteger(data3) {
   return true;
 }
 function constructYamlInteger(data3) {
-  var value2 = data3, sign = 1, ch;
-  if (value2.indexOf("_") !== -1) {
-    value2 = value2.replace(/_/g, "");
+  var value3 = data3, sign = 1, ch;
+  if (value3.indexOf("_") !== -1) {
+    value3 = value3.replace(/_/g, "");
   }
-  ch = value2[0];
+  ch = value3[0];
   if (ch === "-" || ch === "+") {
     if (ch === "-") sign = -1;
-    value2 = value2.slice(1);
-    ch = value2[0];
+    value3 = value3.slice(1);
+    ch = value3[0];
   }
-  if (value2 === "0") return 0;
+  if (value3 === "0") return 0;
   if (ch === "0") {
-    if (value2[1] === "b") return sign * parseInt(value2.slice(2), 2);
-    if (value2[1] === "x") return sign * parseInt(value2.slice(2), 16);
-    if (value2[1] === "o") return sign * parseInt(value2.slice(2), 8);
+    if (value3[1] === "b") return sign * parseInt(value3.slice(2), 2);
+    if (value3[1] === "x") return sign * parseInt(value3.slice(2), 16);
+    if (value3[1] === "o") return sign * parseInt(value3.slice(2), 8);
   }
-  return sign * parseInt(value2, 10);
+  return sign * parseInt(value3, 10);
 }
 function isInteger(object3) {
   return Object.prototype.toString.call(object3) === "[object Number]" && (object3 % 1 === 0 && !common.isNegativeZero(object3));
@@ -36243,18 +36303,18 @@ function resolveYamlFloat(data3) {
   return true;
 }
 function constructYamlFloat(data3) {
-  var value2, sign;
-  value2 = data3.replace(/_/g, "").toLowerCase();
-  sign = value2[0] === "-" ? -1 : 1;
-  if ("+-".indexOf(value2[0]) >= 0) {
-    value2 = value2.slice(1);
+  var value3, sign;
+  value3 = data3.replace(/_/g, "").toLowerCase();
+  sign = value3[0] === "-" ? -1 : 1;
+  if ("+-".indexOf(value3[0]) >= 0) {
+    value3 = value3.slice(1);
   }
-  if (value2 === ".inf") {
+  if (value3 === ".inf") {
     return sign === 1 ? Number.POSITIVE_INFINITY : Number.NEGATIVE_INFINITY;
-  } else if (value2 === ".nan") {
+  } else if (value3 === ".nan") {
     return NaN;
   }
-  return sign * parseFloat(value2, 10);
+  return sign * parseFloat(value3, 10);
 }
 var SCIENTIFIC_WITHOUT_DOT = /^[-+]?[0-9]+e/;
 function representYamlFloat(object3, style) {
@@ -36606,16 +36666,16 @@ function charFromCodepoint(c) {
     (c - 65536 & 1023) + 56320
   );
 }
-function setProperty(object3, key, value2) {
+function setProperty(object3, key, value3) {
   if (key === "__proto__") {
     Object.defineProperty(object3, key, {
       configurable: true,
       enumerable: true,
       writable: true,
-      value: value2
+      value: value3
     });
   } else {
-    object3[key] = value2;
+    object3[key] = value3;
   }
 }
 var simpleEscapeCheck = new Array(256);
@@ -36664,7 +36724,7 @@ function throwWarning(state, message) {
   }
 }
 var directiveHandlers = {
-  YAML: function handleYamlDirective(state, name4, args) {
+  YAML: function handleYamlDirective(state, name5, args) {
     var match, major, minor;
     if (state.version !== null) {
       throwError(state, "duplication of %YAML directive");
@@ -36687,7 +36747,7 @@ var directiveHandlers = {
       throwWarning(state, "unsupported YAML version of the document");
     }
   },
-  TAG: function handleTagDirective(state, name4, args) {
+  TAG: function handleTagDirective(state, name5, args) {
     var handle, prefix;
     if (args.length !== 2) {
       throwError(state, "TAG directive accepts exactly two arguments");
@@ -38050,13 +38110,13 @@ function escapeString(string4) {
   return result;
 }
 function writeFlowSequence(state, level, object3) {
-  var _result = "", _tag = state.tag, index, length, value2;
+  var _result = "", _tag = state.tag, index, length, value3;
   for (index = 0, length = object3.length; index < length; index += 1) {
-    value2 = object3[index];
+    value3 = object3[index];
     if (state.replacer) {
-      value2 = state.replacer.call(object3, String(index), value2);
+      value3 = state.replacer.call(object3, String(index), value3);
     }
-    if (writeNode(state, level, value2, false, false) || typeof value2 === "undefined" && writeNode(state, level, null, false, false)) {
+    if (writeNode(state, level, value3, false, false) || typeof value3 === "undefined" && writeNode(state, level, null, false, false)) {
       if (_result !== "") _result += "," + (!state.condenseFlow ? " " : "");
       _result += state.dump;
     }
@@ -38065,13 +38125,13 @@ function writeFlowSequence(state, level, object3) {
   state.dump = "[" + _result + "]";
 }
 function writeBlockSequence(state, level, object3, compact4) {
-  var _result = "", _tag = state.tag, index, length, value2;
+  var _result = "", _tag = state.tag, index, length, value3;
   for (index = 0, length = object3.length; index < length; index += 1) {
-    value2 = object3[index];
+    value3 = object3[index];
     if (state.replacer) {
-      value2 = state.replacer.call(object3, String(index), value2);
+      value3 = state.replacer.call(object3, String(index), value3);
     }
-    if (writeNode(state, level + 1, value2, true, true, false, true) || typeof value2 === "undefined" && writeNode(state, level + 1, null, true, true, false, true)) {
+    if (writeNode(state, level + 1, value3, true, true, false, true) || typeof value3 === "undefined" && writeNode(state, level + 1, null, true, true, false, true)) {
       if (!compact4 || _result !== "") {
         _result += generateNextLine(state, level);
       }
@@ -38305,11 +38365,11 @@ function dump$1(input, options2) {
   options2 = options2 || {};
   var state = new State(options2);
   if (!state.noRefs) getDuplicateReferences(input, state);
-  var value2 = input;
+  var value3 = input;
   if (state.replacer) {
-    value2 = state.replacer.call({ "": value2 }, "", value2);
+    value3 = state.replacer.call({ "": value3 }, "", value3);
   }
-  if (writeNode(state, 0, value2, true, true)) return state.dump + "\n";
+  if (writeNode(state, 0, value3, true, true)) return state.dump + "\n";
   return "";
 }
 var dump_1 = dump$1;
@@ -38388,18 +38448,18 @@ function collect(node, segs2, at3, out2) {
   if (!segs2.length) return void out2.push([at3, node]);
   const [head, ...rest] = segs2;
   const arr2 = head.endsWith("[]");
-  const name4 = arr2 ? head.slice(0, -2) : head;
-  const child = node && typeof node === "object" ? node[name4] : void 0;
-  const here = at3 ? `${at3}.${name4}` : name4;
+  const name5 = arr2 ? head.slice(0, -2) : head;
+  const child = node && typeof node === "object" ? node[name5] : void 0;
+  const here = at3 ? `${at3}.${name5}` : name5;
   if (child === void 0) return;
   if (!arr2) return collect(child, rest, here, out2);
   if (Array.isArray(child)) child.forEach((c, i) => collect(c, rest, `${here}[${i}]`, out2));
 }
-function validateRefs(kind, value2) {
+function validateRefs(kind, value3) {
   const errors = [];
   for (const ref2 of KIND_META.find((k) => k.kind === kind)?.refs ?? []) {
     const found = [];
-    collect(value2, ref2.path.split("."), "", found);
+    collect(value3, ref2.path.split("."), "", found);
     for (const [path, v] of found) {
       if (typeof v !== "string" || !v.startsWith("maxoperf://")) continue;
       const r = parseUri(v, { kinds: ref2.kinds, field: path });
@@ -38445,11 +38505,11 @@ function parseResourceYaml(text4, path) {
     }
     const r = schema17.safeParse(input);
     if (!r.success) return void errors.push(...formatIssues(r.error.issues, prefix));
-    const value2 = r.data;
-    const refErrors = validateRefs(kind, value2);
+    const value3 = r.data;
+    const refErrors = validateRefs(kind, value3);
     if (refErrors.length) return void errors.push(...refErrors.map((e) => `${prefix}${e}`));
-    warnings2.push(...(entry22.versions[version3].warnings?.(value2) ?? []).map((w) => `${prefix}${w}`));
-    resources.push({ kind, version: version3, value: value2 });
+    warnings2.push(...(entry22.versions[version3].warnings?.(value3) ?? []).map((w) => `${prefix}${w}`));
+    resources.push({ kind, version: version3, value: value3 });
   });
   if (errors.length) return { ok: false, errors };
   if (!resources.length) return { ok: false, errors: [`${path}: no resource document found`] };
@@ -38457,16 +38517,16 @@ function parseResourceYaml(text4, path) {
 }
 
 // ../packages/resource-schemas/src/serialize.ts
-function serializeResource(kind, value2, opts = {}) {
+function serializeResource(kind, value3, opts = {}) {
   const entry22 = entryFor(kind);
   if (!entry22) throw new Error(`unknown resource kind '${kind}'`);
   const order = Object.keys(entry22.versions[entry22.latest].schema.shape);
   const out2 = {};
-  for (const k of [...order, ...Object.keys(value2).filter((k2) => !order.includes(k2))]) {
-    if (value2[k] !== void 0) out2[k] = value2[k];
+  for (const k of [...order, ...Object.keys(value3).filter((k2) => !order.includes(k2))]) {
+    if (value3[k] !== void 0) out2[k] = value3[k];
   }
   const body9 = dump(out2, { lineWidth: -1, noRefs: true });
-  return opts.modeline === false ? body9 : `# yaml-language-server: $schema=${schemaUrl(kind, Number(value2["version"] ?? 1))}
+  return opts.modeline === false ? body9 : `# yaml-language-server: $schema=${schemaUrl(kind, Number(value3["version"] ?? 1))}
 ${body9}`;
 }
 
@@ -38985,9 +39045,9 @@ var dashboardHandler = wsHandler({
   }
 });
 function toApi(r) {
-  const { name: name4, scope: _s, ...rest } = r;
+  const { name: name5, scope: _s, ...rest } = r;
   void _s;
-  return { ...rest, title: name4 };
+  return { ...rest, title: name5 };
 }
 
 // ../packages/cli/src/core/kinds/deploy-hook.ts
@@ -38998,9 +39058,9 @@ async function configNames(ctx, ws2, values) {
   const byId = new Map(r.data.configValues.map((c) => [c.id, c.name]));
   return values.map((v) => {
     if (typeof v !== "string" || !CFG_ID.test(v)) return v;
-    const name4 = byId.get(v);
-    if (!name4) throw new ConfigError(`config value ${v} does not exist in this workspace`);
-    return name4;
+    const name5 = byId.get(v);
+    if (!name5) throw new ConfigError(`config value ${v} does not exist in this workspace`);
+    return name5;
   });
 }
 async function named(ctx, ws2, b) {
@@ -39305,21 +39365,21 @@ async function syncVariants(ctx, entityId, doc, liveVariants, prev) {
   const specs = { ...isObj3(prev?.["variants"]) ? prev["variants"] : {} };
   try {
     for (const v of want) {
-      const name4 = String(v["name"]);
-      let live = liveVariants.find((l) => l["name"] === name4);
+      const name5 = String(v["name"]);
+      let live = liveVariants.find((l) => l["name"] === name5);
       if (live && live["sourceKind"] !== v["sourceKind"]) {
-        if (name4 === "default") throw new ConfigError(`${doc.path}: the 'default' variant cannot change its sourceKind`);
+        if (name5 === "default") throw new ConfigError(`${doc.path}: the 'default' variant cannot change its sourceKind`);
         await ctx.client.request("DELETE", `/v1/data-entities/${entityId}/variants/${live["id"]}`);
         live = void 0;
       }
       const spec = v["syntheticSpec"];
       if (!live) {
-        const c = await ctx.client.request("POST", `/v1/data-entities/${entityId}/variants`, { body: { name: name4, sourceKind: v["sourceKind"], ...spec ? { syntheticSpec: spec } : {} } });
-        live = { id: c.data.variant.id, name: name4, sourceKind: v["sourceKind"] };
-      } else if (spec !== void 0 && specs[name4] !== sha256(JSON.stringify(spec))) {
+        const c = await ctx.client.request("POST", `/v1/data-entities/${entityId}/variants`, { body: { name: name5, sourceKind: v["sourceKind"], ...spec ? { syntheticSpec: spec } : {} } });
+        live = { id: c.data.variant.id, name: name5, sourceKind: v["sourceKind"] };
+      } else if (spec !== void 0 && specs[name5] !== sha256(JSON.stringify(spec))) {
         await ctx.client.request("PATCH", `/v1/data-entities/${entityId}/variants/${live["id"]}`, { body: { syntheticSpec: spec } });
       }
-      if (spec !== void 0) specs[name4] = sha256(JSON.stringify(spec));
+      if (spec !== void 0) specs[name5] = sha256(JSON.stringify(spec));
       if (v["sourceKind"] === "csv" && typeof v["file"] === "string") {
         const bytes = await readVariantFile(ctx, doc, v["file"]);
         if (live["csvSha256Hex"] !== sha256(bytes)) await uploadVariantCsv(ctx, entityId, live["id"], (0, import_node_path4.basename)(v["file"]), bytes);
@@ -39938,9 +39998,9 @@ function executorFromTaurusYaml(yamlText) {
     }
     const r = row2;
     if (typeof r["executor"] === "string") {
-      const value2 = r["executor"].trim().toLowerCase();
-      if (value2) {
-        distinctExecutors.add(value2);
+      const value3 = r["executor"].trim().toLowerCase();
+      if (value3) {
+        distinctExecutors.add(value3);
       }
     }
   }
@@ -40346,16 +40406,16 @@ var TokenType = function TokenType2(label3, conf) {
   this.binop = conf.binop || null;
   this.updateContext = null;
 };
-function binop(name4, prec) {
-  return new TokenType(name4, { beforeExpr: true, binop: prec });
+function binop(name5, prec) {
+  return new TokenType(name5, { beforeExpr: true, binop: prec });
 }
 var beforeExpr = { beforeExpr: true };
 var startsExpr = { startsExpr: true };
 var keywords = {};
-function kw(name4, options2) {
+function kw(name5, options2) {
   if (options2 === void 0) options2 = {};
-  options2.keyword = name4;
-  return keywords[name4] = new TokenType(name4, options2);
+  options2.keyword = name5;
+  return keywords[name5] = new TokenType(name5, options2);
 }
 var types$1 = {
   num: new TokenType("num", startsExpr),
@@ -40863,18 +40923,18 @@ pp$9.eat = function(type2) {
     return false;
   }
 };
-pp$9.isContextual = function(name4) {
-  return this.type === types$1.name && this.value === name4 && !this.containsEsc;
+pp$9.isContextual = function(name5) {
+  return this.type === types$1.name && this.value === name5 && !this.containsEsc;
 };
-pp$9.eatContextual = function(name4) {
-  if (!this.isContextual(name4)) {
+pp$9.eatContextual = function(name5) {
+  if (!this.isContextual(name5)) {
     return false;
   }
   this.next();
   return true;
 };
-pp$9.expectContextual = function(name4) {
-  if (!this.eatContextual(name4)) {
+pp$9.expectContextual = function(name5) {
+  if (!this.eatContextual(name5)) {
     this.unexpected();
   }
 };
@@ -40968,8 +41028,8 @@ pp$8.parseTopLevel = function(node) {
   }
   if (this.inModule) {
     for (var i = 0, list4 = Object.keys(this.undefinedExports); i < list4.length; i += 1) {
-      var name4 = list4[i];
-      this.raiseRecoverable(this.undefinedExports[name4].start, "Export '" + name4 + "' is not defined");
+      var name5 = list4[i];
+      this.raiseRecoverable(this.undefinedExports[name5].start, "Export '" + name5 + "' is not defined");
     }
   }
   this.adaptDirectivePrologue(node.body);
@@ -41706,15 +41766,15 @@ pp$8.parseClassMethod = function(method, isGenerator, isAsync, allowsDirectSuper
   } else if (method.static && checkKeyName(method, "prototype")) {
     this.raise(key.start, "Classes may not have a static property named prototype");
   }
-  var value2 = method.value = this.parseMethod(isGenerator, isAsync, allowsDirectSuper);
-  if (method.kind === "get" && value2.params.length !== 0) {
-    this.raiseRecoverable(value2.start, "getter should have no params");
+  var value3 = method.value = this.parseMethod(isGenerator, isAsync, allowsDirectSuper);
+  if (method.kind === "get" && value3.params.length !== 0) {
+    this.raiseRecoverable(value3.start, "getter should have no params");
   }
-  if (method.kind === "set" && value2.params.length !== 1) {
-    this.raiseRecoverable(value2.start, "setter should have exactly one param");
+  if (method.kind === "set" && value3.params.length !== 1) {
+    this.raiseRecoverable(value3.start, "setter should have exactly one param");
   }
-  if (method.kind === "set" && value2.params[0].type === "RestElement") {
-    this.raiseRecoverable(value2.params[0].start, "Setter cannot use rest params");
+  if (method.kind === "set" && value3.params[0].type === "RestElement") {
+    this.raiseRecoverable(value3.params[0].start, "Setter cannot use rest params");
   }
   return this.finishNode(method, "MethodDefinition");
 };
@@ -41790,26 +41850,26 @@ pp$8.exitClassBody = function() {
   }
 };
 function isPrivateNameConflicted(privateNameMap, element) {
-  var name4 = element.key.name;
-  var curr = privateNameMap[name4];
+  var name5 = element.key.name;
+  var curr = privateNameMap[name5];
   var next = "true";
   if (element.type === "MethodDefinition" && (element.kind === "get" || element.kind === "set")) {
     next = (element.static ? "s" : "i") + element.kind;
   }
   if (curr === "iget" && next === "iset" || curr === "iset" && next === "iget" || curr === "sget" && next === "sset" || curr === "sset" && next === "sget") {
-    privateNameMap[name4] = "true";
+    privateNameMap[name5] = "true";
     return false;
   } else if (!curr) {
-    privateNameMap[name4] = next;
+    privateNameMap[name5] = next;
     return false;
   } else {
     return true;
   }
 }
-function checkKeyName(node, name4) {
+function checkKeyName(node, name5) {
   var computed = node.computed;
   var key = node.key;
-  return !computed && (key.type === "Identifier" && key.name === name4 || key.type === "Literal" && key.value === name4);
+  return !computed && (key.type === "Identifier" && key.name === name5 || key.type === "Literal" && key.value === name5);
 }
 pp$8.parseExportAllDeclaration = function(node, exports2) {
   if (this.options.ecmaVersion >= 11) {
@@ -41903,17 +41963,17 @@ pp$8.parseExportDefaultDeclaration = function() {
     return declaration;
   }
 };
-pp$8.checkExport = function(exports2, name4, pos) {
+pp$8.checkExport = function(exports2, name5, pos) {
   if (!exports2) {
     return;
   }
-  if (typeof name4 !== "string") {
-    name4 = name4.type === "Identifier" ? name4.name : name4.value;
+  if (typeof name5 !== "string") {
+    name5 = name5.type === "Identifier" ? name5.name : name5.value;
   }
-  if (hasOwn(exports2, name4)) {
-    this.raiseRecoverable(pos, "Duplicate export '" + name4 + "'");
+  if (hasOwn(exports2, name5)) {
+    this.raiseRecoverable(pos, "Duplicate export '" + name5 + "'");
   }
-  exports2[name4] = true;
+  exports2[name5] = true;
 };
 pp$8.checkPatternExport = function(exports2, pat) {
   var type2 = pat.type;
@@ -42493,20 +42553,20 @@ pp$5.checkPropClash = function(prop, propHash, refDestructuringErrors) {
     return;
   }
   var key = prop.key;
-  var name4;
+  var name5;
   switch (key.type) {
     case "Identifier":
-      name4 = key.name;
+      name5 = key.name;
       break;
     case "Literal":
-      name4 = String(key.value);
+      name5 = String(key.value);
       break;
     default:
       return;
   }
   var kind = prop.kind;
   if (this.options.ecmaVersion >= 6) {
-    if (name4 === "__proto__" && kind === "init") {
+    if (name5 === "__proto__" && kind === "init") {
       if (propHash.proto) {
         if (refDestructuringErrors) {
           if (refDestructuringErrors.doubleProto < 0) {
@@ -42520,8 +42580,8 @@ pp$5.checkPropClash = function(prop, propHash, refDestructuringErrors) {
     }
     return;
   }
-  name4 = "$" + name4;
-  var other = propHash[name4];
+  name5 = "$" + name5;
+  var other = propHash[name5];
   if (other) {
     var redefinition;
     if (kind === "init") {
@@ -42533,7 +42593,7 @@ pp$5.checkPropClash = function(prop, propHash, refDestructuringErrors) {
       this.raiseRecoverable(key.start, "Redefinition of property");
     }
   } else {
-    other = propHash[name4] = {
+    other = propHash[name5] = {
       init: false,
       get: false,
       set: false
@@ -42886,9 +42946,9 @@ pp$5.parseExprAtom = function(refDestructuringErrors, forInit, forNew) {
       }
       return id;
     case types$1.regexp:
-      var value2 = this.value;
-      node = this.parseLiteral(value2.value);
-      node.regex = { pattern: value2.pattern, flags: value2.flags };
+      var value3 = this.value;
+      node = this.parseLiteral(value3.value);
+      node.regex = { pattern: value3.pattern, flags: value3.flags };
       return node;
     case types$1.num:
     case types$1.string:
@@ -43007,9 +43067,9 @@ pp$5.parseImportMeta = function(node) {
   }
   return this.finishNode(node, "MetaProperty");
 };
-pp$5.parseLiteral = function(value2) {
+pp$5.parseLiteral = function(value3) {
   var node = this.startNode();
-  node.value = value2;
+  node.value = value3;
   node.raw = this.input.slice(this.start, this.end);
   if (node.raw.charCodeAt(node.raw.length - 1) === 110) {
     node.bigint = node.value != null ? node.value.toString() : node.raw.slice(0, -1).replace(/_/g, "");
@@ -43434,31 +43494,31 @@ pp$5.parseExprList = function(close, allowTrailingComma, allowEmpty, refDestruct
 pp$5.checkUnreserved = function(ref2) {
   var start2 = ref2.start;
   var end = ref2.end;
-  var name4 = ref2.name;
-  if (this.inGenerator && name4 === "yield") {
+  var name5 = ref2.name;
+  if (this.inGenerator && name5 === "yield") {
     this.raiseRecoverable(start2, "Cannot use 'yield' as identifier inside a generator");
   }
-  if (this.inAsync && name4 === "await") {
+  if (this.inAsync && name5 === "await") {
     this.raiseRecoverable(start2, "Cannot use 'await' as identifier inside an async function");
   }
-  if (!(this.currentThisScope().flags & SCOPE_VAR) && name4 === "arguments") {
+  if (!(this.currentThisScope().flags & SCOPE_VAR) && name5 === "arguments") {
     this.raiseRecoverable(start2, "Cannot use 'arguments' in class field initializer");
   }
-  if (this.inClassStaticBlock && (name4 === "arguments" || name4 === "await")) {
-    this.raise(start2, "Cannot use " + name4 + " in class static initialization block");
+  if (this.inClassStaticBlock && (name5 === "arguments" || name5 === "await")) {
+    this.raise(start2, "Cannot use " + name5 + " in class static initialization block");
   }
-  if (this.keywords.test(name4)) {
-    this.raise(start2, "Unexpected keyword '" + name4 + "'");
+  if (this.keywords.test(name5)) {
+    this.raise(start2, "Unexpected keyword '" + name5 + "'");
   }
   if (this.options.ecmaVersion < 6 && this.input.slice(start2, end).indexOf("\\") !== -1) {
     return;
   }
   var re = this.strict ? this.reservedWordsStrict : this.reservedWords;
-  if (re.test(name4)) {
-    if (!this.inAsync && name4 === "await") {
+  if (re.test(name5)) {
+    if (!this.inAsync && name5 === "await") {
       this.raiseRecoverable(start2, "Cannot use keyword 'await' outside an async function");
     }
-    this.raiseRecoverable(start2, "The keyword '" + name4 + "' is reserved");
+    this.raiseRecoverable(start2, "The keyword '" + name5 + "' is reserved");
   }
 };
 pp$5.parseIdent = function(liberal) {
@@ -43565,36 +43625,36 @@ pp$3.exitScope = function() {
 pp$3.treatFunctionsAsVarInScope = function(scope2) {
   return scope2.flags & SCOPE_FUNCTION || !this.inModule && scope2.flags & SCOPE_TOP;
 };
-pp$3.declareName = function(name4, bindingType, pos) {
+pp$3.declareName = function(name5, bindingType, pos) {
   var redeclared = false;
   if (bindingType === BIND_LEXICAL) {
     var scope2 = this.currentScope();
-    redeclared = scope2.lexical.indexOf(name4) > -1 || scope2.functions.indexOf(name4) > -1 || scope2.var.indexOf(name4) > -1;
-    scope2.lexical.push(name4);
+    redeclared = scope2.lexical.indexOf(name5) > -1 || scope2.functions.indexOf(name5) > -1 || scope2.var.indexOf(name5) > -1;
+    scope2.lexical.push(name5);
     if (this.inModule && scope2.flags & SCOPE_TOP) {
-      delete this.undefinedExports[name4];
+      delete this.undefinedExports[name5];
     }
   } else if (bindingType === BIND_SIMPLE_CATCH) {
     var scope$1 = this.currentScope();
-    scope$1.lexical.push(name4);
+    scope$1.lexical.push(name5);
   } else if (bindingType === BIND_FUNCTION) {
     var scope$2 = this.currentScope();
     if (this.treatFunctionsAsVar) {
-      redeclared = scope$2.lexical.indexOf(name4) > -1;
+      redeclared = scope$2.lexical.indexOf(name5) > -1;
     } else {
-      redeclared = scope$2.lexical.indexOf(name4) > -1 || scope$2.var.indexOf(name4) > -1;
+      redeclared = scope$2.lexical.indexOf(name5) > -1 || scope$2.var.indexOf(name5) > -1;
     }
-    scope$2.functions.push(name4);
+    scope$2.functions.push(name5);
   } else {
     for (var i = this.scopeStack.length - 1; i >= 0; --i) {
       var scope$3 = this.scopeStack[i];
-      if (scope$3.lexical.indexOf(name4) > -1 && !(scope$3.flags & SCOPE_SIMPLE_CATCH && scope$3.lexical[0] === name4) || !this.treatFunctionsAsVarInScope(scope$3) && scope$3.functions.indexOf(name4) > -1) {
+      if (scope$3.lexical.indexOf(name5) > -1 && !(scope$3.flags & SCOPE_SIMPLE_CATCH && scope$3.lexical[0] === name5) || !this.treatFunctionsAsVarInScope(scope$3) && scope$3.functions.indexOf(name5) > -1) {
         redeclared = true;
         break;
       }
-      scope$3.var.push(name4);
+      scope$3.var.push(name5);
       if (this.inModule && scope$3.flags & SCOPE_TOP) {
-        delete this.undefinedExports[name4];
+        delete this.undefinedExports[name5];
       }
       if (scope$3.flags & SCOPE_VAR) {
         break;
@@ -43602,7 +43662,7 @@ pp$3.declareName = function(name4, bindingType, pos) {
     }
   }
   if (redeclared) {
-    this.raiseRecoverable(pos, "Identifier '" + name4 + "' has already been declared");
+    this.raiseRecoverable(pos, "Identifier '" + name5 + "' has already been declared");
   }
 };
 pp$3.checkLocalExport = function(id) {
@@ -43922,8 +43982,8 @@ pp$1.regexp_pattern = function(state) {
     state.raise("Invalid escape");
   }
   for (var i = 0, list4 = state.backReferenceNames; i < list4.length; i += 1) {
-    var name4 = list4[i];
-    if (!state.groupNames[name4]) {
+    var name5 = list4[i];
+    if (!state.groupNames[name5]) {
       state.raise("Invalid named capture referenced");
     }
   }
@@ -44562,10 +44622,10 @@ pp$1.regexp_eatUnicodePropertyValueExpression = function(state) {
     61
     /* = */
   )) {
-    var name4 = state.lastStringValue;
+    var name5 = state.lastStringValue;
     if (this.regexp_eatUnicodePropertyValue(state)) {
-      var value2 = state.lastStringValue;
-      this.regexp_validateUnicodePropertyNameAndValue(state, name4, value2);
+      var value3 = state.lastStringValue;
+      this.regexp_validateUnicodePropertyNameAndValue(state, name5, value3);
       return CharSetOk;
     }
   }
@@ -44576,11 +44636,11 @@ pp$1.regexp_eatUnicodePropertyValueExpression = function(state) {
   }
   return CharSetNone;
 };
-pp$1.regexp_validateUnicodePropertyNameAndValue = function(state, name4, value2) {
-  if (!hasOwn(state.unicodeProperties.nonBinary, name4)) {
+pp$1.regexp_validateUnicodePropertyNameAndValue = function(state, name5, value3) {
+  if (!hasOwn(state.unicodeProperties.nonBinary, name5)) {
     state.raise("Invalid property name");
   }
-  if (!state.unicodeProperties.nonBinary[name4].test(value2)) {
+  if (!state.unicodeProperties.nonBinary[name5].test(value3)) {
     state.raise("Invalid property value");
   }
 };
@@ -45483,12 +45543,12 @@ pp.readRegexp = function() {
   state.reset(start2, pattern, flags);
   this.validateRegExpFlags(state);
   this.validateRegExpPattern(state);
-  var value2 = null;
+  var value3 = null;
   try {
-    value2 = new RegExp(pattern, flags);
+    value3 = new RegExp(pattern, flags);
   } catch (e) {
   }
-  return this.finishToken(types$1.regexp, { pattern, flags, value: value2 });
+  return this.finishToken(types$1.regexp, { pattern, flags, value: value3 });
 };
 pp.readInt = function(radix, len, maybeLegacyOctalNumericLiteral) {
   var allowSeparators = this.options.ecmaVersion >= 12 && len === void 0;
@@ -46363,11 +46423,11 @@ function isValidEnvStem(stem2) {
 
 // ../packages/test-config/src/dependency-ref.ts
 var DEPENDENCY_KINDS = /* @__PURE__ */ new Set(["virtual_service", "tunnel"]);
-function validateDependencyRef(value2) {
-  if (!value2 || typeof value2 !== "object" || Array.isArray(value2)) {
+function validateDependencyRef(value3) {
+  if (!value3 || typeof value3 !== "object" || Array.isArray(value3)) {
     return { ok: false, error: "dependency reference must be an object" };
   }
-  const v = value2;
+  const v = value3;
   if (v["kind"] !== "dependency") {
     return { ok: false, error: "dependency reference kind must be 'dependency'" };
   }
@@ -46405,9 +46465,42 @@ var INTERACTIVE_HTTP_LIMITS = {
   maxExtractPathLength: 512
 };
 
+// ../packages/test-config/src/page-contains.ts
+var PAGE_CONTAINS_LIMITS = { maxTextLength: 500 };
+function pageContainsError(spec) {
+  const { text: text4, match, ignoreCase, negate } = spec;
+  if (typeof text4 !== "string" || text4.trim() === "") {
+    return { field: "text", message: "text must be a non-empty string" };
+  }
+  if (text4.length > PAGE_CONTAINS_LIMITS.maxTextLength) {
+    return {
+      field: "text",
+      message: `text must be at most ${PAGE_CONTAINS_LIMITS.maxTextLength} characters`
+    };
+  }
+  if (match !== "contains" && match !== "regex") {
+    return { field: "match", message: "invalid match mode" };
+  }
+  if (ignoreCase !== void 0 && typeof ignoreCase !== "boolean") {
+    return { field: "ignoreCase", message: "ignoreCase must be a boolean" };
+  }
+  if (negate !== void 0 && typeof negate !== "boolean") {
+    return { field: "negate", message: "negate must be a boolean" };
+  }
+  if (match === "regex") {
+    try {
+      new RegExp(text4, ignoreCase ? "i" : "");
+    } catch {
+      return { field: "text", message: "Not a valid regular expression" };
+    }
+  }
+  return void 0;
+}
+
 // ../packages/test-config/src/interactive-browser-step-modes.ts
-var RUNTIME_CAPABLE = /* @__PURE__ */ new Set(["click", "assertText", "assertTitle", "assertPageContains", "assertValue", "assertEval"]);
+var RUNTIME_CAPABLE = /* @__PURE__ */ new Set(["click", "assertText", "assertTitle", "assertPageContains", "assertValue", "assertEval", "type", "storeText", "storeValue"]);
 var isRuntimeCapableAction = (action) => RUNTIME_CAPABLE.has(action);
+var runtimeModeFor = (action) => action === "click" ? "act" : action === "type" ? "type" : action === "storeText" || action === "storeValue" ? "read" : "assert";
 
 // ../packages/test-config/src/browser-action-catalog.ts
 var RUNTIME_AI_BROWSER_ACTION = {
@@ -46420,6 +46513,12 @@ var RUNTIME_AI_BROWSER_ACTION = {
   valueFields: ["mode", "instruction"]
 };
 var BROWSER_ACTION_CATALOG = [
+  { action: "storeCookie", label: "Remember cookie", category: "store", takesLocator: false, isContainer: false, childSlots: [], valueFields: ["cookie", "variable"] },
+  { action: "setCookie", label: "Set cookie", category: "store", takesLocator: false, isContainer: false, childSlots: [], valueFields: ["cookie", "value"] },
+  { action: "storeAttribute", label: "Remember attribute", category: "store", takesLocator: true, isContainer: false, childSlots: [], valueFields: ["attribute", "variable"] },
+  { action: "storeUrl", label: "Remember URL", category: "store", takesLocator: false, isContainer: false, childSlots: [], valueFields: ["queryParam", "variable"] },
+  { action: "storeStorage", label: "Remember storage", category: "store", takesLocator: false, isContainer: false, childSlots: [], valueFields: ["area", "key", "variable"] },
+  { action: "resetVariables", label: "Reset variables", category: "store", takesLocator: false, isContainer: false, childSlots: [], valueFields: ["variables"] },
   // navigation / window
   {
     action: "go",
@@ -46679,7 +46778,7 @@ var BROWSER_ACTION_CATALOG = [
   // store
   {
     action: "storeText",
-    label: "Store text",
+    label: "Remember text",
     category: "store",
     takesLocator: true,
     isContainer: false,
@@ -46688,7 +46787,7 @@ var BROWSER_ACTION_CATALOG = [
   },
   {
     action: "storeValue",
-    label: "Store value",
+    label: "Remember value",
     category: "store",
     takesLocator: true,
     isContainer: false,
@@ -46697,7 +46796,7 @@ var BROWSER_ACTION_CATALOG = [
   },
   {
     action: "storeTitle",
-    label: "Store title",
+    label: "Remember title",
     category: "store",
     takesLocator: false,
     isContainer: false,
@@ -46804,38 +46903,6 @@ function getBrowserActionDescriptor(action) {
   return CATALOG_BY_ACTION.get(action);
 }
 
-// ../packages/test-config/src/page-contains.ts
-var PAGE_CONTAINS_LIMITS = { maxTextLength: 500 };
-function pageContainsError(spec) {
-  const { text: text4, match, ignoreCase, negate } = spec;
-  if (typeof text4 !== "string" || text4.trim() === "") {
-    return { field: "text", message: "text must be a non-empty string" };
-  }
-  if (text4.length > PAGE_CONTAINS_LIMITS.maxTextLength) {
-    return {
-      field: "text",
-      message: `text must be at most ${PAGE_CONTAINS_LIMITS.maxTextLength} characters`
-    };
-  }
-  if (match !== "contains" && match !== "regex") {
-    return { field: "match", message: "invalid match mode" };
-  }
-  if (ignoreCase !== void 0 && typeof ignoreCase !== "boolean") {
-    return { field: "ignoreCase", message: "ignoreCase must be a boolean" };
-  }
-  if (negate !== void 0 && typeof negate !== "boolean") {
-    return { field: "negate", message: "negate must be a boolean" };
-  }
-  if (match === "regex") {
-    try {
-      new RegExp(text4, ignoreCase ? "i" : "");
-    } catch {
-      return { field: "text", message: "Not a valid regular expression" };
-    }
-  }
-  return void 0;
-}
-
 // ../packages/test-config/src/interactive-browser-render.ts
 var INTERACTIVE_BROWSER_LIMITS = {
   maxSteps: 200,
@@ -46864,7 +46931,7 @@ var BROWSER_STEP_SOURCE_LIMITS = {
 var LEGACY_BROWSERS = /* @__PURE__ */ new Set(["Chrome", "Firefox", "Edge", "Safari"]);
 var WRITE_BROWSERS = /* @__PURE__ */ new Set(["Chrome", "Firefox", "Edge"]);
 var BROWSER_ALIASES = new Map(
-  ["Chrome", "Firefox", "Edge", "Safari"].map((name4) => [name4.toLowerCase(), name4])
+  ["Chrome", "Firefox", "Edge", "Safari"].map((name5) => [name5.toLowerCase(), name5])
 );
 var RUNTIME_AI_STEP_ID_RE = /^[A-Za-z0-9_-]{1,128}$/;
 var RUNTIME_AI_UNSUPPORTED = "RUNTIME_AI_RUNNER_UNSUPPORTED: Runtime AI requires an admitted managed Selenium plan";
@@ -46893,88 +46960,88 @@ function scenarioYamlKeys(scenarios) {
     return count2 === 0 ? base4 : `${base4}-${count2 + 1}`;
   });
 }
-function isPlainObject2(value2) {
-  return Boolean(value2) && typeof value2 === "object" && !Array.isArray(value2);
+function isPlainObject2(value3) {
+  return Boolean(value3) && typeof value3 === "object" && !Array.isArray(value3);
 }
-function isValidDuration(value2) {
-  if (/^\d+(?:\.\d+)?$/.test(value2)) {
+function isValidDuration(value3) {
+  if (/^\d+(?:\.\d+)?$/.test(value3)) {
     return true;
   }
-  return DURATION_PATTERN.test(value2);
+  return DURATION_PATTERN.test(value3);
 }
-function validateStepValue(value2, path, errors) {
-  if (!isPlainObject2(value2) || typeof value2["kind"] !== "string") {
+function validateStepValue(value3, path, errors) {
+  if (!isPlainObject2(value3) || typeof value3["kind"] !== "string") {
     errors.push({ path, message: "value must be a literal, secret or config reference" });
     return void 0;
   }
-  if (value2["kind"] === "dependency") {
-    const result = validateDependencyRef(value2);
+  if (value3["kind"] === "dependency") {
+    const result = validateDependencyRef(value3);
     if (!result.ok) {
       errors.push({ path, message: result.error });
       return void 0;
     }
     let stepPath;
-    if (value2["path"] !== void 0) {
-      if (typeof value2["path"] !== "string" || value2["path"] !== "" && !value2["path"].startsWith("/")) {
+    if (value3["path"] !== void 0) {
+      if (typeof value3["path"] !== "string" || value3["path"] !== "" && !value3["path"].startsWith("/")) {
         errors.push({ path: `${path}.path`, message: "path must be a path starting with /" });
         return void 0;
       }
-      if (value2["path"].length > INTERACTIVE_BROWSER_LIMITS.maxStringLength) {
+      if (value3["path"].length > INTERACTIVE_BROWSER_LIMITS.maxStringLength) {
         errors.push({
           path: `${path}.path`,
           message: `path must be at most ${INTERACTIVE_BROWSER_LIMITS.maxStringLength} characters`
         });
         return void 0;
       }
-      stepPath = value2["path"];
+      stepPath = value3["path"];
     }
     return { ...result.value, ...stepPath !== void 0 ? { path: stepPath } : {} };
   }
-  if (value2["kind"] === "literal") {
-    if (typeof value2["text"] !== "string") {
+  if (value3["kind"] === "literal") {
+    if (typeof value3["text"] !== "string") {
       errors.push({ path, message: "literal value requires text" });
       return void 0;
     }
-    if (value2["text"].length > INTERACTIVE_BROWSER_LIMITS.maxStringLength) {
+    if (value3["text"].length > INTERACTIVE_BROWSER_LIMITS.maxStringLength) {
       errors.push({
         path,
         message: `literal value must be at most ${INTERACTIVE_BROWSER_LIMITS.maxStringLength} characters`
       });
       return void 0;
     }
-    return { kind: "literal", text: value2["text"] };
+    return { kind: "literal", text: value3["text"] };
   }
-  if (value2["kind"] === "secret") {
-    if (typeof value2["secretId"] !== "string" || value2["secretId"].length === 0) {
+  if (value3["kind"] === "secret") {
+    if (typeof value3["secretId"] !== "string" || value3["secretId"].length === 0) {
       errors.push({ path, message: "secret value requires secretId" });
       return void 0;
     }
-    if (typeof value2["envName"] !== "string" || value2["envName"].length === 0) {
+    if (typeof value3["envName"] !== "string" || value3["envName"].length === 0) {
       errors.push({ path, message: "secret value requires envName" });
       return void 0;
     }
-    if (!SECRET_ENV_NAME_RE.test(value2["envName"])) {
+    if (!SECRET_ENV_NAME_RE.test(value3["envName"])) {
       errors.push({
         path: `${path}.envName`,
         message: "envName must start with SECRET_ followed by letters, digits, or underscore (max 120 chars)"
       });
       return void 0;
     }
-    return { kind: "secret", secretId: value2["secretId"], envName: value2["envName"] };
+    return { kind: "secret", secretId: value3["secretId"], envName: value3["envName"] };
   }
-  if (value2["kind"] === "config") {
-    if (typeof value2["configValueId"] !== "string" || value2["configValueId"].length === 0) {
+  if (value3["kind"] === "config") {
+    if (typeof value3["configValueId"] !== "string" || value3["configValueId"].length === 0) {
       errors.push({ path, message: "config value requires configValueId" });
       return void 0;
     }
-    if (typeof value2["envName"] !== "string" || !CONFIG_ENV_NAME_RE.test(value2["envName"])) {
+    if (typeof value3["envName"] !== "string" || !CONFIG_ENV_NAME_RE.test(value3["envName"])) {
       errors.push({
         path: `${path}.envName`,
         message: "envName must start with CONFIG_ followed by letters, digits, or underscore (max 120 chars)"
       });
       return void 0;
     }
-    return { kind: "config", configValueId: value2["configValueId"], envName: value2["envName"] };
+    return { kind: "config", configValueId: value3["configValueId"], envName: value3["envName"] };
   }
   errors.push({ path, message: "value kind must be literal, secret or config" });
   return void 0;
@@ -47032,41 +47099,41 @@ function validateLocators(raw, path, errors, required2 = true) {
   }
   return locators2.length > 0 ? locators2 : void 0;
 }
-function validateVariableName(name4, path, errors) {
-  if (typeof name4 !== "string" || name4.length === 0) {
+function validateVariableName(name5, path, errors) {
+  if (typeof name5 !== "string" || name5.length === 0) {
     errors.push({ path, message: "variable name is required" });
     return void 0;
   }
-  if (!VARIABLE_NAME_PATTERN.test(name4)) {
+  if (!VARIABLE_NAME_PATTERN.test(name5)) {
     errors.push({
       path,
       message: "variable name must match ^[A-Za-z_][A-Za-z0-9_]*$"
     });
     return void 0;
   }
-  return name4;
+  return name5;
 }
-function validateStringField(value2, path, errors, label3) {
-  if (typeof value2 !== "string" || value2.length === 0) {
+function validateStringField(value3, path, errors, label3) {
+  if (typeof value3 !== "string" || value3.length === 0) {
     errors.push({ path, message: `${label3} must be a non-empty string` });
     return void 0;
   }
-  if (value2.length > INTERACTIVE_BROWSER_LIMITS.maxStringLength) {
+  if (value3.length > INTERACTIVE_BROWSER_LIMITS.maxStringLength) {
     errors.push({
       path,
       message: `${label3} must be at most ${INTERACTIVE_BROWSER_LIMITS.maxStringLength} characters`
     });
     return void 0;
   }
-  return value2;
+  return value3;
 }
-function validateNonEmptyLiteralStepValue(value2, path, errors, label3) {
-  if (!value2) return void 0;
-  if (value2.kind === "literal" && value2.text.trim().length === 0) {
+function validateNonEmptyLiteralStepValue(value3, path, errors, label3) {
+  if (!value3) return void 0;
+  if (value3.kind === "literal" && value3.text.trim().length === 0) {
     errors.push({ path, message: `${label3} must be a non-empty string` });
     return void 0;
   }
-  return value2;
+  return value3;
 }
 function validateChildSteps(raw, path, depth, errors, stepCount) {
   if (!Array.isArray(raw)) {
@@ -47118,9 +47185,9 @@ function validateStepSource(raw, strict3 = false) {
   if (raw["modeBy"] === "ai" || raw["modeBy"] === "user") source2.modeBy = raw["modeBy"];
   else if (strict3 && raw["modeBy"] !== void 0) return void 0;
   for (const [key, max] of [["modeReason", L.modeReasonMax], ["runtimeInstruction", L.textMax]]) {
-    const value2 = raw[key];
-    if (typeof value2 === "string" && value2.trim() && value2.length <= max) source2[key] = value2;
-    else if (strict3 && value2 !== void 0) return void 0;
+    const value3 = raw[key];
+    if (typeof value3 === "string" && value3.trim() && value3.length <= max) source2[key] = value3;
+    else if (strict3 && value3 !== void 0) return void 0;
   }
   return source2;
 }
@@ -47146,7 +47213,7 @@ function validateStepCore(raw, path, depth, errors, stepCount) {
     errors.push({ path: `${path}.action`, message: "action is required" });
     return void 0;
   }
-  if (raw["action"] !== RUNTIME_AI_BROWSER_ACTION.action && !getBrowserActionDescriptor(raw["action"]) && !(stepCount.allowFutureStored && ["storeCookie", "setCookie", "storeAttribute", "storeUrl", "storeStorage", "resetVariables"].includes(raw["action"]))) {
+  if (raw["action"] !== RUNTIME_AI_BROWSER_ACTION.action && !getBrowserActionDescriptor(raw["action"])) {
     errors.push({ path: `${path}.action`, message: `Unknown action "${raw["action"]}"` });
     return void 0;
   }
@@ -47314,27 +47381,19 @@ function validateStepCore(raw, path, depth, errors, stepCount) {
     }
     case "storeCookie":
     case "setCookie": {
-      if (!stepCount.allowFutureStored) {
-        errors.push({ path: `${path}.action`, message: "unsupported browser action" });
-        return void 0;
-      }
-      const cookie = raw["cookie"];
-      if (typeof cookie !== "string" || !cookie || cookie.length > 256 || /[\s;=,]|\$\{/.test(cookie)) {
+      const cookie2 = raw["cookie"];
+      if (typeof cookie2 !== "string" || !cookie2 || cookie2.length > 256 || /[\s;=,]|\$\{/.test(cookie2)) {
         errors.push({ path: `${path}.cookie`, message: "cookie must be a cookie name" });
         return void 0;
       }
       if (raw["action"] === "setCookie") {
-        const value2 = validateStepValue(raw["value"], `${path}.value`, errors);
-        return value2 ? { id, action: "setCookie", cookie, value: value2 } : void 0;
+        const value3 = validateStepValue(raw["value"], `${path}.value`, errors);
+        return value3 ? { id, action: "setCookie", cookie: cookie2, value: value3 } : void 0;
       }
       const variable = validateVariableName(raw["variable"], `${path}.variable`, errors);
-      return variable ? { id, action: "storeCookie", cookie, variable } : void 0;
+      return variable ? { id, action: "storeCookie", cookie: cookie2, variable } : void 0;
     }
     case "storeAttribute": {
-      if (!stepCount.allowFutureStored) {
-        errors.push({ path: `${path}.action`, message: "unsupported browser action" });
-        return void 0;
-      }
       const attribute = raw["attribute"];
       if (typeof attribute !== "string" || !/^[A-Za-z_:][-A-Za-z0-9_:.]*$/.test(attribute)) {
         errors.push({ path: `${path}.attribute`, message: "attribute must be an attribute name" });
@@ -47345,10 +47404,6 @@ function validateStepCore(raw, path, depth, errors, stepCount) {
       return locators2 && variable ? { id, action: "storeAttribute", locators: locators2, attribute, variable } : void 0;
     }
     case "storeUrl": {
-      if (!stepCount.allowFutureStored) {
-        errors.push({ path: `${path}.action`, message: "unsupported browser action" });
-        return void 0;
-      }
       const queryParam = raw["queryParam"];
       if (queryParam !== void 0 && (typeof queryParam !== "string" || !queryParam || queryParam.length > 256 || queryParam.includes("${"))) {
         errors.push({ path: `${path}.queryParam`, message: "queryParam must be a parameter name" });
@@ -47358,10 +47413,6 @@ function validateStepCore(raw, path, depth, errors, stepCount) {
       return variable ? { id, action: "storeUrl", variable, ...queryParam !== void 0 ? { queryParam } : {} } : void 0;
     }
     case "storeStorage": {
-      if (!stepCount.allowFutureStored) {
-        errors.push({ path: `${path}.action`, message: "unsupported browser action" });
-        return void 0;
-      }
       const area = raw["area"], key = raw["key"];
       if (area !== "local" && area !== "session") {
         errors.push({ path: `${path}.area`, message: "area must be local or session" });
@@ -47375,12 +47426,8 @@ function validateStepCore(raw, path, depth, errors, stepCount) {
       return variable ? { id, action: "storeStorage", area, key, variable } : void 0;
     }
     case "resetVariables": {
-      if (!stepCount.allowFutureStored) {
-        errors.push({ path: `${path}.action`, message: "unsupported browser action" });
-        return void 0;
-      }
       const variables = raw["variables"];
-      if (variables !== void 0 && (!Array.isArray(variables) || variables.length < 1 || variables.length > 50 || variables.some((name4) => typeof name4 !== "string" || !VARIABLE_NAME_PATTERN.test(name4)) || new Set(variables).size !== variables.length)) {
+      if (variables !== void 0 && (!Array.isArray(variables) || variables.length < 1 || variables.length > 50 || variables.some((name5) => typeof name5 !== "string" || !VARIABLE_NAME_PATTERN.test(name5)) || new Set(variables).size !== variables.length)) {
         errors.push({ path: `${path}.variables`, message: "variables must list 1 to 50 variable names" });
         return void 0;
       }
@@ -47397,9 +47444,9 @@ function validateStepCore(raw, path, depth, errors, stepCount) {
       return variable ? { id, action: "storeTitle", variable } : void 0;
     }
     case "storeString": {
-      const value2 = validateStepValue(raw["value"], `${path}.value`, errors);
+      const value3 = validateStepValue(raw["value"], `${path}.value`, errors);
       const variable = validateVariableName(raw["variable"], `${path}.variable`, errors);
-      return value2 && variable ? { id, action: "storeString", value: value2, variable } : void 0;
+      return value3 && variable ? { id, action: "storeString", value: value3, variable } : void 0;
     }
     case "storeEval": {
       const expression = validateStringField(
@@ -47414,20 +47461,16 @@ function validateStepCore(raw, path, depth, errors, stepCount) {
     case "clearCookies":
       return { id, action: "clearCookies" };
     case "screenshot": {
-      const name4 = raw["name"] === void 0 ? void 0 : validateStringField(raw["name"], `${path}.name`, errors, "name");
-      if (raw["name"] !== void 0 && name4 === void 0) {
+      const name5 = raw["name"] === void 0 ? void 0 : validateStringField(raw["name"], `${path}.name`, errors, "name");
+      if (raw["name"] !== void 0 && name5 === void 0) {
         return void 0;
       }
-      return { id, action: "screenshot", ...name4 !== void 0 ? { name: name4 } : {} };
+      return { id, action: "screenshot", ...name5 !== void 0 ? { name: name5 } : {} };
     }
     case "runtimeAi": {
       const { runtimeIds } = stepCount;
       if (!runtimeIds) {
         errors.push({ path: `${path}.action`, message: RUNTIME_AI_UNSUPPORTED });
-        return void 0;
-      }
-      if (!stepCount.allowFutureStored && (raw["mode"] === "type" || raw["mode"] === "read" || raw["input"] !== void 0 || raw["variable"] !== void 0)) {
-        errors.push({ path: `${path}.mode`, message: "unsupported runtime AI mode" });
         return void 0;
       }
       const extra = Object.keys(raw).find((key) => !["id", "action", "mode", "instruction", "source", "compiled", "input", "variable"].includes(key));
@@ -47465,7 +47508,7 @@ function validateStepCore(raw, path, depth, errors, stepCount) {
       if (raw["compiled"] !== void 0) {
         const twin = validateStep(raw["compiled"], `${path}.compiled`, depth, errors, { total: 0 });
         if (!twin) return void 0;
-        if (twin.id !== id || ["if", "loop", "foreach", "loopOverData"].includes(twin.action) || !(isRuntimeCapableAction(twin.action) || stepCount.allowFutureStored && ["type", "storeText", "storeValue"].includes(twin.action)) || (mode2 === "act" ? twin.action !== "click" : mode2 === "type" ? twin.action !== "type" : mode2 === "read" ? !["storeText", "storeValue"].includes(twin.action) : twin.action === "click") || mode2 === "type" && (twin.action !== "type" || twin.text.kind !== "literal" || twin.text.text !== raw["input"]) || mode2 === "read" && (twin.action !== "storeText" && twin.action !== "storeValue" || twin.variable !== raw["variable"])) {
+        if (twin.id !== id || ["if", "loop", "foreach", "loopOverData"].includes(twin.action) || !isRuntimeCapableAction(twin.action) || runtimeModeFor(twin.action) !== mode2 || mode2 === "type" && (twin.action !== "type" || twin.text.kind !== "literal" || twin.text.text !== raw["input"]) || mode2 === "read" && (twin.action !== "storeText" && twin.action !== "storeValue" || twin.variable !== raw["variable"])) {
           errors.push({ path: `${path}.compiled`, message: "runtime AI compiled step must be a runtime-capable leaf with the same ID and mode" });
           return void 0;
         }
@@ -47606,7 +47649,7 @@ function validateInteractiveBrowserModel(input, options2) {
   if (!isV1 && !isV2 && !isV3) {
     return { ok: false, errors: [{ path: "version", message: "version must be 1, 2, or 3" }] };
   }
-  if (input["variablesLifetime"] !== void 0 && (!options2?.allowFutureStored || !["iteration", "virtualUser"].includes(input["variablesLifetime"]))) errors.push({ path: "variablesLifetime", message: "unsupported variablesLifetime" });
+  if (input["variablesLifetime"] !== void 0 && input["variablesLifetime"] !== "iteration" && input["variablesLifetime"] !== "virtualUser") errors.push({ path: "variablesLifetime", message: "variablesLifetime must be iteration or virtualUser" });
   let browser;
   const rawBrowser = input["browser"];
   const canonicalBrowser = typeof rawBrowser === "string" ? BROWSER_ALIASES.get(rawBrowser.toLowerCase()) : void 0;
@@ -47657,15 +47700,15 @@ function validateInteractiveBrowserModel(input, options2) {
           errors.push({ path: rowPath, message: "variable entry must be an object" });
           continue;
         }
-        const name4 = validateVariableName(row2["name"], `${rowPath}.name`, errors);
-        const value2 = validateStepValue(row2["value"], `${rowPath}.value`, errors);
-        if (name4 && value2) {
-          if (seenNames.has(name4)) {
-            errors.push({ path: `${rowPath}.name`, message: `duplicate variable name "${name4}"` });
+        const name5 = validateVariableName(row2["name"], `${rowPath}.name`, errors);
+        const value3 = validateStepValue(row2["value"], `${rowPath}.value`, errors);
+        if (name5 && value3) {
+          if (seenNames.has(name5)) {
+            errors.push({ path: `${rowPath}.name`, message: `duplicate variable name "${name5}"` });
             continue;
           }
-          seenNames.add(name4);
-          variables.push({ name: name4, value: value2 });
+          seenNames.add(name5);
+          variables.push({ name: name5, value: value3 });
         }
       }
     }
@@ -47679,8 +47722,7 @@ function validateInteractiveBrowserModel(input, options2) {
   }
   const stepCount = {
     total: 0,
-    runtimeIds: options2?.allowRuntimeAi === true ? /* @__PURE__ */ new Set() : void 0,
-    allowFutureStored: options2?.allowFutureStored === true
+    runtimeIds: options2?.allowRuntimeAi === true ? /* @__PURE__ */ new Set() : void 0
   };
   let scenarios = [];
   if (isV1) {
@@ -47882,9 +47924,9 @@ function whereIn(text4, ref2) {
   try {
     const doc = load(text4, { schema: JSON_SCHEMA });
     const sc = doc?.["scenarios"] ?? {};
-    for (const [name4, s] of Object.entries(sc)) {
-      if (s?.["script"] === ref2) return `scenarios.${name4}.script`;
-      if (JSON.stringify(s?.["data-sources"] ?? []).includes(JSON.stringify(ref2))) return `scenarios.${name4}.data-sources`;
+    for (const [name5, s] of Object.entries(sc)) {
+      if (s?.["script"] === ref2) return `scenarios.${name5}.script`;
+      if (JSON.stringify(s?.["data-sources"] ?? []).includes(JSON.stringify(ref2))) return `scenarios.${name5}.data-sources`;
     }
   } catch {
   }
@@ -47950,7 +47992,7 @@ var ATT_KEYS = ["schedules", "notificationRules", "dependencies", "dataBindings"
 var compact = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== void 0 && v !== null));
 var get = async (ctx, path) => (await ctx.client.request("GET", path)).data;
 var byKey = (rows, key) => [...rows].sort((a, b) => key(a).localeCompare(key(b)));
-var stem = (name4, re) => typeof name4 === "string" ? re.exec(name4)?.[1] : void 0;
+var stem = (name5, re) => typeof name5 === "string" ? re.exec(name5)?.[1] : void 0;
 var asList = (v) => Array.isArray(v) ? v.filter(isObj3) : [];
 var iso = (s) => {
   if (typeof s !== "string") return void 0;
@@ -48242,23 +48284,35 @@ var fillPath = (path, vars2) => path.replace(/\{(\w+)\}/g, (_m, k) => {
   if (!v) throw new Error(`route ${path} needs {${k}}`);
   return encodeURIComponent(v);
 });
-var flagJson = (flags, name4) => {
-  const v = flags[name4];
+var flagJson = (flags, name5) => {
+  const v = flags[name5];
   if (typeof v !== "string") return void 0;
   try {
     return JSON.parse(v);
   } catch {
-    throw new ConfigError(`--${name4} must be JSON`);
+    throw new ConfigError(`--${name5} must be JSON`);
   }
 };
-var flagNeed = (flags, name4) => {
-  const v = flagJson(flags, name4);
-  if (v === void 0) throw new ConfigError(`--${name4} is required`);
+var flagNeed = (flags, name5) => {
+  const v = flagJson(flags, name5);
+  if (v === void 0) throw new ConfigError(`--${name5} is required`);
   return v;
 };
 
 // ../packages/cli/src/core/resources/browser-ai.ts
 var AUTHORIZATION = "/v1/tests/{id}/runtime-ai-authorization";
+var ORIGINS_HELP = "Leave empty to allow any site. Or list exact origins such as https://app.example.com, including sites the run redirects to. Pages on other sites are not sent to the AI provider.";
+var ANY_SITE = "Any site. Runtime AI sends a redacted viewport image and limited page structure of every site the run visits to the AI provider.";
+var anySiteNote = (data3) => data3?.authorization?.anySite === true ? ANY_SITE : void 0;
+var flagJsonArray = (v) => {
+  try {
+    const a = JSON.parse(String(v));
+    return Array.isArray(a) ? a : void 0;
+  } catch {
+    return void 0;
+  }
+};
+var flagModesNonEmpty = (v) => (flagJsonArray(v)?.length ?? 0) > 0;
 var FLEET = "/v1/fleets/{id}";
 var str3 = (f, n) => typeof f[n] === "string" ? f[n] : void 0;
 async function importBrowserStepVersion(client, testId2, snapshot) {
@@ -48400,16 +48454,20 @@ var browserAi = [
           return { result: await importBrowserStepVersion(c.client, vars2["id"], snapshot), exitCode: 0 };
         }
       },
-      "runtime-ai-authorization": { method: "GET", path: AUTHORIZATION },
+      "runtime-ai-authorization": { method: "GET", path: AUTHORIZATION, note: anySiteNote },
       "set-runtime-ai-authorization": {
         method: "PUT",
         path: AUTHORIZATION,
         destructive: true,
         allowData: false,
+        help: `--origins: ${ORIGINS_HELP}`,
+        // Omitted or empty origins is the broadest scope: say so before the `--yes` refusal and after the result.
+        warn: (v) => (v["origins"] === void 0 || flagJsonArray(v["origins"])?.length === 0) && flagModesNonEmpty(v["modes"]) ? ANY_SITE : void 0,
+        note: anySiteNote,
         flags: {
           "policy-version": { type: "number", body: "policyVersion", required: true, enum: ["1"] },
           modes: { type: "json", body: "modes", required: true },
-          origins: { type: "json", body: "origins", required: true }
+          origins: { type: "json", body: "origins" }
         }
       },
       "runtime-ai-quote": {
@@ -48433,7 +48491,7 @@ var ID = { config: /^cfg-[0-9a-f]{10}$/, secret: /^sec-[0-9a-f]{10}$/ };
 var CREATE_KEYS = ["testKind", "engineKind", "loadProfile", "failureCriteria", "failureCriteriaSettings", "recordingLayout", "browser", "browsers", "makeJmxControllable", "captureErrorBodies", "authoringMode", "interactiveKind", "httpRequests", "browserSteps"];
 var PATCH_KEYS = ["engineKind", "loadProfile", "failureCriteria", "failureCriteriaSettings", "recordingLayout", "runnerSize", "browser", "browsers", "makeJmxControllable", "captureErrorBodies", "authoringMode", "interactiveKind", "httpRequests", "browserSteps"];
 var pick7 = (src, keys) => Object.fromEntries(keys.filter((k) => src[k] !== void 0).map((k) => [k, src[k]]));
-var testType = (value2) => typeof value2 === "string" && value2 !== BROWSER_AI_FILE_TYPE ? value2 : "single";
+var testType = (value3) => typeof value3 === "string" && value3 !== BROWSER_AI_FILE_TYPE ? value3 : "single";
 var location = (spec) => spec["locationPlan"] ? { locationPlan: spec["locationPlan"] } : spec["privateDatacenterId"] !== void 0 ? { privateDatacenterId: spec["privateDatacenterId"] } : {};
 var isCopied = (c) => c["source"] === "imported-k6" || c["source"] === "imported-taurus";
 var withCopies = (rows, stored) => {
@@ -48463,9 +48521,15 @@ async function existingStepVersion(client, live, snapshot, saved) {
     compiledModel: model.value,
     source: snapshot["source"].map((line) => line["depth"] === 0 ? { ...line, depth: void 0 } : line)
   } : snapshot;
+  const withoutLifetime = (value3) => {
+    const model2 = value3["compiledModel"];
+    if (!isObj3(model2)) return value3;
+    const { variablesLifetime: _lifetime, ...rest } = model2;
+    return { ...value3, compiledModel: rest };
+  };
   const matches = (row2) => {
     const stored = pick7(row2, ["driver", "origin", "source", "lineResults", "compiledModel"]);
-    return !row2["draft"] && (deepEqual(snapshot, stored) || deepEqual(normalized, stored));
+    return !row2["draft"] && (deepEqual(withoutLifetime(snapshot), withoutLifetime(stored)) || deepEqual(withoutLifetime(normalized), withoutLifetime(stored)));
   };
   const searched = /* @__PURE__ */ new Set();
   for (const id of [live.detail?.["activeAiStepVersionId"], state["id"]]) {
@@ -48512,10 +48576,10 @@ async function bindings(ctx, ws2, kind, entries) {
   const out2 = entries.map((e) => {
     const ref2 = isObj3(e) ? String(e[kind]) : String(e);
     const envName2 = isObj3(e) ? e["envName"] : void 0;
-    const name4 = [...byName2].find(([, id2]) => id2 === ref2)?.[0];
-    const id = ID[kind].test(ref2) && name4 ? ref2 : byName2.get(ref2);
+    const name5 = [...byName2].find(([, id2]) => id2 === ref2)?.[0];
+    const id = ID[kind].test(ref2) && name5 ? ref2 : byName2.get(ref2);
     if (!id) throw new ConfigError(`${kind === "config" ? "config key" : "secret"} ${ref2} not found in workspace ${ws2}`);
-    const n = name4 ?? ref2;
+    const n = name5 ?? ref2;
     return { [idKey]: id, ...envName2 && envName2 !== n ? { envName: envName2 } : {} };
   });
   return out2.sort((a, b) => String(a[idKey]).localeCompare(String(b[idKey])));
@@ -48556,6 +48620,7 @@ function comparable(live) {
     httpRequests: d2["httpRequests"],
     browserSteps: d2["browserSteps"],
     aiStepVersion: live.aiStepVersion?.snapshot,
+    ...live.aiStepVersion && isObj3(d2["browserSteps"]) ? { aiVariablesLifetime: d2["browserSteps"]["variablesLifetime"] ?? "iteration" } : {},
     config: liveBindings(live.config, "config"),
     secrets: liveBindings(live.secrets, "secret"),
     files: Object.fromEntries((live.files ?? []).filter((f) => f.uploadState === "ready").map((f) => [f.filename, `${f.fileRole}:${f.sha256Hex}`])),
@@ -48601,13 +48666,13 @@ async function syncInner(ctx, doc, live, report, st) {
   const spec = doc.resolved;
   const stepVersion = isObj3(spec["aiStepVersion"]) ? spec["aiStepVersion"] : void 0;
   if (stepVersion && !live) {
+    if (!spec["browserSteps"]) throw new ConfigError(`${doc.path}: aiStepVersion requires an existing interactive browser test or explicit browserSteps creation data`);
     if (ctx.opts.runSelect) throw new ConfigError(`${doc.path}: Activate the declared AI-step version before running this file`);
     const model = validateInteractiveBrowserModel(stepVersion["compiledModel"], { restrictBrowserWrites: true, allowRuntimeAi: true });
     if (!model.ok) {
       const details = model.errors.map(({ path, message }) => `${path}: ${message}`).join(", ");
       throw new ConfigError(`${doc.path}: Invalid AI-step version model (${details})`);
     }
-    if (!spec["browserSteps"]) throw new ConfigError(`${doc.path}: aiStepVersion requires an existing interactive browser test or explicit browserSteps creation data`);
   }
   const git2 = gitSource(ctx.ci, doc.path);
   if (spec["type"] === "vario") {
@@ -48658,6 +48723,10 @@ async function syncInner(ctx, doc, live, report, st) {
   const cur = declared || isObj3(spec["failureCriteriaSettings"]) ? await get3(client, `/v1/tests/${testId2}`) : detail;
   const settings = settingsOf(spec, cur.failureCriteriaSettings);
   const patchKeys = PATCH_KEYS.filter((key) => (declared || key !== "failureCriteria") && (!stepVersion || !["authoringMode", "interactiveKind", "browserSteps"].includes(key)));
+  const bootstrap = isObj3(spec["browserSteps"]) ? spec["browserSteps"] : void 0;
+  const lifetime = bootstrap?.["variablesLifetime"];
+  const liveModel = isObj3(detail["browserSteps"]) ? detail["browserSteps"] : void 0;
+  const lifetimePatch = stepVersion && live && lifetime !== void 0 && liveModel && !deepEqual(lifetime, liveModel["variablesLifetime"] ?? "iteration") ? { variablesLifetime: lifetime } : {};
   await client.request("PATCH", `/v1/tests/${testId2}`, {
     body: {
       ...revert(spec, detail),
@@ -48668,6 +48737,7 @@ async function syncInner(ctx, doc, live, report, st) {
       ...git2 ? { gitSource: git2 } : {}
     }
   });
+  if (Object.keys(lifetimePatch).length) await client.request("PATCH", `/v1/tests/${testId2}`, { body: lifetimePatch });
   const pendingBootstrap = !!(spec["browserSteps"] && imported && (!imported.active || imported.id !== detail["activeAiStepVersionId"]));
   await syncAttachments(ctx, doc, live, testId2, ws2, pendingBootstrap);
   const after = await get3(client, `/v1/tests/${testId2}`);
@@ -48728,7 +48798,10 @@ var testHandler = {
     const out2 = clone2(want);
     if (isObj3(want["aiStepVersion"])) {
       out2["type"] = testType(out2["type"]);
+      const bootstrap = isObj3(out2["browserSteps"]) ? out2["browserSteps"] : void 0;
+      const lifetime = bootstrap?.["variablesLifetime"];
       delete out2["browserSteps"];
+      if (lifetime !== void 0) out2["aiVariablesLifetime"] = lifetime;
       l.aiStepVersion = await existingStepVersion(ctx.client, l, want["aiStepVersion"], entry22?.state?.["aiStepVersion"]);
       if (ctx.opts.runSelect && (!l.aiStepVersion?.active || l.aiStepVersion.id !== l.detail?.["activeAiStepVersionId"])) {
         throw new ConfigError(`${doc.path}: Activate the declared AI-step version before running this file`);
@@ -48789,13 +48862,13 @@ var transformSnippetHandler = {
     return { ...rest, sourceSha256: sha256(String(source2 ?? "")) };
   },
   async create(ctx, doc) {
-    const { name: name4, description: description5, source: source2 } = doc.resolved;
-    const r = await ctx.client.request("POST", base3(doc.scope.workspaceId), { body: { name: name4, ...description5 ? { description: description5 } : {}, source: source2 } });
+    const { name: name5, description: description5, source: source2 } = doc.resolved;
+    const r = await ctx.client.request("POST", base3(doc.scope.workspaceId), { body: { name: name5, ...description5 ? { description: description5 } : {}, source: source2 } });
     return { id: r.data.id };
   },
   async update(ctx, live, doc) {
-    const { name: name4, description: description5, source: source2 } = doc.resolved;
-    await ctx.client.request("PATCH", `${base3(doc.scope.workspaceId)}/${live.id}`, { body: { name: name4, description: description5 ?? "", source: source2 } });
+    const { name: name5, description: description5, source: source2 } = doc.resolved;
+    await ctx.client.request("PATCH", `${base3(doc.scope.workspaceId)}/${live.id}`, { body: { name: name5, description: description5 ?? "", source: source2 } });
   },
   async remove(ctx, live) {
     await ctx.client.request("DELETE", `${base3(live._scope?.workspaceId)}/${live.id}`);
@@ -48905,15 +48978,15 @@ async function syncTree(ctx, vs2, declared, prev, dry) {
         if (g) composed.set(str4(g["name"]), str4(g["id"]));
       }
       for (const g of arr(want["groups"])) {
-        const name4 = str4(g["name"]);
-        let id = owned[name4] ?? composed.get(name4);
+        const name5 = str4(g["name"]);
+        let id = owned[name5] ?? composed.get(name5);
         const liveG = id ? await call(ctx, "GET", `${VS}/groups/${id}`).then((r) => r.data, (e) => e instanceof ApiError && e.status === 404 ? void 0 : Promise.reject(e)) : void 0;
-        if (!liveG) id = (await write("POST", `${VS}/groups`, { workspaceId: vs2.workspaceId, name: name4, ...g["description"] !== void 0 ? { description: g["description"] } : {} }))?.id ?? `<new:${name4}>`;
+        if (!liveG) id = (await write("POST", `${VS}/groups`, { workspaceId: vs2.workspaceId, name: name5, ...g["description"] !== void 0 ? { description: g["description"] } : {} }))?.id ?? `<new:${name5}>`;
         else if (g["description"] !== void 0 && g["description"] !== liveG["description"]) await write("PATCH", `${VS}/groups/${id}`, { description: g["description"] });
-        groupIds[name4] = id;
+        groupIds[name5] = id;
         Object.assign(txIds, await syncTx(id, arr(g["transactions"]), "all"));
       }
-      for (const [name4, id] of Object.entries(owned)) if (!(name4 in groupIds)) await tolerate404(write("DELETE", `${VS}/groups/${id}`));
+      for (const [name5, id] of Object.entries(owned)) if (!(name5 in groupIds)) await tolerate404(write("DELETE", `${VS}/groups/${id}`));
       st["groups"] = groupIds;
     }
     if (Array.isArray(want["transactions"])) {
@@ -48989,7 +49062,7 @@ async function importFile(ctx, serviceId, file3, bytes, format, tags2) {
   if (!res.ok) throw new ApiError(ctx.client.scrub(`import of ${file3} (${path}): HTTP ${res.status}${data3["code"] ? ` ${String(data3["code"])}` : ""}${data3["message"] ? ` - ${String(data3["message"])}` : ""}`), res.status, typeof data3["code"] === "string" ? data3["code"] : void 0, data3);
   return Array.isArray(data3["createdTransactionIds"]) ? data3["createdTransactionIds"] : [];
 }
-async function deployAndWait(ctx, id, name4) {
+async function deployAndWait(ctx, id, name5) {
   const sleep = ctx.opts.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
   const now = ctx.opts.now ?? Date.now;
   const limit = Number(ctx.env["MAXOPERF_VS_DEPLOY_TIMEOUT_MS"]) > 0 ? Number(ctx.env["MAXOPERF_VS_DEPLOY_TIMEOUT_MS"]) : DEPLOY_WAIT_MS;
@@ -48998,8 +49071,8 @@ async function deployAndWait(ctx, id, name4) {
   for (; ; ) {
     const v = (await call(ctx, "GET", `${VS}/${id}`)).data;
     if (v.state === "running") return;
-    if (v.state !== "deploying") throw new ApiError(`virtual service '${name4}' did not become ready: state ${v.state}${v.lastDeployError ? ` (${v.lastDeployError})` : ""}`, 0);
-    if (now() - start2 >= limit) throw new ApiError(`virtual service '${name4}' was still deploying after ${Math.round(limit / 1e3)}s; apply gave up waiting (the platform's deploy timeout applies)`, 0);
+    if (v.state !== "deploying") throw new ApiError(`virtual service '${name5}' did not become ready: state ${v.state}${v.lastDeployError ? ` (${v.lastDeployError})` : ""}`, 0);
+    if (now() - start2 >= limit) throw new ApiError(`virtual service '${name5}' was still deploying after ${Math.round(limit / 1e3)}s; apply gave up waiting (the platform's deploy timeout applies)`, 0);
     await sleep(POLL_MS);
   }
 }
@@ -49059,10 +49132,10 @@ var virtualServiceHandler = {
   async create(ctx, doc) {
     const want = doc.resolved;
     const ws2 = doc.scope.workspaceId;
-    const name4 = str4(want["name"]);
-    const clash = (await listVs(ctx, ws2)).find((v) => v.name === name4);
-    if (clash) throw new ConfigError(`a pack-installed virtual service named '${name4}' (${clash.id}) already exists in this workspace; rename this file's virtual service`);
-    const home = (await call(ctx, "POST", `${VS}/services`, { workspaceId: ws2, name: name4 })).data.id;
+    const name5 = str4(want["name"]);
+    const clash = (await listVs(ctx, ws2)).find((v) => v.name === name5);
+    if (clash) throw new ConfigError(`a pack-installed virtual service named '${name5}' (${clash.id}) already exists in this workspace; rename this file's virtual service`);
+    const home = (await call(ctx, "POST", `${VS}/services`, { workspaceId: ws2, name: name5 })).data.id;
     let vs2;
     try {
       vs2 = (await call(ctx, "POST", VS, createBody(want, ws2, home))).data;
@@ -49122,10 +49195,10 @@ var virtualServicePackHandler = {
   async create(ctx, doc) {
     const want = doc.resolved;
     const ws2 = doc.scope.workspaceId;
-    const name4 = String(want["name"]);
-    const clash = (await listVs(ctx, ws2)).find((v) => v.name === name4);
-    if (clash) throw new ConfigError(`a virtual service named '${name4}' (${clash.id}) already exists in this workspace and was not installed by this file; rename the pack's service or remove it in the console`);
-    const body9 = { workspaceId: ws2, name: name4, placement: want["placement"], ...want["idleShutdownMinutes"] !== void 0 ? { idleShutdownMinutes: want["idleShutdownMinutes"] } : {}, ...want["webhookTarget"] ? { webhookTarget: want["webhookTarget"] } : {} };
+    const name5 = String(want["name"]);
+    const clash = (await listVs(ctx, ws2)).find((v) => v.name === name5);
+    if (clash) throw new ConfigError(`a virtual service named '${name5}' (${clash.id}) already exists in this workspace and was not installed by this file; rename the pack's service or remove it in the console`);
+    const body9 = { workspaceId: ws2, name: name5, placement: want["placement"], ...want["idleShutdownMinutes"] !== void 0 ? { idleShutdownMinutes: want["idleShutdownMinutes"] } : {}, ...want["webhookTarget"] ? { webhookTarget: want["webhookTarget"] } : {} };
     const r = await ctx.client.request("POST", `${VS}/library/${encodeURIComponent(String(want["pack"]))}/install`, { body: body9 });
     const virtualServiceId = r.data.virtualService.id;
     return { id: virtualServiceId, state: { packSlug: want["pack"], virtualServiceId } };
@@ -49326,22 +49399,22 @@ var ScopeResolver = class {
     }
     return hit;
   }
-  async byName(field, value2, list4, isId) {
-    if (isId(value2)) return list4.find((x2) => x2.id === value2) ?? { id: value2, name: value2 };
-    const hits = list4.filter((x2) => x2.name === value2);
+  async byName(field, value3, list4, isId) {
+    if (isId(value3)) return list4.find((x2) => x2.id === value3) ?? { id: value3, name: value3 };
+    const hits = list4.filter((x2) => x2.name === value3);
     if (hits.length === 1) return hits[0];
-    if (!hits.length) throw new ConfigError(`${field} '${value2}' not found${list4.length ? ` (known: ${list4.map((x2) => x2.name).join(", ")})` : ""}`);
-    throw new ConfigError(`${field} '${value2}' is ambiguous: ${hits.map((h) => `${h.name} (${h.id})`).join(", ")}; pin it with an id`);
+    if (!hits.length) throw new ConfigError(`${field} '${value3}' not found${list4.length ? ` (known: ${list4.map((x2) => x2.name).join(", ")})` : ""}`);
+    throw new ConfigError(`${field} '${value3}' is ambiguous: ${hits.map((h) => `${h.name} (${h.id})`).join(", ")}; pin it with an id`);
   }
-  async workspace(value2, required2) {
-    if (value2) return this.byName("workspace", value2, isWsId(value2) ? [] : await this.workspaces(), isWsId);
+  async workspace(value3, required2) {
+    if (value3) return this.byName("workspace", value3, isWsId(value3) ? [] : await this.workspaces(), isWsId);
     const list4 = await this.workspaces();
     if (list4.length === 1) return list4[0];
     if (!required2) return void 0;
     throw new ConfigError(`workspace is required and ambiguous: pass --workspace, set workspace: in the file or targets.yml, or MAXOPERF_WORKSPACE_ID${list4.length ? ` (candidates: ${list4.map((w) => w.name).join(", ")})` : ""}`);
   }
-  async project(value2, workspaceId) {
-    if (value2) return this.byName("project", value2, isPrjId(value2) ? await this.projects(workspaceId).catch(() => []) : await this.projects(workspaceId), isPrjId);
+  async project(value3, workspaceId) {
+    if (value3) return this.byName("project", value3, isPrjId(value3) ? await this.projects(workspaceId).catch(() => []) : await this.projects(workspaceId), isPrjId);
     const list4 = await this.projects(workspaceId);
     if (list4.length === 1) return list4[0];
     throw new ConfigError(`project is required and ambiguous: pass --project, set project: in the file or targets.yml, or MAXOPERF_PROJECT_ID${list4.length ? ` (candidates: ${list4.map((w) => w.name).join(", ")})` : ""}`);
@@ -49468,48 +49541,48 @@ async function loadTargets(fs) {
   };
   const ts = doc["targets"] ?? {};
   if (!isObj3(ts)) throw new ConfigError(`${file3}: targets must be a mapping`);
-  for (const [name4, t] of Object.entries(ts)) {
-    if (!isObj3(t)) throw new ConfigError(`${file3}: targets.${name4} must be a mapping`);
-    strict2(t, ["account", "workspace", "project", "vars", "adopt"], `${file3}: targets.${name4}`);
+  for (const [name5, t] of Object.entries(ts)) {
+    if (!isObj3(t)) throw new ConfigError(`${file3}: targets.${name5} must be a mapping`);
+    strict2(t, ["account", "workspace", "project", "vars", "adopt"], `${file3}: targets.${name5}`);
     const adopt = t["adopt"] ?? {};
-    if (!isObj3(adopt)) throw new ConfigError(`${file3}: targets.${name4}.adopt must be a mapping`);
+    if (!isObj3(adopt)) throw new ConfigError(`${file3}: targets.${name5}.adopt must be a mapping`);
     for (const [k, v] of Object.entries(adopt)) {
-      if (!/^maxoperf:\/\/[a-z-]+\/[a-z0-9-]{1,63}$/.test(k) || typeof v !== "string") throw new ConfigError(`${file3}: targets.${name4}.adopt key '${k}' must be maxoperf://<kind>/<key> mapping to a resource id`);
+      if (!/^maxoperf:\/\/[a-z-]+\/[a-z0-9-]{1,63}$/.test(k) || typeof v !== "string") throw new ConfigError(`${file3}: targets.${name5}.adopt key '${k}' must be maxoperf://<kind>/<key> mapping to a resource id`);
     }
-    out2.targets[name4] = {
-      account: str5(t["account"], `targets.${name4}.account`),
-      workspace: str5(t["workspace"], `targets.${name4}.workspace`),
-      project: str5(t["project"], `targets.${name4}.project`),
-      vars: scalars(t["vars"], `${file3}: targets.${name4}.vars`),
+    out2.targets[name5] = {
+      account: str5(t["account"], `targets.${name5}.account`),
+      workspace: str5(t["workspace"], `targets.${name5}.workspace`),
+      project: str5(t["project"], `targets.${name5}.project`),
+      vars: scalars(t["vars"], `${file3}: targets.${name5}.vars`),
       adopt
     };
   }
   return out2;
 }
-function selectTarget(t, name4) {
-  if (!name4) return void 0;
-  const hit = t?.targets[name4];
-  if (!hit) throw new ConfigError(`unknown target '${name4}'${t ? ` (known: ${Object.keys(t.targets).join(", ") || "none"})` : " (no .maxoperf/targets.yml)"}`);
+function selectTarget(t, name5) {
+  if (!name5) return void 0;
+  const hit = t?.targets[name5];
+  if (!hit) throw new ConfigError(`unknown target '${name5}'${t ? ` (known: ${Object.keys(t.targets).join(", ") || "none"})` : " (no .maxoperf/targets.yml)"}`);
   return hit;
 }
 function varLookup(flags, target, top, env) {
-  return (name4) => flags[name4] ?? target?.vars[name4] ?? top[name4] ?? env[`MAXOPERF_VAR_${name4}`] ?? env[`MAXOPERF_VAR_${name4.toUpperCase()}`];
+  return (name5) => flags[name5] ?? target?.vars[name5] ?? top[name5] ?? env[`MAXOPERF_VAR_${name5}`] ?? env[`MAXOPERF_VAR_${name5.toUpperCase()}`];
 }
 var TOKEN = /\$\$\{var\.([^}]*)\}|\$\{var\.([^}]*)\}/g;
 function subString(s, look, at3) {
   if (!s.includes("${var.") && !s.includes("$${var.")) return s;
   const whole = /^\$\{var\.([^}]*)\}$/.exec(s);
-  const get6 = (name4) => {
-    if (!NAME_RE.test(name4)) throw new ConfigError(`${at3}: invalid variable name '${name4}' in \${var.${name4}} (use letters, digits and underscores, not starting with a digit)`);
-    const v = look(name4);
-    if (v === void 0) throw new ConfigError(`${at3}: unresolved variable \${var.${name4}} (set --var ${name4}=..., targets vars, or MAXOPERF_VAR_${name4})`);
+  const get6 = (name5) => {
+    if (!NAME_RE.test(name5)) throw new ConfigError(`${at3}: invalid variable name '${name5}' in \${var.${name5}} (use letters, digits and underscores, not starting with a digit)`);
+    const v = look(name5);
+    if (v === void 0) throw new ConfigError(`${at3}: unresolved variable \${var.${name5}} (set --var ${name5}=..., targets vars, or MAXOPERF_VAR_${name5})`);
     return v;
   };
   if (whole) {
     const v = get6(whole[1]);
     return typeof v === "string" ? load(v, { schema: JSON_SCHEMA }) ?? v : v;
   }
-  return s.replace(TOKEN, (m2, esc3, name4) => esc3 !== void 0 ? `\${var.${esc3}}` : String(get6(name4)));
+  return s.replace(TOKEN, (m2, esc3, name5) => esc3 !== void 0 ? `\${var.${esc3}}` : String(get6(name5)));
 }
 function walk2(v, look, file3, field) {
   if (typeof v === "string") return subString(v, look, `${file3}: ${field}`);
@@ -49634,7 +49707,7 @@ function diffObjects(desired, live, base4 = "") {
   }
   return out2;
 }
-var secretDigest = (apiKey, value2) => hmac(apiKey, value2);
+var secretDigest = (apiKey, value3) => hmac(apiKey, value3);
 function removePaths(doc, paths) {
   const out2 = JSON.parse(JSON.stringify(doc));
   for (const p of paths) {
@@ -49849,14 +49922,14 @@ function holders(node, path, at3, out2) {
   const [head, ...rest] = path;
   if (!head || !isObj3(node)) return;
   const arr2 = head.endsWith("[]");
-  const name4 = arr2 ? head.slice(0, -2) : head;
-  const child = node[name4];
-  const here = at3 ? `${at3}.${name4}` : name4;
+  const name5 = arr2 ? head.slice(0, -2) : head;
+  const child = node[name5];
+  const here = at3 ? `${at3}.${name5}` : name5;
   if (child === void 0) return;
   if (!rest.length) {
     if (arr2) {
       if (Array.isArray(child)) child.forEach((_, i) => out2.push({ container: child, key: i, where: `${here}[${i}]` }));
-    } else out2.push({ container: node, key: name4, where: here });
+    } else out2.push({ container: node, key: name5, where: here });
     return;
   }
   if (arr2) {
@@ -50392,22 +50465,22 @@ var ReviewFiles = class {
   listings = /* @__PURE__ */ new Map();
   sealed = false;
   read(path) {
-    let value2 = this.reads.get(path);
-    if (!value2) {
+    let value3 = this.reads.get(path);
+    if (!value3) {
       if (this.sealed) return Promise.reject(new ConfigError("A resource needs an unreviewed local file"));
-      value2 = this.source.read(path);
-      this.reads.set(path, value2);
+      value3 = this.source.read(path);
+      this.reads.set(path, value3);
     }
-    return value2;
+    return value3;
   }
   list(path = "") {
-    let value2 = this.listings.get(path);
-    if (!value2) {
+    let value3 = this.listings.get(path);
+    if (!value3) {
       if (this.sealed) return Promise.reject(new ConfigError("A resource needs an unreviewed local listing"));
-      value2 = this.source.list(path);
-      this.listings.set(path, value2);
+      value3 = this.source.list(path);
+      this.listings.set(path, value3);
     }
-    return value2;
+    return value3;
   }
   async exists(path) {
     return this.read(path).then(() => true, () => false);
@@ -50430,7 +50503,7 @@ async function readAttachments(fs, item2) {
   if (doc.kind === "dataset") paths.push(spec.file);
   if (doc.kind === "virtual-service" && isObj3(spec.import)) paths.push(spec.import.file);
   if (doc.kind === "data-entity" && Array.isArray(spec.variants)) {
-    for (const variant2 of spec.variants) if (isObj3(variant2) && variant2.sourceKind === "csv") paths.push(variant2.file);
+    for (const variant3 of spec.variants) if (isObj3(variant3) && variant3.sourceKind === "csv") paths.push(variant3.file);
   }
   for (const path of paths) {
     if (typeof path === "string") {
@@ -50480,7 +50553,7 @@ async function reviewPlan(ctx, plan2, fs) {
     dropped: plan2.dropped,
     delete: plan2.prune.map((item2) => ({ entry: item2.entry, orphan: item2.orphan, blockedBy: item2.blockedBy }))
   };
-  const canonical3 = JSON.stringify(material, (_key, value2) => isObj3(value2) ? Object.fromEntries(Object.entries(value2).sort(([a], [b]) => a.localeCompare(b))) : value2);
+  const canonical3 = JSON.stringify(material, (_key, value3) => isObj3(value3) ? Object.fromEntries(Object.entries(value3).sort(([a], [b]) => a.localeCompare(b))) : value3);
   return { destination, fingerprint: hmac(ctx.o.apiKey, canonical3) };
 }
 
@@ -50489,9 +50562,9 @@ var HEARTBEAT_MS = 3e5;
 function exitOf(results) {
   return results.some((r) => r.errorKind === "config") ? 2 : results.some((r) => r.errorKind === "api") ? 3 : 0;
 }
-var blank = (file3, name4, kind, key) => ({
+var blank = (file3, name5, kind, key) => ({
   file: file3,
-  name: name4,
+  name: name5,
   testId: null,
   created: false,
   uploaded: [],
@@ -51049,9 +51122,9 @@ async function resolveSelectors(client, s) {
 // ../packages/cli/src/core/run.ts
 var SMOKE_START_REFUSALS = /* @__PURE__ */ new Set(["SMOKE_TEST_UNSUPPORTED", "SMOKE_PLACEMENT_UNSUPPORTED", "SMOKE_DEPENDENCIES_UNSUPPORTED"]);
 var fail = (r, kind, message) => void (r.error = message, r.errorKind = kind);
-var blankRow = (file3, name4, testId2) => ({
+var blankRow = (file3, name5, testId2) => ({
   file: file3,
-  name: name4,
+  name: name5,
   testId: testId2,
   created: false,
   uploaded: [],
@@ -51319,8 +51392,8 @@ function reviewedRunBounds(item2) {
   if (item2.doc.kind !== "test" || item2.error || !isObj3(load3)) return void 0;
   const bounds = {};
   for (const key of ["virtualUsers", "agentCount", "durationSeconds", "iterations"]) {
-    const value2 = load3[key];
-    if (typeof value2 === "number" && Number.isFinite(value2) && value2 > 0) bounds[key] = value2;
+    const value3 = load3[key];
+    if (typeof value3 === "number" && Number.isFinite(value3) && value3 > 0) bounds[key] = value3;
   }
   if (!Object.keys(bounds).length) return void 0;
   const stop = load3["loadStopMode"];
@@ -51873,9 +51946,9 @@ var vs = [
 
 // ../packages/cli/src/core/resources/index.ts
 var RESOURCES = [...testsFiles, ...data2, ...vs, ...runtime, ...ops, ...account, ...browserAi, ...docsSkill, ...runs, ...liveControls, ...diagnostics];
-function findRow(name4, rows = RESOURCES) {
-  if (resolveKind(name4)) return void 0;
-  const n = name4.toLowerCase();
+function findRow(name5, rows = RESOURCES) {
+  if (resolveKind(name5)) return void 0;
+  const n = name5.toLowerCase();
   return rows.find((r) => r.kind === n || r.plural === n || r.aliases?.includes(n));
 }
 
@@ -51893,11 +51966,11 @@ function omit2(o, paths) {
 }
 function uriFor(kind, item2) {
   const id = typeof item2["id"] === "string" ? item2["id"] : void 0;
-  const name4 = typeof item2["name"] === "string" ? item2["name"] : void 0;
+  const name5 = typeof item2["name"] === "string" ? item2["name"] : void 0;
   const ledger = entryFor(kind)?.ledgerId;
   if (id && ledger && "prefix" in ledger && new RegExp(`^${ledger.prefix}-[0-9a-f]{10}$`).test(id)) return formatUri({ kind, id });
-  if (name4 && entryFor(kind)?.naturalKey.join() === "name") return formatUri({ kind, name: name4 });
-  return formatUri({ kind, key: (name4 ?? id ?? "unknown").toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 63) || "unknown" });
+  if (name5 && entryFor(kind)?.naturalKey.join() === "name") return formatUri({ kind, name: name5 });
+  return formatUri({ kind, key: (name5 ?? id ?? "unknown").toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 63) || "unknown" });
 }
 var at2 = (o, path) => path.split(".").reduce((v, k) => v && typeof v === "object" ? v[k] : void 0, o);
 var cell2 = (v) => v === void 0 || v === null ? "" : typeof v === "object" ? JSON.stringify(v) : String(v);
@@ -51930,12 +52003,12 @@ function formatOf(c) {
   if (o !== "table" && o !== "json" && o !== "yaml") throw new ConfigError(`unknown output format '${o}' (table, json or yaml)`);
   return o;
 }
-function targetOf(name4, rows) {
-  const k = resolveKind(name4);
+function targetOf(name5, rows) {
+  const k = resolveKind(name5);
   if (k) return { kind: k.kind };
-  const row2 = findRow(name4, rows);
+  const row2 = findRow(name5, rows);
   if (row2) return { row: row2 };
-  throw new ConfigError(`unknown resource kind '${name4}'`);
+  throw new ConfigError(`unknown resource kind '${name5}'`);
 }
 async function scopeFor(ctx, kind, qualifiers = {}) {
   if (entryFor(kind).scope.owner === "account") return {};
@@ -52069,28 +52142,28 @@ function actionVerbs(rows = RESOURCES) {
 function optionsFor(verb, rows) {
   const out2 = { yes: { type: "boolean" }, data: { type: "string" } };
   for (const r of rowsFor(verb, rows)) {
-    for (const [name4, f] of Object.entries(r.actions[verb].flags ?? {})) {
+    for (const [name5, f] of Object.entries(r.actions[verb].flags ?? {})) {
       const type2 = f.type === "boolean" ? "boolean" : "string";
-      if (out2[name4] && out2[name4].type !== type2) throw new Error(`flag --${name4} of '${verb}' is both a boolean and a value flag`);
-      if (name4 in PLACEMENT_OPTIONS || name4 === "json") throw new Error(`flag --${name4} of '${verb}' collides with a shared flag`);
-      out2[name4] = { type: type2 };
+      if (out2[name5] && out2[name5].type !== type2) throw new Error(`flag --${name5} of '${verb}' is both a boolean and a value flag`);
+      if (name5 in PLACEMENT_OPTIONS || name5 === "json") throw new Error(`flag --${name5} of '${verb}' collides with a shared flag`);
+      out2[name5] = { type: type2 };
     }
   }
   return out2;
 }
-function parseFlag(name4, f, raw) {
+function parseFlag(name5, f, raw) {
   if (raw === void 0) return void 0;
   if (f.type === "boolean") return raw === true;
   const s = String(raw);
   if (f.type === "number") {
-    if (!/^-?\d+$/.test(s)) throw new ConfigError(`--${name4} must be an integer, got '${s}'`);
+    if (!/^-?\d+$/.test(s)) throw new ConfigError(`--${name5} must be an integer, got '${s}'`);
     return Number(s);
   }
   if (f.type === "json") {
     try {
       return JSON.parse(s);
     } catch {
-      throw new ConfigError(`--${name4} must be JSON`);
+      throw new ConfigError(`--${name5} must be JSON`);
     }
   }
   return s;
@@ -52126,15 +52199,15 @@ async function resolveRef(ctx, row2, ref2) {
 function requestOf(def, ctx, flags) {
   const query4 = [];
   const body9 = {};
-  for (const [name4, f] of Object.entries(def.flags ?? {})) {
-    const raw = ctx.values[name4] ?? f.default;
-    const v = parseFlag(name4, f, raw);
+  for (const [name5, f] of Object.entries(def.flags ?? {})) {
+    const raw = ctx.values[name5] ?? f.default;
+    const v = parseFlag(name5, f, raw);
     if (v === void 0) {
-      if (f.required && ctx.values["data"] === void 0) throw new ConfigError(`--${name4} is required`);
+      if (f.required && ctx.values["data"] === void 0) throw new ConfigError(`--${name5} is required`);
       continue;
     }
-    if (f.enum && !f.enum.includes(String(v))) throw new ConfigError(`--${name4} must be one of ${f.enum.join(", ")}`);
-    flags[name4] = raw;
+    if (f.enum && !f.enum.includes(String(v))) throw new ConfigError(`--${name5} must be one of ${f.enum.join(", ")}`);
+    flags[name5] = raw;
     if (f.query) query4.push(`${f.query}=${encodeURIComponent(String(v))}`);
     if (f.body) body9[f.body] = v;
   }
@@ -52145,9 +52218,11 @@ function actionCommand(verb, rows = RESOURCES) {
   const kinds2 = mine.map((r) => r.kind).join("|");
   const flagText = [...new Set(mine.flatMap((r) => Object.keys(r.actions[verb].flags ?? {})))].map((f) => `[--${f}]`).join(" ");
   const dataUsage = mine.every((r) => r.actions[verb].allowData === false) ? "" : "[--data JSON|@file]";
+  const help = [...new Set(mine.map((r) => r.actions[verb].help).filter(Boolean))].join("\n");
   return {
     name: verb,
-    usage: `maxoperf ${verb} <${kinds2}> [name|id] [args...] ${flagText} ${dataUsage} [--yes] [--json]`.replace(/ +/g, " "),
+    usage: `maxoperf ${verb} <${kinds2}> [name|id] [args...] ${flagText} ${dataUsage} [--yes] [--json]`.replace(/ +/g, " ") + (help ? `
+${help}` : ""),
     options: { ...PLACEMENT_OPTIONS, ...optionsFor(verb, rows) },
     async run(ctx) {
       const [kindName, ...rest] = ctx.positionals;
@@ -52158,6 +52233,9 @@ function actionCommand(verb, rows = RESOURCES) {
       const want = (def.noRef ? 0 : 1) + (def.args?.length ?? 0);
       if (rest.length !== want) throw new ConfigError(`maxoperf ${verb} ${row2.kind} needs ${[...def.noRef ? [] : ["<name|id>"], ...(def.args ?? []).map((a) => `<${a}>`)].join(" ") || "no arguments"}`);
       if (def.allowData === false && ctx.str("data") !== void 0) throw new ConfigError(`${verb} ${row2.kind} does not accept --data`);
+      const warning2 = def.warn?.(ctx.values);
+      if (warning2) ctx.err(`${warning2}
+`);
       if (def.destructive && !ctx.flag("yes")) return ctx.fail(2, `${verb} is destructive: pass --yes to ${verb} ${row2.kind} ${rest.join(" ")}`.trim());
       const vars2 = {};
       const refArgs = def.noRef ? rest : rest.slice(1);
@@ -52201,8 +52279,10 @@ function actionCommand(verb, rows = RESOURCES) {
       const shown = data3 && typeof data3 === "object" && !Array.isArray(data3) && !def.secret ? omit2(data3, row2.sensitive ?? []) : data3;
       const doc = { schemaVersion: OUTPUT_SCHEMA_VERSION, command: verb, exitCode, kind: row2.kind, result: shown ?? null };
       const output = ctx.flag("json") ? JSON.stringify(doc, null, 2) : shown === void 0 || shown === null && !def.showNull ? `${verb} ${row2.kind} ok` : JSON.stringify(shown, null, 2);
+      const note = ctx.flag("json") ? void 0 : def.note?.(shown);
       ctx.out(ctx.scrubbed(`${output}
-`));
+${note ? `${note}
+` : ""}`));
       return exitCode;
     }
   };
@@ -52323,13 +52403,13 @@ function envParams(ctx) {
   const known = /* @__PURE__ */ new Set([ACCOUNT_INPUT]);
   for (const key of CI_PARAM_KEYS) {
     if (key === "schemaVersion") continue;
-    const name4 = envName(key);
-    known.add(name4);
-    const value2 = ctx.env[name4];
-    if (value2) params[key] = BOOLEAN_KEYS.has(key) && (value2 === "1" || value2 === "0") ? String(value2 === "1") : value2;
+    const name5 = envName(key);
+    known.add(name5);
+    const value3 = ctx.env[name5];
+    if (value3) params[key] = BOOLEAN_KEYS.has(key) && (value3 === "1" || value3 === "0") ? String(value3 === "1") : value3;
   }
-  for (const [name4, value2] of Object.entries(ctx.env)) {
-    if (value2 && name4.startsWith("MAXOPERF_INPUT_") && !known.has(name4)) ctx.err(ctx.scrubbed(`warning: ci: unknown variable '${name4}' ignored
+  for (const [name5, value3] of Object.entries(ctx.env)) {
+    if (value3 && name5.startsWith("MAXOPERF_INPUT_") && !known.has(name5)) ctx.err(ctx.scrubbed(`warning: ci: unknown variable '${name5}' ignored
 `));
   }
   return params;
@@ -52470,10 +52550,10 @@ var ci = {
 };
 
 // ../packages/cli/src/core/run-comparison.ts
-var object2 = (value2) => value2 && typeof value2 === "object" && !Array.isArray(value2) ? value2 : {};
-var text3 = (value2) => typeof value2 === "string" && value2.trim() ? value2 : void 0;
-var finite = (value2) => typeof value2 === "number" && Number.isFinite(value2) ? value2 : void 0;
-var canonical2 = (value2) => JSON.stringify(value2, (_key, v) => {
+var object2 = (value3) => value3 && typeof value3 === "object" && !Array.isArray(value3) ? value3 : {};
+var text3 = (value3) => typeof value3 === "string" && value3.trim() ? value3 : void 0;
+var finite = (value3) => typeof value3 === "number" && Number.isFinite(value3) ? value3 : void 0;
+var canonical2 = (value3) => JSON.stringify(value3, (_key, v) => {
   if (v && typeof v === "object" && !Array.isArray(v)) return Object.fromEntries(Object.entries(v).sort(([a], [b]) => a.localeCompare(b)));
   return v;
 });
@@ -52786,17 +52866,17 @@ var download = {
     const c = await prepare({ ...ctx.engine(), useLedger: false });
     const presign = (await c.client.request("GET", `/v1/tests/${encodeURIComponent(id)}/files/${encodeURIComponent(fileId)}/download`)).data ?? {};
     if (!presign.url) throw new ApiError("the download route returned no url", 502);
-    const name4 = (0, import_node_path11.basename)(presign.filename ?? fileId);
+    const name5 = (0, import_node_path11.basename)(presign.filename ?? fileId);
     const dir = (0, import_node_path11.resolve)(rootOf(ctx), ctx.str("out") ?? ".");
-    const dest = (0, import_node_path11.join)(dir, name4);
+    const dest = (0, import_node_path11.join)(dir, name5);
     if ((0, import_node_fs7.existsSync)(dest) && !ctx.flag("force")) return ctx.fail(2, `${dest} exists: pass --force to overwrite`);
     let res;
     try {
       res = await c.client.fetchImpl(presign.url);
     } catch {
-      throw new ApiError(`download of '${name4}' failed: the presigned request could not be sent`, 0);
+      throw new ApiError(`download of '${name5}' failed: the presigned request could not be sent`, 0);
     }
-    if (!res.ok) throw new ApiError(`download of '${name4}' failed: storage returned HTTP ${res.status}`, 502);
+    if (!res.ok) throw new ApiError(`download of '${name5}' failed: storage returned HTTP ${res.status}`, 502);
     const bytes = Buffer.from(await res.arrayBuffer());
     (0, import_node_fs7.mkdirSync)(dir, { recursive: true });
     (0, import_node_fs7.writeFileSync)(dest, bytes);
@@ -52859,9 +52939,9 @@ function nest(path, leaf) {
   const segs2 = path.split(".");
   const build = (i) => {
     const arr2 = segs2[i].endsWith("[]");
-    const name4 = arr2 ? segs2[i].slice(0, -2) : segs2[i];
+    const name5 = arr2 ? segs2[i].slice(0, -2) : segs2[i];
     const inner = i === segs2.length - 1 ? leaf : { type: "object", properties: build(i + 1) };
-    return { [name4]: arr2 ? { type: "array", items: inner } : inner };
+    return { [name5]: arr2 ? { type: "array", items: inner } : inner };
   };
   return build(0);
 }
@@ -52926,15 +53006,15 @@ ${s.snippet}
 // ../packages/cli/src/commands/inspect-dependencies.ts
 var DEPENDENCY_KINDS2 = /* @__PURE__ */ new Set(["secret", "config", "dataset", "data", "data-entity", "virtual-service", "browser-fleet", "tunnel"]);
 var kindOf = (kind) => kind.replaceAll("_", "-");
-function fromCloud(value2) {
-  if (!isObj3(value2) || typeof value2.kind !== "string" || typeof value2.name !== "string") return void 0;
-  const kind = kindOf(value2.kind);
+function fromCloud(value3) {
+  if (!isObj3(value3) || typeof value3.kind !== "string" || typeof value3.name !== "string") return void 0;
+  const kind = kindOf(value3.kind);
   if (!DEPENDENCY_KINDS2.has(kind)) return void 0;
   return {
     kind,
-    name: value2.name,
-    entityId: typeof value2.entityId === "string" ? value2.entityId : void 0,
-    envNames: Array.isArray(value2.envNames) ? value2.envNames.filter((name4) => typeof name4 === "string") : [],
+    name: value3.name,
+    entityId: typeof value3.entityId === "string" ? value3.entityId : void 0,
+    envNames: Array.isArray(value3.envNames) ? value3.envNames.filter((name5) => typeof name5 === "string") : [],
     status: "resolved"
   };
 }
@@ -52951,10 +53031,10 @@ function fromSource(test, items, access) {
     const list4 = test.doc.spec[kind === "secret" ? "secrets" : "config"];
     if (!Array.isArray(list4)) return [];
     return list4.flatMap((entry22) => {
-      const name4 = isObj3(entry22) ? entry22[kind] : entry22;
-      if (typeof name4 !== "string" || name4.startsWith("maxoperf://")) return [];
+      const name5 = isObj3(entry22) ? entry22[kind] : entry22;
+      if (typeof name5 !== "string" || name5.startsWith("maxoperf://")) return [];
       const envNames = isObj3(entry22) && typeof entry22.envName === "string" ? [entry22.envName] : [];
-      return [{ kind, name: name4, envNames, status: access, path: test.doc.path }];
+      return [{ kind, name: name5, envNames, status: access, path: test.doc.path }];
     });
   });
   return [...uriBindings, ...namedBindings];
@@ -53220,7 +53300,7 @@ function requestedLocation(ctx) {
   const json3 = ctx.str("location-plan");
   const managed = ctx.str("managed-location");
   const byoc = ctx.str("private-datacenter");
-  if ([json3, managed, byoc].filter((value2) => value2 !== void 0).length !== 1) {
+  if ([json3, managed, byoc].filter((value3) => value3 !== void 0).length !== 1) {
     throw new ConfigError("Choose one location using --location-plan, --managed-location, or --private-datacenter");
   }
   if (managed !== void 0) {
@@ -53234,8 +53314,8 @@ function requestedLocation(ctx) {
     return { rows: [{ kind: "byoc", privateDatacenterId: byoc, runnerCount: 1, weight: 1 }] };
   }
   try {
-    const value2 = JSON.parse(json3 ?? "null");
-    if (value2 && typeof value2 === "object" && !Array.isArray(value2)) return value2;
+    const value3 = JSON.parse(json3 ?? "null");
+    if (value3 && typeof value3 === "object" && !Array.isArray(value3)) return value3;
   } catch {
   }
   throw new ConfigError("--location-plan requires a JSON location plan");
@@ -53266,8 +53346,8 @@ var recordingYaml = {
     const bindings2 = /* @__PURE__ */ new Set();
     const requests = data3.model.requests.map((request) => {
       const headers = request.headers ?? [];
-      for (const { value: value2 } of headers) {
-        if (value2.kind === "secret" && value2.envName) bindings2.add(value2.envName);
+      for (const { value: value3 } of headers) {
+        if (value3.kind === "secret" && value3.envName) bindings2.add(value3.envName);
       }
       return { ...request, headers };
     });
@@ -53311,7 +53391,7 @@ var esc2 = (s) => s.replace(FORBIDDEN, "").replace(/[&<>"'\n\r\t]/g, (c) => ENTI
 var messageElement = (tag, message) => `<${tag} message="${esc2(message)}">${esc2(message)}</${tag}>`;
 function renderJunit(results, noWait) {
   const suites = results.map((r) => {
-    const name4 = r.name ?? r.file;
+    const name5 = r.name ?? r.file;
     const cases = r.criteria.map((c) => ({
       name: c.label,
       child: c.status === "breached" ? `<failure message="${esc2(`observed ${c.observedValue ?? "-"}, threshold ${c.threshold ?? "-"}`)}">${esc2(r.reportUrl ?? "")}</failure>` : ""
@@ -53320,9 +53400,9 @@ function renderJunit(results, noWait) {
     cases.push({ name: "run verdict", child: verdict });
     const count2 = (tag) => cases.filter((c) => c.child.startsWith(`<${tag}`)).length;
     return [
-      `  <testsuite name="${esc2(name4)}" tests="${cases.length}" failures="${count2("failure")}" errors="${count2("error")}" skipped="${count2("skipped")}">`,
+      `  <testsuite name="${esc2(name5)}" tests="${cases.length}" failures="${count2("failure")}" errors="${count2("error")}" skipped="${count2("skipped")}">`,
       ...cases.map((c) => {
-        const open2 = `    <testcase classname="${esc2(`maxoperf.${name4}`)}" name="${esc2(c.name)}"`;
+        const open2 = `    <testcase classname="${esc2(`maxoperf.${name5}`)}" name="${esc2(c.name)}"`;
         return c.child ? `${open2}>
       ${c.child}
     </testcase>` : `${open2}/>`;
@@ -53697,7 +53777,7 @@ var validate = {
 // ../packages/cli/src/commands/vercel.ts
 var REQUIRED = ["project-id", "repository", "sha"];
 var idempotency = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-var options = Object.fromEntries([...REQUIRED, "deployment-id", "url", "test-id", "idempotency-key", "cursor"].map((name4) => [name4, { type: "string" }]));
+var options = Object.fromEntries([...REQUIRED, "deployment-id", "url", "test-id", "idempotency-key", "cursor"].map((name5) => [name5, { type: "string" }]));
 var vercel = {
   name: "vercel",
   usage: "maxoperf vercel projects [--cursor N] | preview --project-id ID --repository OWNER/REPO --sha SHA | run --project-id ID --repository OWNER/REPO --sha SHA --deployment-id ID --url URL --test-id ID --idempotency-key UUID [--target N] [--account A] [--workspace W] [--project P] [--json]",
@@ -53763,7 +53843,7 @@ var vercel = {
 
 // ../packages/cli/src/commands/registry.ts
 var COMMANDS2 = [vercel, apply, plan, validate, schema16, init, pull, exportCmd, describe, run, ci, compareRun, recordingYaml, inspectDependencies, runEvidence, get5, del, api, upload, download, whoami, docs, skill, ...ACTION_COMMANDS];
-var findCommand = (name4, commands = COMMANDS2) => commands.find((c) => c.name === name4 || c.aliases?.includes(name4));
+var findCommand = (name5, commands = COMMANDS2) => commands.find((c) => c.name === name5 || c.aliases?.includes(name5));
 
 // ../packages/cli/src/cli.ts
 var ENV_HELP = `Env: MAXOPERF_API_KEY (required) MAXOPERF_ACCOUNT_ID (required) MAXOPERF_PROJECT_ID MAXOPERF_WORKSPACE_ID MAXOPERF_API_BASE
@@ -53804,12 +53884,12 @@ ${usageOf(commands)}`);
     return 0;
   }
   if (mod.needsApi !== false && (!env.MAXOPERF_API_KEY || !env.MAXOPERF_ACCOUNT_ID)) return fail2(2, "MAXOPERF_API_KEY and MAXOPERF_ACCOUNT_ID are required");
-  const list4 = (name4) => {
-    const v = values[name4];
+  const list4 = (name5) => {
+    const v = values[name5];
     return Array.isArray(v) ? v : typeof v === "string" ? [v] : [];
   };
-  const str7 = (name4) => {
-    const v = values[name4];
+  const str7 = (name5) => {
+    const v = values[name5];
     return typeof v === "string" && v !== "" ? v : void 0;
   };
   const ctx = {
