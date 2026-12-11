@@ -280,8 +280,8 @@ var require_proxy = __commonJS({
       return hostLower === "localhost" || hostLower.startsWith("127.") || hostLower.startsWith("[::1]") || hostLower.startsWith("[0:0:0:0:0:0:0:1]");
     }
     var DecodedURL = class extends URL {
-      constructor(url2, base4) {
-        super(url2, base4);
+      constructor(url2, base5) {
+        super(url2, base5);
         this._decodedUsername = decodeURIComponent(super.username);
         this._decodedPassword = decodeURIComponent(super.password);
       }
@@ -5125,20 +5125,20 @@ var require_formdata = __commonJS({
         name5 = webidl.converters.USVString(name5);
         value3 = isBlobLike(value3) ? webidl.converters.Blob(value3, { strict: false }) : webidl.converters.USVString(value3);
         filename = arguments.length === 3 ? webidl.converters.USVString(filename) : void 0;
-        const entry22 = makeEntry(name5, value3, filename);
-        this[kState].push(entry22);
+        const entry23 = makeEntry(name5, value3, filename);
+        this[kState].push(entry23);
       }
       delete(name5) {
         webidl.brandCheck(this, _FormData);
         webidl.argumentLengthCheck(arguments, 1, { header: "FormData.delete" });
         name5 = webidl.converters.USVString(name5);
-        this[kState] = this[kState].filter((entry22) => entry22.name !== name5);
+        this[kState] = this[kState].filter((entry23) => entry23.name !== name5);
       }
       get(name5) {
         webidl.brandCheck(this, _FormData);
         webidl.argumentLengthCheck(arguments, 1, { header: "FormData.get" });
         name5 = webidl.converters.USVString(name5);
-        const idx = this[kState].findIndex((entry22) => entry22.name === name5);
+        const idx = this[kState].findIndex((entry23) => entry23.name === name5);
         if (idx === -1) {
           return null;
         }
@@ -5148,13 +5148,13 @@ var require_formdata = __commonJS({
         webidl.brandCheck(this, _FormData);
         webidl.argumentLengthCheck(arguments, 1, { header: "FormData.getAll" });
         name5 = webidl.converters.USVString(name5);
-        return this[kState].filter((entry22) => entry22.name === name5).map((entry22) => entry22.value);
+        return this[kState].filter((entry23) => entry23.name === name5).map((entry23) => entry23.value);
       }
       has(name5) {
         webidl.brandCheck(this, _FormData);
         webidl.argumentLengthCheck(arguments, 1, { header: "FormData.has" });
         name5 = webidl.converters.USVString(name5);
-        return this[kState].findIndex((entry22) => entry22.name === name5) !== -1;
+        return this[kState].findIndex((entry23) => entry23.name === name5) !== -1;
       }
       set(name5, value3, filename = void 0) {
         webidl.brandCheck(this, _FormData);
@@ -5167,16 +5167,16 @@ var require_formdata = __commonJS({
         name5 = webidl.converters.USVString(name5);
         value3 = isBlobLike(value3) ? webidl.converters.Blob(value3, { strict: false }) : webidl.converters.USVString(value3);
         filename = arguments.length === 3 ? toUSVString(filename) : void 0;
-        const entry22 = makeEntry(name5, value3, filename);
-        const idx = this[kState].findIndex((entry23) => entry23.name === name5);
+        const entry23 = makeEntry(name5, value3, filename);
+        const idx = this[kState].findIndex((entry24) => entry24.name === name5);
         if (idx !== -1) {
           this[kState] = [
             ...this[kState].slice(0, idx),
-            entry22,
-            ...this[kState].slice(idx + 1).filter((entry23) => entry23.name !== name5)
+            entry23,
+            ...this[kState].slice(idx + 1).filter((entry24) => entry24.name !== name5)
           ];
         } else {
-          this[kState].push(entry22);
+          this[kState].push(entry23);
         }
       }
       entries() {
@@ -20718,10 +20718,10 @@ var require_strnum = __commonJS({
       }
       return numStr;
     }
-    function parse_int(numStr, base4) {
-      if (parseInt) return parseInt(numStr, base4);
-      else if (Number.parseInt) return Number.parseInt(numStr, base4);
-      else if (window && window.parseInt) return window.parseInt(numStr, base4);
+    function parse_int(numStr, base5) {
+      if (parseInt) return parseInt(numStr, base5);
+      else if (Number.parseInt) return Number.parseInt(numStr, base5);
+      else if (window && window.parseInt) return window.parseInt(numStr, base5);
       else throw new Error("parseInt, Number.parseInt, window.parseInt are not supported");
     }
     module2.exports = toNumber;
@@ -21338,8 +21338,8 @@ var require_OrderedObjParser = __commonJS({
         }
       }
     }
-    function fromCodePoint(str7, base4, prefix) {
-      const codePoint = Number.parseInt(str7, base4);
+    function fromCodePoint(str7, base5, prefix) {
+      const codePoint = Number.parseInt(str7, base5);
       if (codePoint >= 0 && codePoint <= 1114111) {
         return String.fromCodePoint(codePoint);
       } else {
@@ -22508,11 +22508,11 @@ var githubCall = (f, token) => (url2, method, body9) => f(url2, {
   ...body9 ? { body: JSON.stringify(body9) } : {}
 });
 async function upsertStickyComment(a) {
-  const base4 = `${a.apiUrl ?? process.env.GITHUB_API_URL ?? "https://api.github.com"}/repos/${a.repo}/issues`;
+  const base5 = `${a.apiUrl ?? process.env.GITHUB_API_URL ?? "https://api.github.com"}/repos/${a.repo}/issues`;
   return upsert({
     call: githubCall(a.fetchImpl ?? fetch, a.token),
-    list: `${base4}/${a.prNumber}/comments`,
-    item: (id) => `${base4}/comments/${id}`,
+    list: `${base5}/${a.prNumber}/comments`,
+    item: (id) => `${base5}/comments/${id}`,
     updateMethod: "PATCH",
     marker: a.marker,
     body: a.body,
@@ -23465,9 +23465,9 @@ function stringifyPrimitive(value3) {
     return `"${value3}"`;
   return `${value3}`;
 }
-function optionalKeys(shape8) {
-  return Object.keys(shape8).filter((k) => {
-    return shape8[k]._zod.optin === "optional" && shape8[k]._zod.optout === "optional";
+function optionalKeys(shape9) {
+  return Object.keys(shape9).filter((k) => {
+    return shape9[k]._zod.optin === "optional" && shape9[k]._zod.optout === "optional";
   });
 }
 var NUMBER_FORMAT_RANGES = {
@@ -23481,9 +23481,9 @@ var BIGINT_FORMAT_RANGES = {
   int64: [/* @__PURE__ */ BigInt("-9223372036854775808"), /* @__PURE__ */ BigInt("9223372036854775807")],
   uint64: [/* @__PURE__ */ BigInt(0), /* @__PURE__ */ BigInt("18446744073709551615")]
 };
-function pick(schema17, mask) {
+function pick(schema18, mask) {
   const newShape = {};
-  const currDef = schema17._zod.def;
+  const currDef = schema18._zod.def;
   for (const key in mask) {
     if (!(key in currDef.shape)) {
       throw new Error(`Unrecognized key: "${key}"`);
@@ -23492,15 +23492,15 @@ function pick(schema17, mask) {
       continue;
     newShape[key] = currDef.shape[key];
   }
-  return clone(schema17, {
-    ...schema17._zod.def,
+  return clone(schema18, {
+    ...schema18._zod.def,
     shape: newShape,
     checks: []
   });
 }
-function omit(schema17, mask) {
-  const newShape = { ...schema17._zod.def.shape };
-  const currDef = schema17._zod.def;
+function omit(schema18, mask) {
+  const newShape = { ...schema18._zod.def.shape };
+  const currDef = schema18._zod.def;
   for (const key in mask) {
     if (!(key in currDef.shape)) {
       throw new Error(`Unrecognized key: "${key}"`);
@@ -23509,27 +23509,27 @@ function omit(schema17, mask) {
       continue;
     delete newShape[key];
   }
-  return clone(schema17, {
-    ...schema17._zod.def,
+  return clone(schema18, {
+    ...schema18._zod.def,
     shape: newShape,
     checks: []
   });
 }
-function extend(schema17, shape8) {
-  if (!isPlainObject(shape8)) {
+function extend(schema18, shape9) {
+  if (!isPlainObject(shape9)) {
     throw new Error("Invalid input to extend: expected a plain object");
   }
   const def = {
-    ...schema17._zod.def,
+    ...schema18._zod.def,
     get shape() {
-      const _shape = { ...schema17._zod.def.shape, ...shape8 };
+      const _shape = { ...schema18._zod.def.shape, ...shape9 };
       assignProp(this, "shape", _shape);
       return _shape;
     },
     checks: []
     // delete existing checks
   };
-  return clone(schema17, def);
+  return clone(schema18, def);
 }
 function merge(a, b) {
   return clone(a, {
@@ -23544,9 +23544,9 @@ function merge(a, b) {
     // delete existing checks
   });
 }
-function partial(Class2, schema17, mask) {
-  const oldShape = schema17._zod.def.shape;
-  const shape8 = { ...oldShape };
+function partial(Class2, schema18, mask) {
+  const oldShape = schema18._zod.def.shape;
+  const shape9 = { ...oldShape };
   if (mask) {
     for (const key in mask) {
       if (!(key in oldShape)) {
@@ -23554,51 +23554,51 @@ function partial(Class2, schema17, mask) {
       }
       if (!mask[key])
         continue;
-      shape8[key] = Class2 ? new Class2({
+      shape9[key] = Class2 ? new Class2({
         type: "optional",
         innerType: oldShape[key]
       }) : oldShape[key];
     }
   } else {
     for (const key in oldShape) {
-      shape8[key] = Class2 ? new Class2({
+      shape9[key] = Class2 ? new Class2({
         type: "optional",
         innerType: oldShape[key]
       }) : oldShape[key];
     }
   }
-  return clone(schema17, {
-    ...schema17._zod.def,
-    shape: shape8,
+  return clone(schema18, {
+    ...schema18._zod.def,
+    shape: shape9,
     checks: []
   });
 }
-function required(Class2, schema17, mask) {
-  const oldShape = schema17._zod.def.shape;
-  const shape8 = { ...oldShape };
+function required(Class2, schema18, mask) {
+  const oldShape = schema18._zod.def.shape;
+  const shape9 = { ...oldShape };
   if (mask) {
     for (const key in mask) {
-      if (!(key in shape8)) {
+      if (!(key in shape9)) {
         throw new Error(`Unrecognized key: "${key}"`);
       }
       if (!mask[key])
         continue;
-      shape8[key] = new Class2({
+      shape9[key] = new Class2({
         type: "nonoptional",
         innerType: oldShape[key]
       });
     }
   } else {
     for (const key in oldShape) {
-      shape8[key] = new Class2({
+      shape9[key] = new Class2({
         type: "nonoptional",
         innerType: oldShape[key]
       });
     }
   }
-  return clone(schema17, {
-    ...schema17._zod.def,
-    shape: shape8,
+  return clone(schema18, {
+    ...schema18._zod.def,
+    shape: shape9,
     // optional: [],
     checks: []
   });
@@ -23820,9 +23820,9 @@ function prettifyError(error40) {
 }
 
 // ../node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/core/parse.js
-var _parse = (_Err) => (schema17, value3, _ctx, _params) => {
+var _parse = (_Err) => (schema18, value3, _ctx, _params) => {
   const ctx = _ctx ? Object.assign(_ctx, { async: false }) : { async: false };
-  const result = schema17._zod.run({ value: value3, issues: [] }, ctx);
+  const result = schema18._zod.run({ value: value3, issues: [] }, ctx);
   if (result instanceof Promise) {
     throw new $ZodAsyncError();
   }
@@ -23834,9 +23834,9 @@ var _parse = (_Err) => (schema17, value3, _ctx, _params) => {
   return result.value;
 };
 var parse = /* @__PURE__ */ _parse($ZodRealError);
-var _parseAsync = (_Err) => async (schema17, value3, _ctx, params) => {
+var _parseAsync = (_Err) => async (schema18, value3, _ctx, params) => {
   const ctx = _ctx ? Object.assign(_ctx, { async: true }) : { async: true };
-  let result = schema17._zod.run({ value: value3, issues: [] }, ctx);
+  let result = schema18._zod.run({ value: value3, issues: [] }, ctx);
   if (result instanceof Promise)
     result = await result;
   if (result.issues.length) {
@@ -23847,9 +23847,9 @@ var _parseAsync = (_Err) => async (schema17, value3, _ctx, params) => {
   return result.value;
 };
 var parseAsync = /* @__PURE__ */ _parseAsync($ZodRealError);
-var _safeParse = (_Err) => (schema17, value3, _ctx) => {
+var _safeParse = (_Err) => (schema18, value3, _ctx) => {
   const ctx = _ctx ? { ..._ctx, async: false } : { async: false };
-  const result = schema17._zod.run({ value: value3, issues: [] }, ctx);
+  const result = schema18._zod.run({ value: value3, issues: [] }, ctx);
   if (result instanceof Promise) {
     throw new $ZodAsyncError();
   }
@@ -23859,9 +23859,9 @@ var _safeParse = (_Err) => (schema17, value3, _ctx) => {
   } : { success: true, data: result.value };
 };
 var safeParse = /* @__PURE__ */ _safeParse($ZodRealError);
-var _safeParseAsync = (_Err) => async (schema17, value3, _ctx) => {
+var _safeParseAsync = (_Err) => async (schema18, value3, _ctx) => {
   const ctx = _ctx ? Object.assign(_ctx, { async: true }) : { async: true };
-  let result = schema17._zod.run({ value: value3, issues: [] }, ctx);
+  let result = schema18._zod.run({ value: value3, issues: [] }, ctx);
   if (result instanceof Promise)
     result = await result;
   return result.issues.length ? {
@@ -25228,10 +25228,10 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
     };
   });
   defineLazy(inst._zod, "propValues", () => {
-    const shape8 = def.shape;
+    const shape9 = def.shape;
     const propValues = {};
-    for (const key in shape8) {
-      const field = shape8[key]._zod;
+    for (const key in shape9) {
+      const field = shape9[key]._zod;
       if (field.values) {
         propValues[key] ?? (propValues[key] = /* @__PURE__ */ new Set());
         for (const v of field.values)
@@ -25240,7 +25240,7 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
     }
     return propValues;
   });
-  const generateFastpass = (shape8) => {
+  const generateFastpass = (shape9) => {
     const doc = new Doc(["shape", "payload", "ctx"]);
     const normalized = _normalized.value;
     const parseStr = (key) => {
@@ -25293,7 +25293,7 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
     doc.write(`payload.value = newResult;`);
     doc.write(`return payload;`);
     const fn = doc.compile();
-    return (payload, ctx) => fn(shape8, payload, ctx);
+    return (payload, ctx) => fn(shape9, payload, ctx);
   };
   let fastpass;
   const isObject3 = isObject;
@@ -25321,9 +25321,9 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
       payload = fastpass(payload, ctx);
     } else {
       payload.value = {};
-      const shape8 = value3.shape;
+      const shape9 = value3.shape;
       for (const key of value3.keys) {
-        const el = shape8[key];
+        const el = shape9[key];
         const r = el._zod.run({ value: input[key], issues: [] }, ctx);
         const isOptional = el._zod.optin === "optional" && el._zod.optout === "optional";
         if (r instanceof Promise) {
@@ -30965,14 +30965,14 @@ var $ZodRegistry = class {
     this._map = /* @__PURE__ */ new Map();
     this._idmap = /* @__PURE__ */ new Map();
   }
-  add(schema17, ..._meta) {
+  add(schema18, ..._meta) {
     const meta = _meta[0];
-    this._map.set(schema17, meta);
+    this._map.set(schema18, meta);
     if (meta && typeof meta === "object" && "id" in meta) {
       if (this._idmap.has(meta.id)) {
         throw new Error(`ID ${meta.id} already exists in the registry`);
       }
-      this._idmap.set(meta.id, schema17);
+      this._idmap.set(meta.id, schema18);
     }
     return this;
   }
@@ -30981,25 +30981,25 @@ var $ZodRegistry = class {
     this._idmap = /* @__PURE__ */ new Map();
     return this;
   }
-  remove(schema17) {
-    const meta = this._map.get(schema17);
+  remove(schema18) {
+    const meta = this._map.get(schema18);
     if (meta && typeof meta === "object" && "id" in meta) {
       this._idmap.delete(meta.id);
     }
-    this._map.delete(schema17);
+    this._map.delete(schema18);
     return this;
   }
-  get(schema17) {
-    const p = schema17._zod.parent;
+  get(schema18) {
+    const p = schema18._zod.parent;
     if (p) {
       const pm = { ...this.get(p) ?? {} };
       delete pm.id;
-      return { ...pm, ...this._map.get(schema17) };
+      return { ...pm, ...this._map.get(schema18) };
     }
-    return this._map.get(schema17);
+    return this._map.get(schema18);
   }
-  has(schema17) {
-    return this._map.has(schema17);
+  has(schema18) {
+    return this._map.has(schema18);
   }
 };
 function registry() {
@@ -31568,11 +31568,11 @@ function _endsWith(suffix, params) {
     suffix
   });
 }
-function _property(property, schema17, params) {
+function _property(property, schema18, params) {
   return new $ZodCheckProperty({
     check: "property",
     property,
-    schema: schema17,
+    schema: schema18,
     ...normalizeParams(params)
   });
 }
@@ -31777,22 +31777,22 @@ function _promise(Class2, innerType) {
 function _custom(Class2, fn, _params) {
   const norm2 = normalizeParams(_params);
   norm2.abort ?? (norm2.abort = true);
-  const schema17 = new Class2({
+  const schema18 = new Class2({
     type: "custom",
     check: "custom",
     fn,
     ...norm2
   });
-  return schema17;
+  return schema18;
 }
 function _refine(Class2, fn, _params) {
-  const schema17 = new Class2({
+  const schema18 = new Class2({
     type: "custom",
     check: "custom",
     fn,
     ...normalizeParams(_params)
   });
-  return schema17;
+  return schema18;
 }
 function _stringbool(Classes, _params) {
   const params = normalizeParams(_params);
@@ -31947,9 +31947,9 @@ var JSONSchemaGenerator = class {
     this.io = params?.io ?? "output";
     this.seen = /* @__PURE__ */ new Map();
   }
-  process(schema17, _params = { path: [], schemaPath: [] }) {
+  process(schema18, _params = { path: [], schemaPath: [] }) {
     var _a;
-    const def = schema17._zod.def;
+    const def = schema18._zod.def;
     const formatMap = {
       guid: "uuid",
       url: "uri",
@@ -31958,27 +31958,27 @@ var JSONSchemaGenerator = class {
       regex: ""
       // do not set
     };
-    const seen = this.seen.get(schema17);
+    const seen = this.seen.get(schema18);
     if (seen) {
       seen.count++;
-      const isCycle = _params.schemaPath.includes(schema17);
+      const isCycle = _params.schemaPath.includes(schema18);
       if (isCycle) {
         seen.cycle = _params.path;
       }
       return seen.schema;
     }
     const result = { schema: {}, count: 1, cycle: void 0, path: _params.path };
-    this.seen.set(schema17, result);
-    const overrideSchema = schema17._zod.toJSONSchema?.();
+    this.seen.set(schema18, result);
+    const overrideSchema = schema18._zod.toJSONSchema?.();
     if (overrideSchema) {
       result.schema = overrideSchema;
     } else {
       const params = {
         ..._params,
-        schemaPath: [..._params.schemaPath, schema17],
+        schemaPath: [..._params.schemaPath, schema18],
         path: _params.path
       };
-      const parent = schema17._zod.parent;
+      const parent = schema18._zod.parent;
       if (parent) {
         result.ref = parent;
         this.process(parent, params);
@@ -31989,7 +31989,7 @@ var JSONSchemaGenerator = class {
           case "string": {
             const json3 = _json;
             json3.type = "string";
-            const { minimum, maximum, format, patterns, contentEncoding } = schema17._zod.bag;
+            const { minimum, maximum, format, patterns, contentEncoding } = schema18._zod.bag;
             if (typeof minimum === "number")
               json3.minLength = minimum;
             if (typeof maximum === "number")
@@ -32018,7 +32018,7 @@ var JSONSchemaGenerator = class {
           }
           case "number": {
             const json3 = _json;
-            const { minimum, maximum, format, multipleOf, exclusiveMaximum, exclusiveMinimum } = schema17._zod.bag;
+            const { minimum, maximum, format, multipleOf, exclusiveMaximum, exclusiveMinimum } = schema18._zod.bag;
             if (typeof format === "string" && format.includes("int"))
               json3.type = "integer";
             else
@@ -32100,7 +32100,7 @@ var JSONSchemaGenerator = class {
           }
           case "array": {
             const json3 = _json;
-            const { minimum, maximum } = schema17._zod.bag;
+            const { minimum, maximum } = schema18._zod.bag;
             if (typeof minimum === "number")
               json3.minItems = minimum;
             if (typeof maximum === "number")
@@ -32113,14 +32113,14 @@ var JSONSchemaGenerator = class {
             const json3 = _json;
             json3.type = "object";
             json3.properties = {};
-            const shape8 = def.shape;
-            for (const key in shape8) {
-              json3.properties[key] = this.process(shape8[key], {
+            const shape9 = def.shape;
+            for (const key in shape9) {
+              json3.properties[key] = this.process(shape9[key], {
                 ...params,
                 path: [...params.path, "properties", key]
               });
             }
-            const allKeys = new Set(Object.keys(shape8));
+            const allKeys = new Set(Object.keys(shape9));
             const requiredKeys = new Set([...allKeys].filter((key) => {
               const v = def.shape[key]._zod;
               if (this.io === "input") {
@@ -32197,7 +32197,7 @@ var JSONSchemaGenerator = class {
                 path: [...params.path, "items"]
               });
             }
-            const { minimum, maximum } = schema17._zod.bag;
+            const { minimum, maximum } = schema18._zod.bag;
             if (typeof minimum === "number")
               json3.minItems = minimum;
             if (typeof maximum === "number")
@@ -32280,7 +32280,7 @@ var JSONSchemaGenerator = class {
               format: "binary",
               contentEncoding: "binary"
             };
-            const { minimum, maximum, mime } = schema17._zod.bag;
+            const { minimum, maximum, mime } = schema18._zod.bag;
             if (minimum !== void 0)
               file3.minLength = minimum;
             if (maximum !== void 0)
@@ -32354,7 +32354,7 @@ var JSONSchemaGenerator = class {
           }
           case "template_literal": {
             const json3 = _json;
-            const pattern = schema17._zod.pattern;
+            const pattern = schema18._zod.pattern;
             if (!pattern)
               throw new Error("Pattern not found in template literal");
             json3.type = "string";
@@ -32385,7 +32385,7 @@ var JSONSchemaGenerator = class {
             break;
           }
           case "lazy": {
-            const innerType = schema17._zod.innerType;
+            const innerType = schema18._zod.innerType;
             this.process(innerType, params);
             result.ref = innerType;
             break;
@@ -32402,20 +32402,20 @@ var JSONSchemaGenerator = class {
         }
       }
     }
-    const meta = this.metadataRegistry.get(schema17);
+    const meta = this.metadataRegistry.get(schema18);
     if (meta)
       Object.assign(result.schema, meta);
-    if (this.io === "input" && isTransforming(schema17)) {
+    if (this.io === "input" && isTransforming(schema18)) {
       delete result.schema.examples;
       delete result.schema.default;
     }
     if (this.io === "input" && result.schema._prefault)
       (_a = result.schema).default ?? (_a.default = result.schema._prefault);
     delete result.schema._prefault;
-    const _result = this.seen.get(schema17);
+    const _result = this.seen.get(schema18);
     return _result.schema;
   }
-  emit(schema17, _params) {
+  emit(schema18, _params) {
     const params = {
       cycles: _params?.cycles ?? "ref",
       reused: _params?.reused ?? "inline",
@@ -32423,47 +32423,47 @@ var JSONSchemaGenerator = class {
       // uri: _params?.uri ?? ((id) => `${id}`),
       external: _params?.external ?? void 0
     };
-    const root = this.seen.get(schema17);
+    const root = this.seen.get(schema18);
     if (!root)
       throw new Error("Unprocessed schema. This is a bug in Zod.");
-    const makeURI = (entry22) => {
+    const makeURI = (entry23) => {
       const defsSegment = this.target === "draft-2020-12" ? "$defs" : "definitions";
       if (params.external) {
-        const externalId = params.external.registry.get(entry22[0])?.id;
+        const externalId = params.external.registry.get(entry23[0])?.id;
         const uriGenerator = params.external.uri ?? ((id2) => id2);
         if (externalId) {
           return { ref: uriGenerator(externalId) };
         }
-        const id = entry22[1].defId ?? entry22[1].schema.id ?? `schema${this.counter++}`;
-        entry22[1].defId = id;
+        const id = entry23[1].defId ?? entry23[1].schema.id ?? `schema${this.counter++}`;
+        entry23[1].defId = id;
         return { defId: id, ref: `${uriGenerator("__shared")}#/${defsSegment}/${id}` };
       }
-      if (entry22[1] === root) {
+      if (entry23[1] === root) {
         return { ref: "#" };
       }
       const uriPrefix = `#`;
       const defUriPrefix = `${uriPrefix}/${defsSegment}/`;
-      const defId = entry22[1].schema.id ?? `__schema${this.counter++}`;
+      const defId = entry23[1].schema.id ?? `__schema${this.counter++}`;
       return { defId, ref: defUriPrefix + defId };
     };
-    const extractToDef = (entry22) => {
-      if (entry22[1].schema.$ref) {
+    const extractToDef = (entry23) => {
+      if (entry23[1].schema.$ref) {
         return;
       }
-      const seen = entry22[1];
-      const { ref: ref2, defId } = makeURI(entry22);
+      const seen = entry23[1];
+      const { ref: ref2, defId } = makeURI(entry23);
       seen.def = { ...seen.schema };
       if (defId)
         seen.defId = defId;
-      const schema18 = seen.schema;
-      for (const key in schema18) {
-        delete schema18[key];
+      const schema19 = seen.schema;
+      for (const key in schema19) {
+        delete schema19[key];
       }
-      schema18.$ref = ref2;
+      schema19.$ref = ref2;
     };
     if (params.cycles === "throw") {
-      for (const entry22 of this.seen.entries()) {
-        const seen = entry22[1];
+      for (const entry23 of this.seen.entries()) {
+        const seen = entry23[1];
         if (seen.cycle) {
           throw new Error(`Cycle detected: #/${seen.cycle?.join("/")}/<root>
 
@@ -32471,39 +32471,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         }
       }
     }
-    for (const entry22 of this.seen.entries()) {
-      const seen = entry22[1];
-      if (schema17 === entry22[0]) {
-        extractToDef(entry22);
+    for (const entry23 of this.seen.entries()) {
+      const seen = entry23[1];
+      if (schema18 === entry23[0]) {
+        extractToDef(entry23);
         continue;
       }
       if (params.external) {
-        const ext = params.external.registry.get(entry22[0])?.id;
-        if (schema17 !== entry22[0] && ext) {
-          extractToDef(entry22);
+        const ext = params.external.registry.get(entry23[0])?.id;
+        if (schema18 !== entry23[0] && ext) {
+          extractToDef(entry23);
           continue;
         }
       }
-      const id = this.metadataRegistry.get(entry22[0])?.id;
+      const id = this.metadataRegistry.get(entry23[0])?.id;
       if (id) {
-        extractToDef(entry22);
+        extractToDef(entry23);
         continue;
       }
       if (seen.cycle) {
-        extractToDef(entry22);
+        extractToDef(entry23);
         continue;
       }
       if (seen.count > 1) {
         if (params.reused === "ref") {
-          extractToDef(entry22);
+          extractToDef(entry23);
           continue;
         }
       }
     }
     const flattenRef = (zodSchema, params2) => {
       const seen = this.seen.get(zodSchema);
-      const schema18 = seen.def ?? seen.schema;
-      const _cached = { ...schema18 };
+      const schema19 = seen.def ?? seen.schema;
+      const _cached = { ...schema19 };
       if (seen.ref === null) {
         return;
       }
@@ -32513,22 +32513,22 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         flattenRef(ref2, params2);
         const refSchema = this.seen.get(ref2).schema;
         if (refSchema.$ref && params2.target === "draft-7") {
-          schema18.allOf = schema18.allOf ?? [];
-          schema18.allOf.push(refSchema);
+          schema19.allOf = schema19.allOf ?? [];
+          schema19.allOf.push(refSchema);
         } else {
-          Object.assign(schema18, refSchema);
-          Object.assign(schema18, _cached);
+          Object.assign(schema19, refSchema);
+          Object.assign(schema19, _cached);
         }
       }
       if (!seen.isParent)
         this.override({
           zodSchema,
-          jsonSchema: schema18,
+          jsonSchema: schema19,
           path: seen.path ?? []
         });
     };
-    for (const entry22 of [...this.seen.entries()].reverse()) {
-      flattenRef(entry22[0], { target: this.target });
+    for (const entry23 of [...this.seen.entries()].reverse()) {
+      flattenRef(entry23[0], { target: this.target });
     }
     const result = {};
     if (this.target === "draft-2020-12") {
@@ -32539,15 +32539,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       console.warn(`Invalid target: ${this.target}`);
     }
     if (params.external?.uri) {
-      const id = params.external.registry.get(schema17)?.id;
+      const id = params.external.registry.get(schema18)?.id;
       if (!id)
         throw new Error("Schema is missing an `id` property");
       result.$id = params.external.uri(id);
     }
     Object.assign(result, root.def);
     const defs = params.external?.defs ?? {};
-    for (const entry22 of this.seen.entries()) {
-      const seen = entry22[1];
+    for (const entry23 of this.seen.entries()) {
+      const seen = entry23[1];
       if (seen.def && seen.defId) {
         defs[seen.defId] = seen.def;
       }
@@ -32573,9 +32573,9 @@ function toJSONSchema(input, _params) {
   if (input instanceof $ZodRegistry) {
     const gen2 = new JSONSchemaGenerator(_params);
     const defs = {};
-    for (const entry22 of input._idmap.entries()) {
-      const [_, schema17] = entry22;
-      gen2.process(schema17);
+    for (const entry23 of input._idmap.entries()) {
+      const [_, schema18] = entry23;
+      gen2.process(schema18);
     }
     const schemas = {};
     const external2 = {
@@ -32583,9 +32583,9 @@ function toJSONSchema(input, _params) {
       uri: _params?.uri,
       defs
     };
-    for (const entry22 of input._idmap.entries()) {
-      const [key, schema17] = entry22;
-      schemas[key] = gen2.emit(schema17, {
+    for (const entry23 of input._idmap.entries()) {
+      const [key, schema18] = entry23;
+      schemas[key] = gen2.emit(schema18, {
         ..._params,
         external: external2
       });
@@ -32607,8 +32607,8 @@ function isTransforming(_schema, _ctx) {
   if (ctx.seen.has(_schema))
     return false;
   ctx.seen.add(_schema);
-  const schema17 = _schema;
-  const def = schema17._zod.def;
+  const schema18 = _schema;
+  const def = schema18._zod.def;
   switch (def.type) {
     case "string":
     case "number":
@@ -33224,9 +33224,9 @@ var ZodArray = /* @__PURE__ */ $constructor("ZodArray", (inst, def) => {
 function array(element, params) {
   return _array(ZodArray, element, params);
 }
-function keyof(schema17) {
-  const shape8 = schema17._zod.def.shape;
-  return literal(Object.keys(shape8));
+function keyof(schema18) {
+  const shape9 = schema18._zod.def.shape;
+  return literal(Object.keys(shape9));
 }
 var ZodObject = /* @__PURE__ */ $constructor("ZodObject", (inst, def) => {
   $ZodObject.init(inst, def);
@@ -33247,33 +33247,33 @@ var ZodObject = /* @__PURE__ */ $constructor("ZodObject", (inst, def) => {
   inst.partial = (...args) => util_exports.partial(ZodOptional, inst, args[0]);
   inst.required = (...args) => util_exports.required(ZodNonOptional, inst, args[0]);
 });
-function object(shape8, params) {
+function object(shape9, params) {
   const def = {
     type: "object",
     get shape() {
-      util_exports.assignProp(this, "shape", { ...shape8 });
+      util_exports.assignProp(this, "shape", { ...shape9 });
       return this.shape;
     },
     ...util_exports.normalizeParams(params)
   };
   return new ZodObject(def);
 }
-function strictObject(shape8, params) {
+function strictObject(shape9, params) {
   return new ZodObject({
     type: "object",
     get shape() {
-      util_exports.assignProp(this, "shape", { ...shape8 });
+      util_exports.assignProp(this, "shape", { ...shape9 });
       return this.shape;
     },
     catchall: never(),
     ...util_exports.normalizeParams(params)
   });
 }
-function looseObject(shape8, params) {
+function looseObject(shape9, params) {
   return new ZodObject({
     type: "object",
     get shape() {
-      util_exports.assignProp(this, "shape", { ...shape8 });
+      util_exports.assignProp(this, "shape", { ...shape9 });
       return this.shape;
     },
     catchall: unknown(),
@@ -33719,8 +33719,8 @@ function json(params) {
   });
   return jsonSchema;
 }
-function preprocess(fn, schema17) {
-  return pipe(transform(fn), schema17);
+function preprocess(fn, schema18) {
+  return pipe(transform(fn), schema18);
 }
 
 // ../node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/classic/compat.js
@@ -33791,12 +33791,15 @@ var m = (kind, plural, o) => ({
   refs: [],
   ...o
 });
+var STEP_NEST = ["then", "else", "do"];
 var SNIPPET = { kinds: ["transform-snippet"], multiple: false, bindingAttrs: ["snippetRevisionId"] };
 var KIND_META = [
   m("workspace", "workspaces", { aliases: ["ws"], scope: { owner: "account", placement: [], required: false }, renameable: true, order: 1, ledgerId: { prefix: "ws" }, prunable: "all" }),
   m("project", "projects", { aliases: ["prj"], scope: ws(), renameable: true, order: 2, ledgerId: { prefix: "prj" }, prunable: "all" }),
   m("config", "configs", { aliases: ["config-value"], scope: ws(), uniqueness: "db", renameable: false, order: 3, ledgerId: { prefix: "cfg" } }),
   m("secret", "secrets", { scope: ws(), uniqueness: "db", renameable: false, order: 3, ledgerId: { prefix: "sec" }, sensitive: ["value"] }),
+  // TASK-1877 — flows are created and edited in the console / REST; the file is a portable copy. Renaming is a console action (like config).
+  m("flow", "flows", { scope: ws(), uniqueness: "db", renameable: false, order: 4, ledgerId: { prefix: "flw" }, refs: [{ path: "params[].default.secret", kinds: ["secret"], multiple: false }, { path: "steps[].value.secret", kinds: ["secret"], multiple: false, nest: STEP_NEST }, { path: "steps[].text.secret", kinds: ["secret"], multiple: false, nest: STEP_NEST }] }),
   m("dataset", "datasets", {
     aliases: ["ds"],
     scope: ws(),
@@ -34057,8 +34060,8 @@ function formatUri(r) {
 // ../packages/resource-schemas/src/kit.ts
 var FORMAT_MINOR = 1;
 var SCHEMA_VERSION = `1.${FORMAT_MINOR}.0`;
-function d(schema17, description5, extra = {}) {
-  return schema17.meta({ description: description5, markdownDescription: description5, ...extra });
+function d(schema18, description5, extra = {}) {
+  return schema18.meta({ description: description5, markdownDescription: description5, ...extra });
 }
 var since = (minor) => ({ "x-since": `1.${minor}` });
 var vocab = (known, fallback = external_exports.string()) => external_exports.union([external_exports.enum(known), fallback]);
@@ -34101,7 +34104,7 @@ var keyField = (extra) => d(
 );
 function envelopeShape(meta, o = {}) {
   const sinceKey = o.legacyTest ? since(1) : {};
-  const shape8 = {
+  const shape9 = {
     version: d(external_exports.literal(1, { error: "must be 1" }), "File format major version. Permanent: always 1."),
     kind: d(
       o.legacyTest ? external_exports.literal(meta.kind).optional() : external_exports.literal(meta.kind),
@@ -34117,18 +34120,18 @@ function envelopeShape(meta, o = {}) {
     )
   };
   if (meta.naturalKey.length === 1 && meta.naturalKey[0] === "name") {
-    shape8["name"] = d(external_exports.string({ error: "is required (string)" }).refine((s) => s.trim() !== "", { error: "is required (string)" }), "Name of the resource. Its identity within its scope.");
+    shape9["name"] = d(external_exports.string({ error: "is required (string)" }).refine((s) => s.trim() !== "", { error: "is required (string)" }), "Name of the resource. Its identity within its scope.");
   }
   const ownerWs = meta.scope.owner !== "account" || meta.scope.placement.includes("workspace");
   if (ownerWs) {
-    shape8["workspace"] = d(external_exports.string().optional(), "Workspace NAME, or an entity id to pin it. Default: --workspace / targets.yml / MAXOPERF_WORKSPACE_ID.", sinceKey);
+    shape9["workspace"] = d(external_exports.string().optional(), "Workspace NAME, or an entity id to pin it. Default: --workspace / targets.yml / MAXOPERF_WORKSPACE_ID.", sinceKey);
   }
   if (meta.scope.owner === "project") {
-    shape8["project"] = d(external_exports.string().optional(), "Project NAME, or an entity id to pin it. Default: --project / targets.yml / MAXOPERF_PROJECT_ID.", sinceKey);
+    shape9["project"] = d(external_exports.string().optional(), "Project NAME, or an entity id to pin it. Default: --project / targets.yml / MAXOPERF_PROJECT_ID.", sinceKey);
   }
-  return shape8;
+  return shape9;
 }
-var strict = (shape8) => external_exports.strictObject(shape8);
+var strict = (shape9) => external_exports.strictObject(shape9);
 
 // ../packages/resource-schemas/src/define.ts
 function defineKind(kind, versions) {
@@ -34217,6 +34220,68 @@ var v1_default3 = v13;
 // ../packages/resource-schemas/src/kinds/config/index.ts
 var entry3 = defineKind("config", { 1: v1_default3 });
 
+// ../packages/resource-schemas/src/kinds/flow/v1.ts
+var NAME_RE = /^[A-Za-z0-9][A-Za-z0-9 _-]{0,79}$/;
+var lineId = external_exports.string().regex(/^[A-Za-z0-9_-]{1,64}$/);
+var locators = external_exports.array(external_exports.strictObject({ by: d(external_exports.enum(["id", "name", "css", "xpath", "linktext"]), "Locator strategy."), value: d(external_exports.string().min(1), "Literal locator value.") })).max(8);
+var sourceLine = external_exports.strictObject({
+  lineId: d(lineId, "Stable source line identifier; each step names its line."),
+  text: d(external_exports.string().min(1).max(2e3), "The plain-English instruction the steps were compiled from."),
+  guidance: d(external_exports.array(external_exports.string().min(1).max(500)).max(10).optional(), "Author guidance for recompiling this line."),
+  pin: d(locators.optional(), "Browser locators pinned by the author."),
+  skip: d(external_exports.boolean().optional(), "Whether the author skipped the line."),
+  answers: d(
+    external_exports.array(external_exports.strictObject({
+      questionId: d(external_exports.string().min(1).max(128), "Compiler question that was answered."),
+      optionId: d(external_exports.string().min(1).max(128), "Chosen option."),
+      label: d(external_exports.string().min(1).max(500), "Chosen option text.")
+    })).max(5).optional(),
+    "Answers the author gave to compiler questions."
+  )
+});
+var param = external_exports.strictObject({
+  name: d(external_exports.string().regex(/^[A-Za-z_]\w*$/), "Variable the steps read without setting: a `Use <flow> with NAME=value` argument fills it."),
+  kind: d(external_exports.enum(["literal", "secret"]), "Whether the argument is a literal text or a secret."),
+  required: d(external_exports.boolean(), "True when there is no default: every `Use` line must pass it."),
+  default: d(
+    external_exports.union([
+      external_exports.strictObject({ kind: d(external_exports.literal("literal"), "A literal text."), text: d(external_exports.string(), "The text.") }),
+      external_exports.strictObject({ kind: d(external_exports.literal("secret"), "A workspace secret."), secret: uriField("secret", { description: "The secret, by name." }) })
+    ]).optional(),
+    "Value used when a `Use` line passes no argument."
+  )
+});
+var shape2 = {
+  ...envelopeShape(metaFor("flow")),
+  name: d(external_exports.string().regex(NAME_RE, { error: "must be 1-80 characters: letters, digits, space, _ and -, starting with a letter or digit" }), "Flow name, unique in the workspace (case-insensitive). A test uses it with a `Use <name>` line."),
+  description: d(external_exports.string().max(500).optional(), "What the flow does; the AI uses it to propose the flow for a matching line."),
+  source: d(external_exports.array(sourceLine).min(1).max(200), "The flow's instruction lines, in order. No blocks (`If`, `Repeat`)."),
+  steps: d(
+    external_exports.array(external_exports.looseObject({ id: d(external_exports.string(), "Step id."), action: d(external_exports.string(), "Step action.") })).min(1).max(200),
+    "The compiled steps (the same shape as a test's `browserSteps`), each sourced to a line of `source`. A secret value is `{kind: secret, secret: <maxoperf://secret/... URI>, envName}`."
+  ),
+  params: d(external_exports.array(param).max(50), "Exactly the variables the steps read without setting.")
+};
+var schema2 = strict(shape2);
+var example = {
+  version: 1,
+  kind: "flow",
+  name: "login",
+  description: "Sign in with a username and password",
+  source: [{ lineId: "L1", text: "Open the login page" }],
+  steps: [{ id: "s1", action: "go", url: { kind: "literal", text: "https://shop.example.com/login" }, source: { lineId: "L1", text: "Open the login page" } }],
+  params: []
+};
+var v14 = {
+  schema: schema2,
+  examples: [example],
+  snippets: [{ label: "flow", description: "A workspace flow", body: example }]
+};
+var v1_default4 = v14;
+
+// ../packages/resource-schemas/src/kinds/flow/index.ts
+var entry4 = defineKind("flow", { 1: v1_default4 });
+
 // ../packages/resource-schemas/src/kinds/secret/v1.ts
 var SECRET_NAME_RE = /^[A-Za-z_][A-Za-z0-9_]{0,127}$/;
 var NAME_WHY2 = "must start with a letter or underscore and contain only letters, digits and underscores (max 128 characters)";
@@ -34224,7 +34289,7 @@ var MAX_SECRET_VALUE_BYTES = 64 * 1024;
 var name = d(external_exports.string({ error: NAME_WHY2 }).refine((v) => SECRET_NAME_RE.test(v.trim()), { error: NAME_WHY2 }), "Secret name: letters, digits and underscores, not starting with a digit (max 128). Immutable: renaming creates a new secret.", {
   pattern: "^\\s*[A-Za-z_][A-Za-z0-9_]{0,127}\\s*$"
 });
-var v14 = {
+var v15 = {
   schema: strict({
     ...envelopeShape(metaFor("secret")),
     name,
@@ -34239,13 +34304,13 @@ var v14 = {
   examples: [{ version: 1, kind: "secret", name: "API_TOKEN", valueFrom: { env: "API_TOKEN" } }],
   snippets: [{ label: "secret", description: "A secret read from a CI variable", body: { version: 1, kind: "secret", name: "API_TOKEN", valueFrom: { env: "API_TOKEN" } } }]
 };
-var v1_default4 = v14;
+var v1_default5 = v15;
 var value = external_exports.string().min(1).refine((v) => new TextEncoder().encode(v).length <= MAX_SECRET_VALUE_BYTES, { error: `must be at most ${MAX_SECRET_VALUE_BYTES} bytes` });
 var secretCreateBody = external_exports.strictObject({ name, value });
 var secretUpdateBody = external_exports.strictObject({ value: value.optional() });
 
 // ../packages/resource-schemas/src/kinds/secret/index.ts
-var entry4 = defineKind("secret", { 1: v1_default4 });
+var entry5 = defineKind("secret", { 1: v1_default5 });
 
 // ../packages/resource-schemas/src/kinds/dataset/v1.ts
 var SOURCE_TYPES = ["csv", "synthetic", "hybrid"];
@@ -34275,7 +34340,7 @@ var rowCount = d(external_exports.number().int({ error: "must be an integer" }).
 var csvExhaustion = d(vocab(EXHAUSTION).optional(), "When a CSV or source dataset has fewer rows than rowCount: repeat (default), stop, or leave empty.");
 var sourceType = d(vocab(SOURCE_TYPES).optional(), "csv, synthetic or hybrid. Default: csv when `file` is set, else synthetic.");
 var file2 = d(external_exports.string().min(1).optional(), "CSV library file, repo-root-relative (no leading ./, never escaping the repo). Uploaded on apply; an unchanged file (same sha) is never re-uploaded. Without `columns`, they are derived from the CSV header.");
-var v15 = {
+var v16 = {
   schema: strict({ ...envelopeShape(metaFor("dataset")), description: description2, sourceType, file: file2, rowCount, csvExhaustion, columns: d(external_exports.array(column).optional(), "Dataset columns. Without them a `file` provides the header; a dataset with neither is refused on create.") }),
   examples: [
     { version: 1, kind: "dataset", name: "users", file: "data/users/users.csv" },
@@ -34292,17 +34357,17 @@ var v15 = {
   ],
   snippets: [{ label: "dataset from CSV", description: "A dataset backed by a CSV in the repo", body: { version: 1, kind: "dataset", name: "users", file: "data/users/users.csv" } }]
 };
-var v1_default5 = v15;
+var v1_default6 = v16;
 var datasetCreateBody = external_exports.strictObject({ name: external_exports.string().min(1), description: description2, sourceType, csvFileId: external_exports.string().optional(), columns: external_exports.array(column), rowCount, csvExhaustion });
 var datasetUpdateBody = external_exports.strictObject({ name: external_exports.string().min(1).optional(), description: description2, columns: external_exports.array(column).optional(), rowCount, csvExhaustion, csvFileId: external_exports.string().optional() });
 
 // ../packages/resource-schemas/src/kinds/dataset/index.ts
-var entry5 = defineKind("dataset", { 1: v1_default5 });
+var entry6 = defineKind("dataset", { 1: v1_default6 });
 
 // ../packages/resource-schemas/src/kinds/data-entity/v1.ts
 var name2 = d(external_exports.string({ error: "is required (string)" }).min(1, { error: "is required (string)" }).max(200, { error: "must be at most 200 characters" }), "Entity name (max 200). Unique per workspace.", { maxLength: 200 });
 var description3 = d(external_exports.string().max(2e3, { error: "must be at most 2000 characters" }).optional(), "What the entity models (max 2000).", { maxLength: 2e3 });
-var schema2 = d(external_exports.unknown().optional(), "DataEntitySchemaV2 ({ version: 2, parameters: [...], familyGroups? }). Kept as written: the server validates it.", { type: "object" });
+var schema3 = d(external_exports.unknown().optional(), "DataEntitySchemaV2 ({ version: 2, parameters: [...], familyGroups? }). Kept as written: the server validates it.", { type: "object" });
 var allowViewerRead = d(external_exports.boolean({ error: "must be a boolean" }).optional(), "When true, workspace viewers can read schema values and the CSV preview. Default false.");
 var variant = external_exports.strictObject({
   name: d(external_exports.string({ error: "is required (string)" }).min(1).max(200), "Variant name (max 200). Unique within the entity.", { maxLength: 200 }),
@@ -34310,8 +34375,8 @@ var variant = external_exports.strictObject({
   syntheticSpec: d(external_exports.unknown().optional(), "Synthetic spec override; omitted = the entity schema is used.", { type: "object" }),
   file: d(external_exports.string().min(1).optional(), "CSV variant: repo-root-relative file (no leading ./, never escaping the repo). Uploaded on apply; an unchanged file (same sha) is never re-uploaded.")
 });
-var v16 = {
-  schema: strict({ ...envelopeShape(metaFor("data-entity")), name: name2, description: description3, schema: schema2, allowViewerRead, variants: d(external_exports.array(variant).optional(), "Variants of this entity, keyed by name. The list is the full set: a variant removed here is deleted on apply.") }).check((ctx) => {
+var v17 = {
+  schema: strict({ ...envelopeShape(metaFor("data-entity")), name: name2, description: description3, schema: schema3, allowViewerRead, variants: d(external_exports.array(variant).optional(), "Variants of this entity, keyed by name. The list is the full set: a variant removed here is deleted on apply.") }).check((ctx) => {
     if (ctx.issues.length) return;
     const names3 = ctx.value.variants ?? [];
     const seen = /* @__PURE__ */ new Set();
@@ -34328,31 +34393,31 @@ var v16 = {
   ],
   snippets: [{ label: "data entity", description: "A data entity with a synthetic variant", body: { version: 1, kind: "data-entity", name: "customers", variants: [{ name: "generated", sourceKind: "synthetic" }] } }]
 };
-var v1_default6 = v16;
-var dataEntityCreateBody = external_exports.strictObject({ name: name2, description: description3, schema: schema2, allowViewerRead });
-var dataEntityUpdateBody = external_exports.strictObject({ name: name2.optional(), description: description3, schema: schema2, allowViewerRead });
+var v1_default7 = v17;
+var dataEntityCreateBody = external_exports.strictObject({ name: name2, description: description3, schema: schema3, allowViewerRead });
+var dataEntityUpdateBody = external_exports.strictObject({ name: name2.optional(), description: description3, schema: schema3, allowViewerRead });
 var variantCreateBody = external_exports.strictObject({ name: variant.shape.name, sourceKind: variant.shape.sourceKind, syntheticSpec: variant.shape.syntheticSpec });
 var variantUpdateBody = external_exports.strictObject({ name: variant.shape.name.optional(), syntheticSpec: variant.shape.syntheticSpec });
 
 // ../packages/resource-schemas/src/kinds/data-entity/index.ts
-var entry6 = defineKind("data-entity", { 1: v1_default6 });
+var entry7 = defineKind("data-entity", { 1: v1_default7 });
 
 // ../packages/resource-schemas/src/kinds/transform-snippet/v1.ts
 var MAX_SNIPPET_SOURCE = 65536;
 var name3 = d(external_exports.string({ error: "is required (string)" }).min(1, { error: "is required (string)" }).max(120, { error: "must be at most 120 characters" }), "Snippet name (max 120). Unique per workspace, case-insensitively.", { maxLength: 120 });
 var description4 = d(external_exports.string().max(500, { error: "must be at most 500 characters" }).optional(), "What the snippet does (max 500).", { maxLength: 500 });
 var source = d(external_exports.string({ error: "is required (string)" }).max(MAX_SNIPPET_SOURCE, { error: `must be at most ${MAX_SNIPPET_SOURCE} characters` }), "JavaScript transform source (max 65536 characters). Every change appends a revision.", { maxLength: MAX_SNIPPET_SOURCE });
-var v17 = {
+var v18 = {
   schema: strict({ ...envelopeShape(metaFor("transform-snippet")), name: name3, description: description4, source }),
   examples: [{ version: 1, kind: "transform-snippet", name: "upper-trim", source: "return String(value).trim().toUpperCase();" }],
   snippets: [{ label: "transform snippet", description: "A JavaScript column transform", body: { version: 1, kind: "transform-snippet", name: "upper-trim", source: "return String(value).trim().toUpperCase();" } }]
 };
-var v1_default7 = v17;
+var v1_default8 = v18;
 var snippetCreateBody = external_exports.strictObject({ name: name3, description: description4, source });
 var snippetUpdateBody = external_exports.strictObject({ name: name3.optional(), description: description4, source: source.optional() });
 
 // ../packages/resource-schemas/src/kinds/transform-snippet/index.ts
-var entry7 = defineKind("transform-snippet", { 1: v1_default7 });
+var entry8 = defineKind("transform-snippet", { 1: v1_default8 });
 
 // ../packages/resource-schemas/src/kinds/test/attachments.ts
 var sinceMinor = since(1);
@@ -34720,9 +34785,9 @@ function varioChecks(v, issue2) {
 }
 
 // ../packages/resource-schemas/src/kinds/test/browser-ai.ts
-var lineId = d(external_exports.string().regex(/^[A-Za-z0-9_-]{1,64}$/), "Stable source line identifier.");
+var lineId2 = d(external_exports.string().regex(/^[A-Za-z0-9_-]{1,64}$/), "Stable source line identifier.");
 var text2 = external_exports.string().min(1).max(2e3);
-var locators = external_exports.array(
+var locators2 = external_exports.array(
   external_exports.strictObject({
     by: d(external_exports.enum(["id", "name", "css", "xpath", "linktext"]), "Locator strategy."),
     value: d(external_exports.string().min(1), "Literal locator value.")
@@ -34730,14 +34795,25 @@ var locators = external_exports.array(
 ).max(8);
 var guidance = external_exports.array(external_exports.string().min(1).max(500)).max(10);
 var stepSource = external_exports.strictObject({
-  lineId,
+  lineId: lineId2,
   text: text2,
   guidance: guidance.optional(),
-  pinned: locators.optional(),
+  pinned: locators2.optional(),
   edited: external_exports.boolean().optional(),
   modeBy: external_exports.enum(["ai", "user"]).optional(),
   modeReason: external_exports.string().min(1).max(300).optional(),
-  runtimeInstruction: text2.optional()
+  runtimeInstruction: text2.optional(),
+  // TASK-1877 — provenance markers: the workspace flow version a step was materialized from, the page the step acts on, the page-map element it reuses.
+  flow: external_exports.strictObject({
+    flowId: external_exports.string().min(1).max(64),
+    flowVersionId: external_exports.string().min(1).max(64),
+    name: external_exports.string().min(1).max(80),
+    version: external_exports.number().int(),
+    depth: external_exports.number().int().min(0),
+    lineId: external_exports.string().min(1).max(64)
+  }).optional(),
+  target: external_exports.strictObject({ label: external_exports.string().min(1).max(120), url: external_exports.string().min(1).max(2048), title: external_exports.string().max(300) }).optional(),
+  pageElement: external_exports.strictObject({ elementId: external_exports.string().min(1).max(64), revision: external_exports.number().int().min(0) }).optional()
 });
 var runtimeStep = external_exports.strictObject({
   id: external_exports.string().regex(/^[A-Za-z0-9_-]{1,128}$/),
@@ -34813,10 +34889,10 @@ var aiStepVersion = external_exports.strictObject({
   source: d(
     external_exports.array(
       external_exports.strictObject({
-        lineId,
+        lineId: lineId2,
         text: d(text2, "Original instruction."),
         guidance: d(guidance.optional(), "Author guidance for recompiling this line."),
-        pin: d(locators.optional(), "Browser locators pinned by the author."),
+        pin: d(locators2.optional(), "Browser locators pinned by the author."),
         skip: d(external_exports.boolean().optional(), "Whether the author skipped the line."),
         transaction: d(text2.optional(), "Transaction containing the line."),
         depth: d(
@@ -34828,6 +34904,7 @@ var aiStepVersion = external_exports.strictObject({
           "Execution mode requested by the author."
         ),
         scenarioId: d(external_exports.string().min(1).max(200).optional(), "Scenario containing the line. Defaults to the first."),
+        flowEditOf: d(external_exports.string().regex(/^[A-Za-z0-9_-]{1,64}$/).optional(), "Flow edit: the lineId of the `Use <flow>` line whose open edit this line belongs to."),
         answers: d(
           external_exports.array(external_exports.strictObject({
             questionId: d(external_exports.string().min(1).max(128), "Compiler question that was answered."),
@@ -34843,7 +34920,7 @@ var aiStepVersion = external_exports.strictObject({
   lineResults: d(
     external_exports.array(
       external_exports.strictObject({
-        lineId,
+        lineId: lineId2,
         status: d(
           external_exports.enum(["native", "resolved_live", "failed", "skipped", "not_run"]),
           "Authoring status for the line."
@@ -34857,7 +34934,7 @@ var aiStepVersion = external_exports.strictObject({
           external_exports.array(
             external_exports.strictObject({
               label: d(external_exports.string(), "Candidate name shown during authoring."),
-              locators: d(locators, "Candidate browser locators.")
+              locators: d(locators2, "Candidate browser locators.")
             })
           ).max(3).optional(),
           "Alternative elements found during authoring."
@@ -35024,8 +35101,8 @@ var bootstrapSchema = external_exports.toJSONSchema(aiStepBootstrap, { target: "
 delete bootstrapSchema.$schema;
 var VARIABLE_MINORS = /^1\.([7-9]|[1-9]\d+)$/;
 var { items: modelSchema, definitions: modelDefinitions } = external_exports.toJSONSchema(external_exports.array(browserModel), { target: "draft-7", io: "input" });
-var shape2 = { ...envelopeShape(metaFor("test"), { legacyTest: true }), ...baseShape, ...varioShape, ...attachmentsShape, ...browserAiShape };
-var schema3 = strict(shape2).check((ctx) => {
+var shape3 = { ...envelopeShape(metaFor("test"), { legacyTest: true }), ...baseShape, ...varioShape, ...attachmentsShape, ...browserAiShape };
+var schema4 = strict(shape3).check((ctx) => {
   const v = ctx.value;
   const issue2 = (path, message) => ctx.issues.push({ code: "custom", message, input: ctx.value, path: [path] });
   if (v["type"] !== "vario" && v["locationPlan"] === void 0 && v["privateDatacenterId"] === void 0) {
@@ -35048,8 +35125,8 @@ var schema3 = strict(shape2).check((ctx) => {
     }
   }
 });
-var v18 = {
-  schema: schema3,
+var v19 = {
+  schema: schema4,
   examples: [
     {
       version: 1,
@@ -35092,10 +35169,10 @@ var v18 = {
     }
   }
 };
-var v1_default8 = v18;
+var v1_default9 = v19;
 
 // ../packages/resource-schemas/src/kinds/test/index.ts
-var entry8 = { ...defineKind("test", { 1: v1_default8 }), schemaVersion: "1.7.0" };
+var entry9 = { ...defineKind("test", { 1: v1_default9 }), schemaVersion: "1.8.0" };
 
 // ../packages/resource-schemas/src/kinds/virtual-service/v1.ts
 var NO_MATCH_POLICIES = ["passthrough", "respond", "reject", "notFound"];
@@ -35164,7 +35241,7 @@ var member2 = external_exports.strictObject({
   if (v["group"] === void 0 === (v["transaction"] === void 0)) ctx.issues.push({ code: "custom", message: "a composition member needs exactly one of group / transaction", input: ctx.value, path: [] });
 });
 var crud = external_exports.looseObject({ path: d(external_exports.string({ error: "is required (string)" }), "Collection path, e.g. /pets. Generated once (7 transactions); never regenerated.") });
-var shape3 = {
+var shape4 = {
   ...envelopeShape(metaFor("virtual-service")),
   name: vsNameField,
   placement: d(placement, "REQUIRED: where the service runs ({ privateDatacenterId })."),
@@ -35190,7 +35267,7 @@ var shape3 = {
   ),
   deploy: d(external_exports.boolean().optional(), "true: apply deploys the service and waits until it is running. Default false: apply never deploys or stops.")
 };
-var schema4 = strict(shape3).check((ctx) => {
+var schema5 = strict(shape4).check((ctx) => {
   if (ctx.issues.length) return;
   const v = ctx.value;
   const dupe = (names3, what) => {
@@ -35209,48 +35286,48 @@ var schema4 = strict(shape3).check((ctx) => {
     if (m2.transaction !== void 0 && !tx.includes(m2.transaction)) ctx.issues.push({ code: "custom", message: `composition refers to unknown transaction '${m2.transaction}'`, input: ctx.value, path: [] });
   }
 });
-var example = { version: 1, kind: "virtual-service", name: "payments", placement: { privateDatacenterId: "maxoperf://private-datacenter/name:Shared%20EU" } };
-var v19 = {
-  schema: schema4,
+var example2 = { version: 1, kind: "virtual-service", name: "payments", placement: { privateDatacenterId: "maxoperf://private-datacenter/name:Shared%20EU" } };
+var v110 = {
+  schema: schema5,
   examples: [
-    example,
+    example2,
     {
-      ...example,
+      ...example2,
       transactions: [{ name: "list-pets", request: { method: "GET", url: { kind: "equals", value: "/pets" } }, response: { mode: "mock", status: 200, bodyTemplate: "[]" } }],
       groups: [{ name: "auth", transactions: [{ name: "login", request: { method: "POST", url: { kind: "equals", value: "/login" } }, response: { mode: "mock", status: 204 } }] }],
       composition: [{ group: "auth" }, { transaction: "list-pets" }],
       deploy: true
     }
   ],
-  snippets: [{ label: "virtual service", description: "A virtual service on a shared datacenter", body: example }]
+  snippets: [{ label: "virtual service", description: "A virtual service on a shared datacenter", body: example2 }]
 };
-var v1_default9 = v19;
+var v1_default10 = v110;
 var vsCreateBody = external_exports.strictObject({
   workspaceId: external_exports.string(),
   serviceId: external_exports.string(),
   name: vsNameField,
-  placement: shape3.placement.optional(),
-  noMatch: shape3.noMatch,
-  thinkScalePercent: shape3.thinkScalePercent,
-  transactionSelection: shape3.transactionSelection,
-  idleShutdownMinutes: shape3.idleShutdownMinutes,
-  stateConfig: shape3.stateConfig,
-  webhookTarget: shape3.webhookTarget
+  placement: shape4.placement.optional(),
+  noMatch: shape4.noMatch,
+  thinkScalePercent: shape4.thinkScalePercent,
+  transactionSelection: shape4.transactionSelection,
+  idleShutdownMinutes: shape4.idleShutdownMinutes,
+  stateConfig: shape4.stateConfig,
+  webhookTarget: shape4.webhookTarget
 });
 var vsUpdateBody = external_exports.strictObject({
   name: vsNameField.optional(),
-  placement: shape3.placement.optional(),
-  noMatch: shape3.noMatch,
-  thinkScalePercent: shape3.thinkScalePercent,
-  transactionSelection: shape3.transactionSelection,
-  idleShutdownMinutes: shape3.idleShutdownMinutes,
-  customDomain: shape3.customDomain,
-  stateConfig: shape3.stateConfig,
-  webhookTarget: shape3.webhookTarget
+  placement: shape4.placement.optional(),
+  noMatch: shape4.noMatch,
+  thinkScalePercent: shape4.thinkScalePercent,
+  transactionSelection: shape4.transactionSelection,
+  idleShutdownMinutes: shape4.idleShutdownMinutes,
+  customDomain: shape4.customDomain,
+  stateConfig: shape4.stateConfig,
+  webhookTarget: shape4.webhookTarget
 });
 
 // ../packages/resource-schemas/src/kinds/virtual-service/index.ts
-var entry9 = defineKind("virtual-service", { 1: v1_default9 });
+var entry10 = defineKind("virtual-service", { 1: v1_default10 });
 
 // ../packages/resource-schemas/src/kinds/virtual-service-pack/v1.ts
 var pack = d(external_exports.string({ error: "is required (string)" }).min(1, { error: "is required (string)" }), "API Library pack to install (its id, e.g. stripe). Installed once as an independent virtual service.");
@@ -35271,18 +35348,18 @@ var webhookTarget2 = d(
   }).optional(),
   "Outbound webhook target of the installed service."
 );
-var shape4 = { ...envelopeShape(metaFor("virtual-service-pack")), name: vsNameField, pack, placement: placement2, idleShutdownMinutes, webhookTarget: webhookTarget2 };
-var example2 = { version: 1, kind: "virtual-service-pack", name: "stripe-mock", pack: "stripe", placement: { privateDatacenterId: "maxoperf://private-datacenter/name:Shared%20EU" } };
-var v110 = {
-  schema: strict(shape4),
-  examples: [example2, { ...example2, idleShutdownMinutes: 60, webhookTarget: { url: "https://hooks.example.com/stripe", signingSecretId: "maxoperf://secret/stripe-signing" } }],
-  snippets: [{ label: "virtual service pack", description: "Install an API Library pack", body: example2 }]
+var shape5 = { ...envelopeShape(metaFor("virtual-service-pack")), name: vsNameField, pack, placement: placement2, idleShutdownMinutes, webhookTarget: webhookTarget2 };
+var example3 = { version: 1, kind: "virtual-service-pack", name: "stripe-mock", pack: "stripe", placement: { privateDatacenterId: "maxoperf://private-datacenter/name:Shared%20EU" } };
+var v111 = {
+  schema: strict(shape5),
+  examples: [example3, { ...example3, idleShutdownMinutes: 60, webhookTarget: { url: "https://hooks.example.com/stripe", signingSecretId: "maxoperf://secret/stripe-signing" } }],
+  snippets: [{ label: "virtual service pack", description: "Install an API Library pack", body: example3 }]
 };
-var v1_default10 = v110;
-var packInstallBody = external_exports.strictObject({ workspaceId: external_exports.string(), name: vsNameField, placement: shape4.placement.optional(), idleShutdownMinutes, webhookTarget: webhookTarget2 });
+var v1_default11 = v111;
+var packInstallBody = external_exports.strictObject({ workspaceId: external_exports.string(), name: vsNameField, placement: shape5.placement.optional(), idleShutdownMinutes, webhookTarget: webhookTarget2 });
 
 // ../packages/resource-schemas/src/kinds/virtual-service-pack/index.ts
-var entry10 = defineKind("virtual-service-pack", { 1: v1_default10 });
+var entry11 = defineKind("virtual-service-pack", { 1: v1_default11 });
 
 // ../packages/resource-schemas/src/ops-fields.ts
 var nameField2 = (max, what) => d(
@@ -35309,13 +35386,13 @@ var body = {
   layout: d(external_exports.record(external_exports.string(), external_exports.unknown()), "Chart layout: { version: 1, charts: [...] }, exactly as the console stores it (export a dashboard to see it).")
 };
 var dashboardCreateBody = external_exports.strictObject({ ...body, title: external_exports.string().max(160), workspaceId: external_exports.string(), scope: external_exports.literal("workspace") });
-var schema5 = strict({ ...envelopeShape(metaFor("dashboard")), name: nameField2(160, "dashboard"), ...body });
-var example3 = { version: 1, kind: "dashboard", name: "Checkout latency", description: "p95 by transaction", layout: { version: 1, charts: [] } };
-var v111 = { schema: schema5, examples: [example3], snippets: [{ label: "dashboard", description: "A workspace reporting dashboard", body: example3 }] };
-var v1_default11 = v111;
+var schema6 = strict({ ...envelopeShape(metaFor("dashboard")), name: nameField2(160, "dashboard"), ...body });
+var example4 = { version: 1, kind: "dashboard", name: "Checkout latency", description: "p95 by transaction", layout: { version: 1, charts: [] } };
+var v112 = { schema: schema6, examples: [example4], snippets: [{ label: "dashboard", description: "A workspace reporting dashboard", body: example4 }] };
+var v1_default12 = v112;
 
 // ../packages/resource-schemas/src/kinds/dashboard/index.ts
-var entry11 = defineKind("dashboard", { 1: v1_default11 });
+var entry12 = defineKind("dashboard", { 1: v1_default12 });
 
 // ../packages/resource-schemas/src/kinds/alert-rule/v1.ts
 var ALERT_METRICS = ["p95_latency_ms", "error_rate_pct", "rps"];
@@ -35340,21 +35417,21 @@ var body2 = {
   enabled: boolField("Whether the rule is evaluated. Default true.", true)
 };
 var alertRuleCreateBody = external_exports.strictObject(body2);
-var schema6 = strict({ ...envelopeShape(metaFor("alert-rule")), ...body2 }).check((ctx) => {
+var schema7 = strict({ ...envelopeShape(metaFor("alert-rule")), ...body2 }).check((ctx) => {
   const v = ctx.value;
   if (v.scopeKind === "tags" && !v.tagFilter?.length) ctx.issues.push({ code: "custom", message: "scopeKind tags needs a non-empty tagFilter", input: ctx.value, path: ["tagFilter"] });
   if (v.scopeKind === "all" && v.tagFilter?.length) ctx.issues.push({ code: "custom", message: "scopeKind all must not carry a tagFilter", input: ctx.value, path: ["tagFilter"] });
 });
-var example4 = { version: 1, kind: "alert-rule", name: "Checkout p95 above 500 ms", metric: "p95_latency_ms", operator: "above", threshold: 500, durationMinutes: 5, scopeKind: "tags", tagFilter: ["checkout"], severity: "critical", destinationIds: ["maxoperf://notification-integration/oncall-slack"] };
-var v112 = {
-  schema: schema6,
-  examples: [example4, { ...example4, name: "Any error spike", metric: "error_rate_pct", threshold: 5, scopeKind: "all", tagFilter: void 0 }],
-  snippets: [{ label: "alert rule", description: "Alert on a metric threshold", body: example4 }]
+var example5 = { version: 1, kind: "alert-rule", name: "Checkout p95 above 500 ms", metric: "p95_latency_ms", operator: "above", threshold: 500, durationMinutes: 5, scopeKind: "tags", tagFilter: ["checkout"], severity: "critical", destinationIds: ["maxoperf://notification-integration/oncall-slack"] };
+var v113 = {
+  schema: schema7,
+  examples: [example5, { ...example5, name: "Any error spike", metric: "error_rate_pct", threshold: 5, scopeKind: "all", tagFilter: void 0 }],
+  snippets: [{ label: "alert rule", description: "Alert on a metric threshold", body: example5 }]
 };
-var v1_default12 = v112;
+var v1_default13 = v113;
 
 // ../packages/resource-schemas/src/kinds/alert-rule/index.ts
-var entry12 = defineKind("alert-rule", { 1: v1_default12 });
+var entry13 = defineKind("alert-rule", { 1: v1_default13 });
 
 // ../packages/resource-schemas/src/kinds/alert-maintenance-window/v1.ts
 var WINDOW_SCOPE_KINDS = ["all", "tags"];
@@ -35366,13 +35443,13 @@ var body3 = {
   endsAt: instantField("End of the window, ISO-8601.")
 };
 var maintenanceWindowCreateBody = external_exports.strictObject(body3);
-var schema7 = strict({ ...envelopeShape(metaFor("alert-maintenance-window")), ...body3 });
-var example5 = { version: 1, kind: "alert-maintenance-window", name: "Weekly deploy window", scopeKind: "all", startsAt: "2026-11-27T00:00:00Z", endsAt: "2026-11-27T02:00:00Z" };
-var v113 = { schema: schema7, examples: [example5], snippets: [{ label: "maintenance window", description: "Silence alerts for a period", body: example5 }] };
-var v1_default13 = v113;
+var schema8 = strict({ ...envelopeShape(metaFor("alert-maintenance-window")), ...body3 });
+var example6 = { version: 1, kind: "alert-maintenance-window", name: "Weekly deploy window", scopeKind: "all", startsAt: "2026-11-27T00:00:00Z", endsAt: "2026-11-27T02:00:00Z" };
+var v114 = { schema: schema8, examples: [example6], snippets: [{ label: "maintenance window", description: "Silence alerts for a period", body: example6 }] };
+var v1_default14 = v114;
 
 // ../packages/resource-schemas/src/kinds/alert-maintenance-window/index.ts
-var entry13 = defineKind("alert-maintenance-window", { 1: v1_default13 });
+var entry14 = defineKind("alert-maintenance-window", { 1: v1_default14 });
 
 // ../packages/resource-schemas/src/credential-literal.ts
 var CREDENTIAL_TOKENS = /* @__PURE__ */ new Set(["authorization", "auth", "token", "tokens", "apikey", "secret", "secrets", "password", "passwd", "pwd", "passphrase", "cookie", "bearer", "credential", "credentials", "signature", "sig", "pass", "pw", "passwords", "pin"]);
@@ -35517,7 +35594,7 @@ var body4 = {
 };
 var notificationIntegrationCreateBody = external_exports.strictObject(body4);
 var fileBody = { integrationKind: body4.kind, name: body4.name, config: body4.config, enabled: body4.enabled };
-var schema8 = strict({ ...envelopeShape(metaFor("notification-integration")), ...fileBody }).check((ctx) => {
+var schema9 = strict({ ...envelopeShape(metaFor("notification-integration")), ...fileBody }).check((ctx) => {
   if (ctx.issues.length) return;
   const v = ctx.value;
   if (v.integrationKind === "email" && !v.config?.recipients) ctx.issues.push({ code: "custom", message: "email integrations need config.recipients", input: ctx.value, path: ["config"] });
@@ -35532,17 +35609,17 @@ var warnings = (value3) => {
     (h, i) => h.value !== void 0 && typeof h.name === "string" && AUTH_LIKE_NAME.test(h.name) ? [`config.headers[${i}] ('${h.name}') holds a literal value that looks like a credential; use { name: ${h.name}, secret: maxoperf://secret/<key> } instead`] : []
   )];
 };
-var example6 = { version: 1, kind: "notification-integration", integrationKind: "webhook", name: "oncall-slack", config: { url: "https://hooks.example.com/oncall", headers: [{ name: "Authorization", secret: "maxoperf://secret/oncall-token" }, { name: "X-Env", value: "prod" }] } };
-var v114 = {
-  schema: schema8,
+var example7 = { version: 1, kind: "notification-integration", integrationKind: "webhook", name: "oncall-slack", config: { url: "https://hooks.example.com/oncall", headers: [{ name: "Authorization", secret: "maxoperf://secret/oncall-token" }, { name: "X-Env", value: "prod" }] } };
+var v115 = {
+  schema: schema9,
   warnings,
-  examples: [example6, { version: 1, kind: "notification-integration", integrationKind: "email", name: "team-mail", config: { recipients: { emails: ["team@example.com"] } } }],
-  snippets: [{ label: "webhook integration", description: "Webhook with a secret header", body: example6 }]
+  examples: [example7, { version: 1, kind: "notification-integration", integrationKind: "email", name: "team-mail", config: { recipients: { emails: ["team@example.com"] } } }],
+  snippets: [{ label: "webhook integration", description: "Webhook with a secret header", body: example7 }]
 };
-var v1_default14 = v114;
+var v1_default15 = v115;
 
 // ../packages/resource-schemas/src/kinds/notification-integration/index.ts
-var entry14 = defineKind("notification-integration", { 1: v1_default14 });
+var entry15 = defineKind("notification-integration", { 1: v1_default15 });
 
 // ../packages/resource-schemas/src/kinds/notification-rule/v1.ts
 var WORKSPACE_NOTIFICATION_TRIGGERS = [
@@ -35564,13 +35641,13 @@ var body5 = {
   enabled: boolField("Whether the rule fires. Default true.", true)
 };
 var notificationRuleCreateBody = external_exports.strictObject(body5);
-var schema9 = strict({ ...envelopeShape(metaFor("notification-rule")), ...body5 });
-var example7 = { version: 1, kind: "notification-rule", integrationId: "maxoperf://notification-integration/oncall-slack", trigger: "run_failed" };
-var v115 = { schema: schema9, examples: [example7], snippets: [{ label: "notification rule", description: "Notify on a workspace event", body: example7 }] };
-var v1_default15 = v115;
+var schema10 = strict({ ...envelopeShape(metaFor("notification-rule")), ...body5 });
+var example8 = { version: 1, kind: "notification-rule", integrationId: "maxoperf://notification-integration/oncall-slack", trigger: "run_failed" };
+var v116 = { schema: schema10, examples: [example8], snippets: [{ label: "notification rule", description: "Notify on a workspace event", body: example8 }] };
+var v1_default16 = v116;
 
 // ../packages/resource-schemas/src/kinds/notification-rule/index.ts
-var entry15 = defineKind("notification-rule", { 1: v1_default15 });
+var entry16 = defineKind("notification-rule", { 1: v1_default16 });
 
 // ../packages/resource-schemas/src/kinds/deploy-hook/v1.ts
 var CONFIG_NAME_RE2 = /^[A-Za-z_][A-Za-z0-9_]{0,127}$/;
@@ -35591,13 +35668,13 @@ var body6 = {
   )
 };
 var deployHookCreateBody = external_exports.strictObject(body6);
-var schema10 = strict({ ...envelopeShape(metaFor("deploy-hook")), ...body6 });
-var example8 = { version: 1, kind: "deploy-hook", name: "Prod smoke", tag: "smoke", urlConfigKey: "maxoperf://config/target-url", signingSecretId: "maxoperf://secret/deploy-signing" };
-var v116 = { schema: schema10, examples: [{ version: 1, kind: "deploy-hook", name: "Prod smoke", tag: "smoke" }, example8], snippets: [{ label: "deploy hook", description: "Run tests when a deploy lands", body: example8 }] };
-var v1_default16 = v116;
+var schema11 = strict({ ...envelopeShape(metaFor("deploy-hook")), ...body6 });
+var example9 = { version: 1, kind: "deploy-hook", name: "Prod smoke", tag: "smoke", urlConfigKey: "maxoperf://config/target-url", signingSecretId: "maxoperf://secret/deploy-signing" };
+var v117 = { schema: schema11, examples: [{ version: 1, kind: "deploy-hook", name: "Prod smoke", tag: "smoke" }, example9], snippets: [{ label: "deploy hook", description: "Run tests when a deploy lands", body: example9 }] };
+var v1_default17 = v117;
 
 // ../packages/resource-schemas/src/kinds/deploy-hook/index.ts
-var entry16 = defineKind("deploy-hook", { 1: v1_default16 });
+var entry17 = defineKind("deploy-hook", { 1: v1_default17 });
 
 // ../packages/resource-schemas/src/kinds/apm-integration/v1.ts
 var APM_PROVIDERS = ["datadog", "grafana_cloud", "new_relic", "honeycomb", "dynatrace"];
@@ -35617,13 +35694,13 @@ var body7 = {
   tags: tagListField("Tags attached to the markers (max 20).")
 };
 var apmIntegrationCreateBody = external_exports.strictObject(body7);
-var schema11 = strict({ ...envelopeShape(metaFor("apm-integration")), ...body7 });
-var example9 = { version: 1, kind: "apm-integration", provider: "datadog", site: "datadoghq.eu", apiKeySecretId: "maxoperf://secret/datadog-api-key" };
-var v117 = { schema: schema11, examples: [example9], snippets: [{ label: "APM integration", description: "Connect an APM provider", body: example9 }] };
-var v1_default17 = v117;
+var schema12 = strict({ ...envelopeShape(metaFor("apm-integration")), ...body7 });
+var example10 = { version: 1, kind: "apm-integration", provider: "datadog", site: "datadoghq.eu", apiKeySecretId: "maxoperf://secret/datadog-api-key" };
+var v118 = { schema: schema12, examples: [example10], snippets: [{ label: "APM integration", description: "Connect an APM provider", body: example10 }] };
+var v1_default18 = v118;
 
 // ../packages/resource-schemas/src/kinds/apm-integration/index.ts
-var entry17 = { ...defineKind("apm-integration", { 1: v1_default17 }), schemaVersion: "1.2.0" };
+var entry18 = { ...defineKind("apm-integration", { 1: v1_default18 }), schemaVersion: "1.2.0" };
 
 // ../packages/resource-schemas/src/kinds/git-connection/v1.ts
 var GIT_PROVIDERS = ["github", "gitlab", "bitbucket"];
@@ -35639,13 +35716,13 @@ var body8 = {
   runOn: d(vocab(GIT_RUN_ON), "When to run: push, pull_request or manual.")
 };
 var gitConnectionCreateBody = external_exports.strictObject(body8);
-var schema12 = strict({ ...envelopeShape(metaFor("git-connection")), ...body8 });
-var example10 = { version: 1, kind: "git-connection", provider: "github", repository: "northwind/checkout-web", branch: "main", testPath: "tests/perf/", runOn: "push" };
-var v118 = { schema: schema12, examples: [example10], snippets: [{ label: "git connection", description: "Connect a repository", body: example10 }] };
-var v1_default18 = v118;
+var schema13 = strict({ ...envelopeShape(metaFor("git-connection")), ...body8 });
+var example11 = { version: 1, kind: "git-connection", provider: "github", repository: "northwind/checkout-web", branch: "main", testPath: "tests/perf/", runOn: "push" };
+var v119 = { schema: schema13, examples: [example11], snippets: [{ label: "git connection", description: "Connect a repository", body: example11 }] };
+var v1_default19 = v119;
 
 // ../packages/resource-schemas/src/kinds/git-connection/index.ts
-var entry18 = defineKind("git-connection", { 1: v1_default18 });
+var entry19 = defineKind("git-connection", { 1: v1_default19 });
 
 // ../packages/resource-schemas/src/kinds/private-datacenter/v1.ts
 var int2 = (min, max, what) => d(external_exports.number().int().min(min).max(max).nullable().optional(), `${what} (${min} to ${max}). \`null\` or omitted = no limit.`, { minimum: min, maximum: max });
@@ -35654,7 +35731,7 @@ var mode = d(
   "How the Outpost agents of this site run: `docker` hosts or `kubernetes`. Fixed at creation."
 );
 var labels = d(external_exports.record(external_exports.string(), external_exports.string()).optional(), "Free-form string labels, e.g. `rack: a1`.");
-var shape5 = {
+var shape6 = {
   ...envelopeShape(metaFor("private-datacenter")),
   outpostDeploymentMode: mode,
   labels,
@@ -35664,7 +35741,7 @@ var shape5 = {
   memoryRequestMib: int2(128, 262144, "Memory request per container in MiB"),
   memoryLimitMib: int2(128, 262144, "Memory limit per container in MiB")
 };
-var schema13 = strict(shape5);
+var schema14 = strict(shape6);
 var bodyInt = (min, max) => external_exports.number().int().min(min).max(max).nullable().optional();
 var bodyLabels = external_exports.record(external_exports.string(), external_exports.unknown()).nullish();
 var bodyLimits = {
@@ -35676,18 +35753,18 @@ var bodyLimits = {
 };
 var privateDatacenterCreateBody = external_exports.strictObject({ name: external_exports.string().min(1), outpostDeploymentMode: external_exports.enum(["docker", "kubernetes"]), labels: bodyLabels });
 var privateDatacenterUpdateBody = external_exports.strictObject({ name: external_exports.string().min(1).nullish(), labels: bodyLabels, ...bodyLimits });
-var v119 = {
-  schema: schema13,
+var v120 = {
+  schema: schema14,
   examples: [
     { version: 1, kind: "private-datacenter", name: "frankfurt-dc", outpostDeploymentMode: "kubernetes" },
     { version: 1, kind: "private-datacenter", name: "on-prem-east", outpostDeploymentMode: "docker", labels: { rack: "a1" }, maxTotalContainers: 40, cpuLimitMillis: 2e3 }
   ],
   snippets: [{ label: "private datacenter", description: "A private datacenter (Outpost site) settings", body: { version: 1, kind: "private-datacenter", name: "frankfurt-dc", outpostDeploymentMode: "kubernetes" } }]
 };
-var v1_default19 = v119;
+var v1_default20 = v120;
 
 // ../packages/resource-schemas/src/kinds/private-datacenter/index.ts
-var entry19 = defineKind("private-datacenter", { 1: v1_default19 });
+var entry20 = defineKind("private-datacenter", { 1: v1_default20 });
 
 // ../packages/resource-schemas/src/kinds/browser-fleet/v1.ts
 var browserSlice = d(
@@ -35709,7 +35786,7 @@ var browsersPerRunner = d(external_exports.number().int().min(1).optional(), "Br
 var ttlMinutes = d(external_exports.number().int().min(1).max(1440).optional(), "Maximum fleet lifetime in minutes (1 to 1440). Default 120. Fleets declared in git are recreated on apply after their TTL.", { minimum: 1, maximum: 1440 });
 var idleTimeoutMinutes = d(external_exports.number().int().min(1).max(240).optional(), "Idle minutes before the fleet is torn down (1 to 240). Default 15.", { minimum: 1, maximum: 240 });
 var stepCapture = d(external_exports.boolean().optional(), "Capture interaction steps for every session. Default true.");
-var shape6 = {
+var shape7 = {
   ...envelopeShape(metaFor("browser-fleet")),
   browsers,
   browsersPerRunner,
@@ -35717,7 +35794,7 @@ var shape6 = {
   idleTimeoutMinutes,
   stepCapture
 };
-var schema14 = strict(shape6);
+var schema15 = strict(shape7);
 var FLEET_LOCATION_PATTERN = /^(aws|gcp|azure|byoc):[a-zA-Z0-9][a-zA-Z0-9._-]{0,62}$/;
 var bodySlice = external_exports.strictObject({
   browser: external_exports.enum(["chrome", "firefox", "edge"]),
@@ -35734,8 +35811,8 @@ var bodyTail = {
 var bodyName = external_exports.string().max(200).nullish();
 var browserFleetCreateBody = external_exports.strictObject({ name: bodyName, browsers: bodyBrowsers, ...bodyTail });
 var browserFleetUpdateBody = external_exports.strictObject({ name: bodyName, browsers: bodyBrowsers.nullish(), ...bodyTail });
-var v120 = {
-  schema: schema14,
+var v121 = {
+  schema: schema15,
   examples: [
     { version: 1, kind: "browser-fleet", name: "checkout-fleet", browsers: [{ browser: "chrome", count: 2, location: "aws:us-east-1" }] },
     {
@@ -35753,10 +35830,10 @@ var v120 = {
     { label: "browser fleet", description: "An ephemeral browser fleet (created idle, started with `fleet start`)", body: { version: 1, kind: "browser-fleet", name: "checkout-fleet", browsers: [{ browser: "chrome", count: 2, location: "aws:us-east-1" }] } }
   ]
 };
-var v1_default20 = v120;
+var v1_default21 = v121;
 
 // ../packages/resource-schemas/src/kinds/browser-fleet/index.ts
-var entry20 = defineKind("browser-fleet", { 1: v1_default20 });
+var entry21 = defineKind("browser-fleet", { 1: v1_default21 });
 
 // ../packages/resource-schemas/src/kinds/account-settings/v1.ts
 var layout = d(vocab(["tiled", "solo"]).optional(), "Default recording layout of browser runs: `tiled` (all browsers in one video) or `solo` (one browser fills the capture surface).");
@@ -35768,15 +35845,15 @@ var recording = {
   captureConsole: flag("Capture page console output for browser runs.")
 };
 var ai = { rootCauseAiEnabled: flag("Whether run diagnostics may be sent to the AI vendor for root cause analysis. Only the account owner may change it.") };
-var shape7 = {
+var shape8 = {
   ...envelopeShape(metaFor("account-settings")),
   recordingPreferences: d(external_exports.looseObject(recording).optional(), "Account recording defaults. Only the keys you write are managed."),
   aiPreferences: d(external_exports.looseObject(ai).optional(), "Account AI preferences. Only the keys you write are managed.")
 };
 var recordingPreferencesBody = external_exports.strictObject({ recordingLayoutDefault: external_exports.enum(["tiled", "solo"]).nullish(), recordVideo: external_exports.boolean().nullish(), captureHar: external_exports.boolean().nullish(), captureConsole: external_exports.boolean().nullish() });
 var aiPreferencesBody = external_exports.strictObject({ rootCauseAiEnabled: external_exports.boolean() });
-var v121 = {
-  schema: strict(shape7),
+var v122 = {
+  schema: strict(shape8),
   examples: [
     { version: 1, kind: "account-settings" },
     { version: 1, kind: "account-settings", recordingPreferences: { recordingLayoutDefault: "solo", recordVideo: true, captureHar: true, captureConsole: false }, aiPreferences: { rootCauseAiEnabled: true } }
@@ -35785,13 +35862,13 @@ var v121 = {
     { label: "account settings", description: "Account recording + AI preferences (one per account)", body: { version: 1, kind: "account-settings", recordingPreferences: { recordVideo: true } } }
   ]
 };
-var v1_default21 = v121;
+var v1_default22 = v122;
 
 // ../packages/resource-schemas/src/kinds/account-settings/index.ts
-var entry21 = defineKind("account-settings", { 1: v1_default21 });
+var entry22 = defineKind("account-settings", { 1: v1_default22 });
 
 // ../packages/resource-schemas/src/registry.ts
-var REGISTRY = [entry, entry2, entry3, entry4, entry5, entry6, entry7, entry8, entry9, entry10, entry11, entry12, entry13, entry14, entry15, entry16, entry17, entry18, entry19, entry20, entry21];
+var REGISTRY = [entry, entry2, entry3, entry4, entry5, entry6, entry7, entry8, entry9, entry10, entry11, entry12, entry13, entry14, entry15, entry16, entry17, entry18, entry19, entry20, entry21, entry22];
 var kindNames = () => REGISTRY.map((k) => k.kind);
 var entryFor = (kind) => REGISTRY.find((k) => k.kind === kind);
 function resolveKind(name5) {
@@ -36007,9 +36084,9 @@ function Type$1(tag, options2) {
   }
 }
 var type = Type$1;
-function compileList(schema17, name5) {
+function compileList(schema18, name5) {
   var result = [];
-  schema17[name5].forEach(function(currentType) {
+  schema18[name5].forEach(function(currentType) {
     var newIndex = result.length;
     result.forEach(function(previousType, previousIndex) {
       if (previousType.tag === currentType.tag && previousType.kind === currentType.kind && previousType.multi === currentType.multi) {
@@ -36086,7 +36163,7 @@ Schema$1.prototype.extend = function extend3(definition) {
   result.compiledTypeMap = compileMap(result.compiledImplicit, result.compiledExplicit);
   return result;
 };
-var schema15 = Schema$1;
+var schema16 = Schema$1;
 var str2 = new type("tag:yaml.org,2002:str", {
   kind: "scalar",
   construct: function(data3) {
@@ -36105,7 +36182,7 @@ var map2 = new type("tag:yaml.org,2002:map", {
     return data3 !== null ? data3 : {};
   }
 });
-var failsafe = new schema15({
+var failsafe = new schema16({
   explicit: [
     str2,
     seq,
@@ -37816,7 +37893,7 @@ var DEPRECATED_BOOLEANS_SYNTAX = [
   "OFF"
 ];
 var DEPRECATED_BASE60_SYNTAX = /^[-+]?[0-9_]+(?::[0-9_]+)+(?:\.[0-9_]*)?$/;
-function compileStyleMap(schema17, map3) {
+function compileStyleMap(schema18, map3) {
   var result, keys, index, length, tag, style, type2;
   if (map3 === null) return {};
   result = {};
@@ -37827,7 +37904,7 @@ function compileStyleMap(schema17, map3) {
     if (tag.slice(0, 2) === "!!") {
       tag = "tag:yaml.org,2002:" + tag.slice(2);
     }
-    type2 = schema17.compiledTypeMap["fallback"][tag];
+    type2 = schema18.compiledTypeMap["fallback"][tag];
     if (type2 && _hasOwnProperty.call(type2.styleAliases, style)) {
       style = type2.styleAliases[style];
     }
@@ -38382,7 +38459,7 @@ function renamed(from, to) {
   };
 }
 var Type = type;
-var Schema = schema15;
+var Schema = schema16;
 var FAILSAFE_SCHEMA = failsafe;
 var JSON_SCHEMA = json2;
 var CORE_SCHEMA = core;
@@ -38444,7 +38521,7 @@ function formatIssues(issues, prefix) {
 }
 
 // ../packages/resource-schemas/src/validate-refs.ts
-function collect(node, segs2, at3, out2) {
+function collect(node, segs2, at3, out2, nest2) {
   if (!segs2.length) return void out2.push([at3, node]);
   const [head, ...rest] = segs2;
   const arr2 = head.endsWith("[]");
@@ -38453,13 +38530,20 @@ function collect(node, segs2, at3, out2) {
   const here = at3 ? `${at3}.${name5}` : name5;
   if (child === void 0) return;
   if (!arr2) return collect(child, rest, here, out2);
-  if (Array.isArray(child)) child.forEach((c, i) => collect(c, rest, `${here}[${i}]`, out2));
+  const visit = (list4, base5) => list4.forEach((c, i) => {
+    collect(c, rest, `${base5}[${i}]`, out2);
+    for (const k of nest2 ?? []) {
+      const inner = c?.[k];
+      if (Array.isArray(inner)) visit(inner, `${base5}[${i}].${k}`);
+    }
+  });
+  if (Array.isArray(child)) visit(child, here);
 }
 function validateRefs(kind, value3) {
   const errors = [];
   for (const ref2 of KIND_META.find((k) => k.kind === kind)?.refs ?? []) {
     const found = [];
-    collect(value3, ref2.path.split("."), "", found);
+    collect(value3, ref2.path.split("."), "", found, ref2.nest);
     for (const [path, v] of found) {
       if (typeof v !== "string" || !v.startsWith("maxoperf://")) continue;
       const r = parseUri(v, { kinds: ref2.kinds, field: path });
@@ -38486,29 +38570,29 @@ function parseResourceYaml(text4, path) {
     const prefix = present2.length > 1 ? `${path} (document ${i + 1}): ` : `${path}: `;
     if (!isObj(doc)) return void errors.push(`${prefix}must be a YAML mapping`);
     const kind = doc["kind"] === void 0 ? "test" : doc["kind"];
-    const entry22 = typeof kind === "string" ? entryFor(kind) : void 0;
-    if (!entry22) return void errors.push(`${prefix}unknown kind '${String(kind)}' (known kinds: ${kindNames().join(", ")})`);
-    const supported = Object.keys(entry22.versions).map(Number);
+    const entry23 = typeof kind === "string" ? entryFor(kind) : void 0;
+    if (!entry23) return void errors.push(`${prefix}unknown kind '${String(kind)}' (known kinds: ${kindNames().join(", ")})`);
+    const supported = Object.keys(entry23.versions).map(Number);
     if (typeof doc["version"] !== "number" || !supported.includes(doc["version"])) {
       return void errors.push(`${prefix}version must be one of [${supported.join(", ")}] (got ${JSON.stringify(doc["version"])})`);
     }
     const version3 = doc["version"];
-    const schema17 = entry22.versions[version3].schema;
+    const schema18 = entry23.versions[version3].schema;
     let input = doc;
     const m2 = /^1\.(\d+)$/.exec(String(doc["schemaVersion"] ?? ""));
-    const supportedMinor = Number(entry22.schemaVersion.split(".")[1]);
+    const supportedMinor = Number(entry23.schemaVersion.split(".")[1]);
     if (m2 && Number(m2[1]) > supportedMinor) {
-      const known = new Set(Object.keys(schema17.shape));
+      const known = new Set(Object.keys(schema18.shape));
       const extra = Object.keys(doc).filter((k) => !known.has(k));
       input = Object.fromEntries(Object.entries(doc).filter(([k]) => known.has(k)));
       for (const k of extra) warnings2.push(`${prefix}ignoring unknown key '${k}' (file schemaVersion ${doc["schemaVersion"]} is newer than this reader's 1.${supportedMinor})`);
     }
-    const r = schema17.safeParse(input);
+    const r = schema18.safeParse(input);
     if (!r.success) return void errors.push(...formatIssues(r.error.issues, prefix));
     const value3 = r.data;
     const refErrors = validateRefs(kind, value3);
     if (refErrors.length) return void errors.push(...refErrors.map((e) => `${prefix}${e}`));
-    warnings2.push(...(entry22.versions[version3].warnings?.(value3) ?? []).map((w) => `${prefix}${w}`));
+    warnings2.push(...(entry23.versions[version3].warnings?.(value3) ?? []).map((w) => `${prefix}${w}`));
     resources.push({ kind, version: version3, value: value3 });
   });
   if (errors.length) return { ok: false, errors };
@@ -38518,9 +38602,9 @@ function parseResourceYaml(text4, path) {
 
 // ../packages/resource-schemas/src/serialize.ts
 function serializeResource(kind, value3, opts = {}) {
-  const entry22 = entryFor(kind);
-  if (!entry22) throw new Error(`unknown resource kind '${kind}'`);
-  const order = Object.keys(entry22.versions[entry22.latest].schema.shape);
+  const entry23 = entryFor(kind);
+  if (!entry23) throw new Error(`unknown resource kind '${kind}'`);
+  const order = Object.keys(entry23.versions[entry23.latest].schema.shape);
   const out2 = {};
   for (const k of [...order, ...Object.keys(value3).filter((k2) => !order.includes(k2))]) {
     if (value3[k] !== void 0) out2[k] = value3[k];
@@ -38573,7 +38657,7 @@ function parseTestFileYaml(text4, sourcePath, opts = {}) {
   }
   if (!isObj2(doc)) return { ok: false, errors: [`${prefix}must be a YAML mapping`] };
   if (opts.singleOnly && doc["type"] !== void 0 && doc["type"] !== "single") return { ok: false, errors: [`${prefix}type must be 'single'`] };
-  const r = entry8.versions[1].schema.safeParse(doc);
+  const r = entry9.versions[1].schema.safeParse(doc);
   if (!r.success) return { ok: false, errors: formatIssues(r.error.issues, prefix) };
   return { ok: true, value: r.data };
 }
@@ -38628,21 +38712,21 @@ var DiskFileSource = class {
   }
   async list(dir = "") {
     const out2 = [];
-    const walk3 = async (base4) => {
+    const walk4 = async (base5) => {
       let entries;
       try {
-        entries = await (0, import_promises.readdir)((0, import_node_path3.join)((0, import_node_path3.resolve)(this.root), base4), { withFileTypes: true });
+        entries = await (0, import_promises.readdir)((0, import_node_path3.join)((0, import_node_path3.resolve)(this.root), base5), { withFileTypes: true });
       } catch {
         return;
       }
       for (const e of entries) {
-        const rel = base4 ? `${base4}/${e.name}` : e.name;
+        const rel = base5 ? `${base5}/${e.name}` : e.name;
         if (e.isDirectory()) {
-          if (e.name !== "node_modules" && e.name !== ".git") await walk3(rel);
+          if (e.name !== "node_modules" && e.name !== ".git") await walk4(rel);
         } else out2.push(rel);
       }
     };
-    await walk3(dir.replace(/\/+$/, ""));
+    await walk4(dir.replace(/\/+$/, ""));
     return out2.sort();
   }
   async exists(rel) {
@@ -38931,9 +39015,9 @@ var needWs = (ws2, kind) => {
   return ws2;
 };
 function wsHandler(o) {
-  const base4 = (ws2) => `/v1/workspaces/${needWs(ws2, o.kind)}/${o.path}`;
-  const listUrl = (ws2) => o.listUrl ? o.listUrl(needWs(ws2, o.kind)) : base4(ws2);
-  const itemUrl = (ws2, id) => o.itemUrl ? o.itemUrl(needWs(ws2, o.kind), id) : `${base4(ws2)}/${id}`;
+  const base5 = (ws2) => `/v1/workspaces/${needWs(ws2, o.kind)}/${o.path}`;
+  const listUrl = (ws2) => o.listUrl ? o.listUrl(needWs(ws2, o.kind)) : base5(ws2);
+  const itemUrl = (ws2, id) => o.itemUrl ? o.itemUrl(needWs(ws2, o.kind), id) : `${base5(ws2)}/${id}`;
   return {
     kind: o.kind,
     defaults: o.defaults ?? {},
@@ -38947,7 +39031,7 @@ function wsHandler(o) {
     },
     toComparable: o.comparable,
     async create(ctx, doc) {
-      const url2 = o.createUrl ? o.createUrl(needWs(doc.scope.workspaceId, o.kind)) : base4(doc.scope.workspaceId);
+      const url2 = o.createUrl ? o.createUrl(needWs(doc.scope.workspaceId, o.kind)) : base5(doc.scope.workspaceId);
       const r = await ctx.client.request("POST", url2, { body: await o.create(doc, ctx) });
       if (!r.data.id) throw new ApiError(`POST ${url2}: the response carried no id`, 0);
       return { id: r.data.id, ...o.created?.(r.data) ?? {} };
@@ -39091,6 +39175,67 @@ var deployHookHandler = wsHandler({
   }
 });
 
+// ../packages/cli/src/core/kinds/flow.ts
+var import_node_util = require("node:util");
+var base = (ws2) => {
+  if (!ws2) throw new Error("flows need a workspace");
+  return `/v1/workspaces/${ws2}/flows`;
+};
+var walk2 = (node, fn) => Array.isArray(node) ? node.map((n) => walk2(n, fn)) : node && typeof node === "object" ? node["kind"] === "secret" && ("secretId" in node || "secret" in node) ? fn(node) : Object.fromEntries(Object.entries(node).map(([k, v]) => [k, walk2(v, fn)])) : node;
+var rename = (from, to, s) => {
+  const { [from]: v, ...rest } = s;
+  return { ...rest, [to]: v };
+};
+function toWire(spec) {
+  const sec = (s) => "secretId" in s ? s : rename("secret", "secretId", s);
+  const params = spec["params"].map((p) => {
+    const d2 = p["default"];
+    return d2?.["kind"] === "secret" ? { ...p, default: sec(d2) } : p;
+  });
+  return { source: spec["source"], steps: walk2(spec["steps"], sec), params };
+}
+function fromWire(v) {
+  const sec = (s) => rename("secretId", "secret", s);
+  const params = v.params.map((p) => {
+    const d2 = p.default;
+    return d2?.kind === "secret" ? { ...p, default: sec(d2) } : p;
+  });
+  return { source: v.source, steps: walk2(v.steps, sec), params };
+}
+var flowHandler = {
+  kind: "flow",
+  defaults: {},
+  async list(ctx, scope2) {
+    const ws2 = scope2.workspaceId;
+    const out2 = [];
+    for (let page = 1; ; page++) {
+      const r = await ctx.client.request("GET", `${base(ws2)}?page=${page}&pageSize=200`);
+      for (const f of r.data.items) {
+        const v = await ctx.client.request("GET", `${base(ws2)}/${f.id}/versions/${f.latestVersion}`);
+        out2.push({ id: f.id, name: f.name, description: f.description, latestVersion: f.latestVersion, ...fromWire(v.data) });
+      }
+      if (out2.length >= r.data.total) return out2;
+      if (!r.data.items.length) throw new ApiError(`GET ${base(ws2)}: returned ${out2.length} of ${r.data.total} flows (page ${page} was empty); refusing to treat a partial list as complete`, 0);
+    }
+  },
+  toComparable: (live) => ({ name: live.name, description: live["description"] ?? "", source: live["source"], steps: live["steps"], params: live["params"] }),
+  async create(ctx, doc) {
+    const ws2 = doc.scope.workspaceId;
+    const r = await ctx.client.request("POST", base(ws2), { body: { name: doc.resolved["name"], description: doc.resolved["description"] ?? "", document: toWire(doc.resolved) } });
+    return { id: r.data.flow.id };
+  },
+  async update(ctx, live, doc) {
+    const ws2 = doc.scope.workspaceId;
+    if ((doc.resolved["description"] ?? "") !== (live["description"] ?? "")) await ctx.client.request("PATCH", `${base(ws2)}/${live.id}`, { body: { description: doc.resolved["description"] ?? "" } });
+    const same = ["source", "steps", "params"].every((k) => (0, import_node_util.isDeepStrictEqual)(live[k], doc.resolved[k]));
+    if (!same) await ctx.client.request("POST", `${base(ws2)}/${live.id}/versions`, { body: { baseVersion: live["latestVersion"], document: toWire(doc.resolved) } });
+  },
+  async remove(ctx, live) {
+    const force = live._force ? "?force=true" : "";
+    await ctx.client.request("DELETE", `${base(live._scope?.workspaceId)}/${live.id}${force}`);
+  }
+};
+
 // ../packages/cli/src/core/kinds/git-connection.ts
 var gitConnectionHandler = wsHandler({
   kind: "git-connection",
@@ -39222,7 +39367,7 @@ var browserFleetHandler = {
 };
 
 // ../packages/cli/src/core/kinds/config.ts
-var base = (ws2) => {
+var base2 = (ws2) => {
   if (!ws2) throw new Error("config values need a workspace");
   return `/v1/workspaces/${ws2}/config-values`;
 };
@@ -39230,21 +39375,21 @@ var configHandler = {
   kind: "config",
   defaults: {},
   async list(ctx, scope2) {
-    const r = await ctx.client.request("GET", base(scope2.workspaceId));
-    if (r.data.truncated) throw new ApiError(`GET ${base(scope2.workspaceId)}: the list was truncated; refusing to treat a partial list as complete`, 0);
+    const r = await ctx.client.request("GET", base2(scope2.workspaceId));
+    if (r.data.truncated) throw new ApiError(`GET ${base2(scope2.workspaceId)}: the list was truncated; refusing to treat a partial list as complete`, 0);
     return r.data.configValues;
   },
   toComparable: (live) => ({ name: live.name, value: live.value }),
   async create(ctx, doc) {
-    const r = await ctx.client.request("POST", base(doc.scope.workspaceId), { body: { name: doc.resolved["name"], value: doc.resolved["value"] } });
+    const r = await ctx.client.request("POST", base2(doc.scope.workspaceId), { body: { name: doc.resolved["name"], value: doc.resolved["value"] } });
     return { id: r.data.configValue.id };
   },
   async update(ctx, live, doc) {
-    await ctx.client.request("PATCH", `${base(doc.scope.workspaceId)}/${live.id}`, { body: { value: doc.resolved["value"] } });
+    await ctx.client.request("PATCH", `${base2(doc.scope.workspaceId)}/${live.id}`, { body: { value: doc.resolved["value"] } });
   },
   async remove(ctx, live) {
     const ws2 = live._scope?.workspaceId;
-    await ctx.client.request("DELETE", `${base(ws2)}/${live.id}`);
+    await ctx.client.request("DELETE", `${base2(ws2)}/${live.id}`);
   }
 };
 
@@ -39349,8 +39494,8 @@ var readVariantFile = async (ctx, doc, path) => {
   }
 };
 async function uploadVariantCsv(ctx, entityId, variantId, filename, bytes) {
-  const base4 = `/v1/data-entities/${entityId}/variants/${variantId}`;
-  const up = await ctx.client.request("POST", `${base4}/csv-upload-url`, { body: { filename } });
+  const base5 = `/v1/data-entities/${entityId}/variants/${variantId}`;
+  const up = await ctx.client.request("POST", `${base5}/csv-upload-url`, { body: { filename } });
   let put3;
   try {
     put3 = await ctx.client.fetchImpl(up.data.presignedUrl, { method: "PUT", headers: { "Content-Type": "text/csv" }, body: bytes });
@@ -39358,7 +39503,7 @@ async function uploadVariantCsv(ctx, entityId, variantId, filename, bytes) {
     throw new ApiError(`upload of '${filename}' failed: the presigned upload request could not be sent`, 0);
   }
   if (!put3.ok) throw new ApiError(`upload of '${filename}' failed: storage returned HTTP ${put3.status}`, 502);
-  await ctx.client.request("POST", `${base4}/csv-complete`, { body: { objectKey: up.data.objectKey } });
+  await ctx.client.request("POST", `${base5}/csv-complete`, { body: { objectKey: up.data.objectKey } });
 }
 async function syncVariants(ctx, entityId, doc, liveVariants, prev) {
   const want = Array.isArray(doc.resolved["variants"]) ? doc.resolved["variants"] : [];
@@ -39403,7 +39548,7 @@ var dataEntityHandler = {
   },
   toComparable: cmpOf,
   needsLedger: (doc) => Array.isArray(doc.spec["variants"]) && doc.spec["variants"].some((v) => isObj3(v) && v["syntheticSpec"] !== void 0) ? "a variant 'syntheticSpec' (write-only)" : void 0,
-  async desired(ctx, { doc, entry: entry22, live }, want) {
+  async desired(ctx, { doc, entry: entry23, live }, want) {
     const out2 = { ...want };
     const liveVariants = live ? cmpOf(live)["variants"] : [];
     const variants = [];
@@ -39411,7 +39556,7 @@ var dataEntityHandler = {
       const { file: file3, syntheticSpec, ...rest } = v;
       const c = { ...rest };
       if (typeof file3 === "string") c["csvSha256Hex"] = sha256(await readVariantFile(ctx, { ...doc, resolved: want }, file3));
-      const known = entry22?.state?.["variants"]?.[String(v["name"])];
+      const known = entry23?.state?.["variants"]?.[String(v["name"])];
       if (syntheticSpec !== void 0 && !(live && known === sha256(JSON.stringify(syntheticSpec)))) c["syntheticSpec"] = syntheticSpec;
       variants.push(c);
     }
@@ -39523,7 +39668,7 @@ var datasetHandler = {
   list: (ctx, scope2) => listAll2(ctx, `${wsBase2(scope2.workspaceId)}/datasets`, (b) => b["items"]),
   toComparable: cmpOf2,
   needsLedger: (doc) => typeof doc.spec["file"] === "string" ? "a dataset 'file:'" : void 0,
-  async desired(ctx, { doc, entry: entry22, live }, want) {
+  async desired(ctx, { doc, entry: entry23, live }, want) {
     const out2 = { ...want };
     if (Array.isArray(want["columns"])) out2["columns"] = await canonColumns(ctx, doc.scope.workspaceId, want["columns"]);
     else if (live) out2["columns"] = cmpOf2(live)["columns"];
@@ -39535,7 +39680,7 @@ var datasetHandler = {
       const sha2 = sha256(await ctx.fs.read(want["file"]).catch(() => {
         throw new ConfigError(`${doc.path}: file '${want["file"]}' not found`);
       }));
-      if (live && entry22?.state?.["csvSha"] === sha2) delete out2["file"];
+      if (live && entry23?.state?.["csvSha"] === sha2) delete out2["file"];
       else out2["file"] = sha2;
     }
     return out2;
@@ -39619,22 +39764,22 @@ var projectHandler = {
 };
 
 // ../packages/cli/src/core/kinds/secret.ts
-var base2 = (ws2) => `/v1/workspaces/${requireWorkspace(ws2, "secret")}/secrets`;
+var base3 = (ws2) => `/v1/workspaces/${requireWorkspace(ws2, "secret")}/secrets`;
 var secretHandler = {
   kind: "secret",
   defaults: {},
-  list: (ctx, scope2) => listAll2(ctx, base2(scope2.workspaceId), (b) => b["secrets"]),
+  list: (ctx, scope2) => listAll2(ctx, base3(scope2.workspaceId), (b) => b["secrets"]),
   toComparable: (live) => ({ name: live.name }),
   async create(ctx, doc) {
-    const r = await ctx.client.request("POST", base2(doc.scope.workspaceId), { body: { name: doc.resolved["name"], value: doc.resolved["value"] } });
+    const r = await ctx.client.request("POST", base3(doc.scope.workspaceId), { body: { name: doc.resolved["name"], value: doc.resolved["value"] } });
     return { id: r.data.secret.id };
   },
   async update(ctx, live, doc) {
     if (doc.resolved["value"] === void 0) return;
-    await ctx.client.request("PATCH", `${base2(doc.scope.workspaceId)}/${live.id}`, { body: { value: doc.resolved["value"] } });
+    await ctx.client.request("PATCH", `${base3(doc.scope.workspaceId)}/${live.id}`, { body: { value: doc.resolved["value"] } });
   },
   async remove(ctx, live) {
-    await ctx.client.request("DELETE", `${base2(live._scope?.workspaceId)}/${live.id}`);
+    await ctx.client.request("DELETE", `${base3(live._scope?.workspaceId)}/${live.id}`);
   }
 };
 
@@ -40014,11 +40159,11 @@ function executorFromTaurusYaml(yamlText) {
       pushReference(references, s["script"]);
       const ds = s["data-sources"];
       if (Array.isArray(ds)) {
-        for (const entry22 of ds) {
-          if (typeof entry22 === "string") {
-            pushReference(references, entry22);
-          } else if (entry22 && typeof entry22 === "object") {
-            const obj = entry22;
+        for (const entry23 of ds) {
+          if (typeof entry23 === "string") {
+            pushReference(references, entry23);
+          } else if (entry23 && typeof entry23 === "object") {
+            const obj = entry23;
             pushReference(references, obj["path"]);
           }
         }
@@ -40027,8 +40172,8 @@ function executorFromTaurusYaml(yamlText) {
   }
   const includes = root["included-configs"];
   if (Array.isArray(includes)) {
-    for (const entry22 of includes) {
-      pushReference(references, entry22);
+    for (const entry23 of includes) {
+      pushReference(references, entry23);
     }
   } else if (typeof includes === "string") {
     pushReference(references, includes);
@@ -41439,12 +41584,12 @@ pp$8.parseThrowStatement = function(node) {
 };
 var empty$1 = [];
 pp$8.parseCatchClauseParam = function() {
-  var param = this.parseBindingAtom();
-  var simple = param.type === "Identifier";
+  var param2 = this.parseBindingAtom();
+  var simple = param2.type === "Identifier";
   this.enterScope(simple ? SCOPE_SIMPLE_CATCH : 0);
-  this.checkLValPattern(param, simple ? BIND_SIMPLE_CATCH : BIND_LEXICAL);
+  this.checkLValPattern(param2, simple ? BIND_SIMPLE_CATCH : BIND_LEXICAL);
   this.expect(types$1.parenR);
-  return param;
+  return param2;
 };
 pp$8.parseTryStatement = function(node) {
   this.next();
@@ -42312,8 +42457,8 @@ pp$7.parseAssignableListItem = function(allowModifiers) {
   this.parseBindingListItem(elem);
   return elem;
 };
-pp$7.parseBindingListItem = function(param) {
-  return param;
+pp$7.parseBindingListItem = function(param2) {
+  return param2;
 };
 pp$7.parseMaybeDefault = function(startPos, startLoc, left) {
   left = left || this.parseBindingAtom();
@@ -42815,15 +42960,15 @@ pp$5.parseExprSubscripts = function(refDestructuringErrors, forInit) {
   }
   return result;
 };
-pp$5.parseSubscripts = function(base4, startPos, startLoc, noCalls, forInit) {
-  var maybeAsyncArrow = this.options.ecmaVersion >= 8 && base4.type === "Identifier" && base4.name === "async" && this.lastTokEnd === base4.end && !this.canInsertSemicolon() && base4.end - base4.start === 5 && this.potentialArrowAt === base4.start;
+pp$5.parseSubscripts = function(base5, startPos, startLoc, noCalls, forInit) {
+  var maybeAsyncArrow = this.options.ecmaVersion >= 8 && base5.type === "Identifier" && base5.name === "async" && this.lastTokEnd === base5.end && !this.canInsertSemicolon() && base5.end - base5.start === 5 && this.potentialArrowAt === base5.start;
   var optionalChained = false;
   while (true) {
-    var element = this.parseSubscript(base4, startPos, startLoc, noCalls, maybeAsyncArrow, optionalChained, forInit);
+    var element = this.parseSubscript(base5, startPos, startLoc, noCalls, maybeAsyncArrow, optionalChained, forInit);
     if (element.optional) {
       optionalChained = true;
     }
-    if (element === base4 || element.type === "ArrowFunctionExpression") {
+    if (element === base5 || element.type === "ArrowFunctionExpression") {
       if (optionalChained) {
         var chainNode = this.startNodeAt(startPos, startLoc);
         chainNode.expression = element;
@@ -42831,7 +42976,7 @@ pp$5.parseSubscripts = function(base4, startPos, startLoc, noCalls, forInit) {
       }
       return element;
     }
-    base4 = element;
+    base5 = element;
   }
 };
 pp$5.shouldParseAsyncArrow = function() {
@@ -42840,7 +42985,7 @@ pp$5.shouldParseAsyncArrow = function() {
 pp$5.parseSubscriptAsyncArrow = function(startPos, startLoc, exprList, forInit) {
   return this.parseArrowExpression(this.startNodeAt(startPos, startLoc), exprList, true, forInit);
 };
-pp$5.parseSubscript = function(base4, startPos, startLoc, noCalls, maybeAsyncArrow, optionalChained, forInit) {
+pp$5.parseSubscript = function(base5, startPos, startLoc, noCalls, maybeAsyncArrow, optionalChained, forInit) {
   var optionalSupported = this.options.ecmaVersion >= 11;
   var optional2 = optionalSupported && this.eat(types$1.questionDot);
   if (noCalls && optional2) {
@@ -42849,11 +42994,11 @@ pp$5.parseSubscript = function(base4, startPos, startLoc, noCalls, maybeAsyncArr
   var computed = this.eat(types$1.bracketL);
   if (computed || optional2 && this.type !== types$1.parenL && this.type !== types$1.backQuote || this.eat(types$1.dot)) {
     var node = this.startNodeAt(startPos, startLoc);
-    node.object = base4;
+    node.object = base5;
     if (computed) {
       node.property = this.parseExpression();
       this.expect(types$1.bracketR);
-    } else if (this.type === types$1.privateId && base4.type !== "Super") {
+    } else if (this.type === types$1.privateId && base5.type !== "Super") {
       node.property = this.parsePrivateIdent();
     } else {
       node.property = this.parseIdent(this.options.allowReserved !== "never");
@@ -42862,7 +43007,7 @@ pp$5.parseSubscript = function(base4, startPos, startLoc, noCalls, maybeAsyncArr
     if (optionalSupported) {
       node.optional = optional2;
     }
-    base4 = this.finishNode(node, "MemberExpression");
+    base5 = this.finishNode(node, "MemberExpression");
   } else if (!noCalls && this.eat(types$1.parenL)) {
     var refDestructuringErrors = new DestructuringErrors(), oldYieldPos = this.yieldPos, oldAwaitPos = this.awaitPos, oldAwaitIdentPos = this.awaitIdentPos;
     this.yieldPos = 0;
@@ -42885,22 +43030,22 @@ pp$5.parseSubscript = function(base4, startPos, startLoc, noCalls, maybeAsyncArr
     this.awaitPos = oldAwaitPos || this.awaitPos;
     this.awaitIdentPos = oldAwaitIdentPos || this.awaitIdentPos;
     var node$1 = this.startNodeAt(startPos, startLoc);
-    node$1.callee = base4;
+    node$1.callee = base5;
     node$1.arguments = exprList;
     if (optionalSupported) {
       node$1.optional = optional2;
     }
-    base4 = this.finishNode(node$1, "CallExpression");
+    base5 = this.finishNode(node$1, "CallExpression");
   } else if (this.type === types$1.backQuote) {
     if (optional2 || optionalChained) {
       this.raise(this.start, "Optional chaining cannot appear in the tag of tagged template expressions");
     }
     var node$2 = this.startNodeAt(startPos, startLoc);
-    node$2.tag = base4;
+    node$2.tag = base5;
     node$2.quasi = this.parseTemplate({ isTagged: true });
-    base4 = this.finishNode(node$2, "TaggedTemplateExpression");
+    base5 = this.finishNode(node$2, "TaggedTemplateExpression");
   }
-  return base4;
+  return base5;
 };
 pp$5.parseExprAtom = function(refDestructuringErrors, forInit, forNew) {
   if (this.type === types$1.slash) {
@@ -43451,8 +43596,8 @@ pp$5.parseFunctionBody = function(node, isArrowFunction, isMethod, forInit) {
 };
 pp$5.isSimpleParamList = function(params) {
   for (var i = 0, list4 = params; i < list4.length; i += 1) {
-    var param = list4[i];
-    if (param.type !== "Identifier") {
+    var param2 = list4[i];
+    if (param2.type !== "Identifier") {
       return false;
     }
   }
@@ -43461,8 +43606,8 @@ pp$5.isSimpleParamList = function(params) {
 pp$5.checkParams = function(node, allowDuplicates) {
   var nameHash = /* @__PURE__ */ Object.create(null);
   for (var i = 0, list4 = node.params; i < list4.length; i += 1) {
-    var param = list4[i];
-    this.checkLValInnerPattern(param, BIND_VAR, allowDuplicates ? null : nameHash);
+    var param2 = list4[i];
+    this.checkLValInnerPattern(param2, BIND_VAR, allowDuplicates ? null : nameHash);
   }
 };
 pp$5.parseExprList = function(close, allowTrailingComma, allowEmpty, refDestructuringErrors) {
@@ -43796,9 +43941,9 @@ var ecmaVersion;
 var i;
 var list4;
 var pp$1 = Parser.prototype;
-var BranchID = function BranchID2(parent, base4) {
+var BranchID = function BranchID2(parent, base5) {
   this.parent = parent;
-  this.base = base4 || this;
+  this.base = base5 || this;
 };
 BranchID.prototype.separatedFrom = function separatedFrom(alt) {
   for (var self = this; self; self = self.parent) {
@@ -46926,7 +47071,11 @@ var BROWSER_STEP_SOURCE_LIMITS = {
   modeReasonMax: 300,
   directiveMax: 2e3,
   noteMax: 1e3,
-  answersMax: 5
+  answersMax: 5,
+  flowNameMax: 80,
+  targetLabelMax: 120,
+  targetUrlMax: 2048,
+  targetTitleMax: 300
 };
 var LEGACY_BROWSERS = /* @__PURE__ */ new Set(["Chrome", "Firefox", "Edge", "Safari"]);
 var WRITE_BROWSERS = /* @__PURE__ */ new Set(["Chrome", "Firefox", "Edge"]);
@@ -46954,10 +47103,10 @@ function slugifyScenarioLabel(label3) {
 function scenarioYamlKeys(scenarios) {
   const seenCounts = /* @__PURE__ */ new Map();
   return scenarios.map((scenario) => {
-    const base4 = slugifyScenarioLabel(scenario.label);
-    const count2 = seenCounts.get(base4) ?? 0;
-    seenCounts.set(base4, count2 + 1);
-    return count2 === 0 ? base4 : `${base4}-${count2 + 1}`;
+    const base5 = slugifyScenarioLabel(scenario.label);
+    const count2 = seenCounts.get(base5) ?? 0;
+    seenCounts.set(base5, count2 + 1);
+    return count2 === 0 ? base5 : `${base5}-${count2 + 1}`;
   });
 }
 function isPlainObject2(value3) {
@@ -47090,14 +47239,14 @@ function validateLocators(raw, path, errors, required2 = true) {
     });
     return void 0;
   }
-  const locators2 = [];
+  const locators3 = [];
   for (let i = 0; i < raw.length; i++) {
     const locator = validateLocator(raw[i], `${path}[${i}]`, errors);
     if (locator) {
-      locators2.push(locator);
+      locators3.push(locator);
     }
   }
-  return locators2.length > 0 ? locators2 : void 0;
+  return locators3.length > 0 ? locators3 : void 0;
 }
 function validateVariableName(name5, path, errors) {
   if (typeof name5 !== "string" || name5.length === 0) {
@@ -47155,14 +47304,14 @@ function validateChildSteps(raw, path, depth, errors, stepCount) {
 }
 function validateStepSource(raw, strict3 = false) {
   if (!isPlainObject2(raw)) return void 0;
-  if (strict3 && Object.keys(raw).some((key) => !["lineId", "text", "guidance", "pinned", "edited", "modeBy", "modeReason", "runtimeInstruction"].includes(key))) {
+  if (strict3 && Object.keys(raw).some((key) => !["lineId", "text", "guidance", "pinned", "edited", "modeBy", "modeReason", "runtimeInstruction", "flow", "target", "pageElement"].includes(key))) {
     return void 0;
   }
   const L = BROWSER_STEP_SOURCE_LIMITS;
-  const { lineId: lineId2, text: text4 } = raw;
-  if (typeof lineId2 !== "string" || !L.lineIdPattern.test(lineId2)) return void 0;
+  const { lineId: lineId3, text: text4 } = raw;
+  if (typeof lineId3 !== "string" || !L.lineIdPattern.test(lineId3)) return void 0;
   if (typeof text4 !== "string" || text4.length === 0 || text4.length > L.textMax) return void 0;
-  const source2 = { lineId: lineId2, text: text4 };
+  const source2 = { lineId: lineId3, text: text4 };
   if (Array.isArray(raw["guidance"])) {
     if (strict3 && raw["guidance"].length > L.guidanceMax) return void 0;
     const guidance2 = raw["guidance"].filter((g) => typeof g === "string" && g.length > 0 && g.length <= L.guidanceTextMax).slice(0, L.guidanceMax);
@@ -47189,6 +47338,19 @@ function validateStepSource(raw, strict3 = false) {
     if (typeof value3 === "string" && value3.trim() && value3.length <= max) source2[key] = value3;
     else if (strict3 && value3 !== void 0) return void 0;
   }
+  const str7 = (v, max) => typeof v === "string" && v.length > 0 && v.length <= max;
+  const flow = raw["flow"];
+  if (isPlainObject2(flow) && str7(flow["flowId"], 64) && str7(flow["flowVersionId"], 64) && str7(flow["name"], L.flowNameMax) && Number.isInteger(flow["version"]) && Number.isInteger(flow["depth"]) && flow["depth"] >= 0 && str7(flow["lineId"], 64)) {
+    source2.flow = { flowId: flow["flowId"], flowVersionId: flow["flowVersionId"], name: flow["name"], version: flow["version"], depth: flow["depth"], lineId: flow["lineId"] };
+  } else if (strict3 && flow !== void 0) return void 0;
+  const target = raw["target"];
+  if (isPlainObject2(target) && str7(target["label"], L.targetLabelMax) && str7(target["url"], L.targetUrlMax) && typeof target["title"] === "string" && target["title"].length <= L.targetTitleMax) {
+    source2.target = { label: target["label"], url: target["url"], title: target["title"] };
+  } else if (strict3 && target !== void 0) return void 0;
+  const element = raw["pageElement"];
+  if (isPlainObject2(element) && str7(element["elementId"], 64) && Number.isInteger(element["revision"]) && element["revision"] >= 0) {
+    source2.pageElement = { elementId: element["elementId"], revision: element["revision"] };
+  } else if (strict3 && element !== void 0) return void 0;
   return source2;
 }
 function validateStep(raw, path, depth, errors, stepCount) {
@@ -47283,29 +47445,29 @@ function validateStepCore(raw, path, depth, errors, stepCount) {
     case "mouseOver":
     case "mouseOut":
     case "submit": {
-      const locators2 = validateLocators(raw["locators"], `${path}.locators`, errors);
-      return locators2 ? { id, action: raw["action"], locators: locators2 } : void 0;
+      const locators3 = validateLocators(raw["locators"], `${path}.locators`, errors);
+      return locators3 ? { id, action: raw["action"], locators: locators3 } : void 0;
     }
     case "type":
     case "typeSecret": {
-      const locators2 = validateLocators(raw["locators"], `${path}.locators`, errors);
+      const locators3 = validateLocators(raw["locators"], `${path}.locators`, errors);
       const text4 = validateStepValue(raw["text"], `${path}.text`, errors);
-      return locators2 && text4 ? { id, action: raw["action"], locators: locators2, text: text4 } : void 0;
+      return locators3 && text4 ? { id, action: raw["action"], locators: locators3, text: text4 } : void 0;
     }
     case "keys": {
-      const locators2 = validateLocators(raw["locators"], `${path}.locators`, errors);
+      const locators3 = validateLocators(raw["locators"], `${path}.locators`, errors);
       const key = validateStringField(raw["key"], `${path}.key`, errors, "key");
-      return locators2 && key ? { id, action: "keys", locators: locators2, key } : void 0;
+      return locators3 && key ? { id, action: "keys", locators: locators3, key } : void 0;
     }
     case "select": {
-      const locators2 = validateLocators(raw["locators"], `${path}.locators`, errors);
+      const locators3 = validateLocators(raw["locators"], `${path}.locators`, errors);
       const option = validateStepValue(raw["option"], `${path}.option`, errors);
-      return locators2 && option ? { id, action: "select", locators: locators2, option } : void 0;
+      return locators3 && option ? { id, action: "select", locators: locators3, option } : void 0;
     }
     case "editContent": {
-      const locators2 = validateLocators(raw["locators"], `${path}.locators`, errors);
+      const locators3 = validateLocators(raw["locators"], `${path}.locators`, errors);
       const text4 = validateStepValue(raw["text"], `${path}.text`, errors);
-      return locators2 && text4 ? { id, action: "editContent", locators: locators2, text: text4 } : void 0;
+      return locators3 && text4 ? { id, action: "editContent", locators: locators3, text: text4 } : void 0;
     }
     case "drag": {
       const source2 = validateLocators(raw["source"], `${path}.source`, errors);
@@ -47313,7 +47475,7 @@ function validateStepCore(raw, path, depth, errors, stepCount) {
       return source2 && target ? { id, action: "drag", source: source2, target } : void 0;
     }
     case "waitFor": {
-      const locators2 = validateLocators(raw["locators"], `${path}.locators`, errors);
+      const locators3 = validateLocators(raw["locators"], `${path}.locators`, errors);
       if (typeof raw["condition"] !== "string" || !WAIT_CONDITIONS.has(raw["condition"])) {
         errors.push({ path: `${path}.condition`, message: "invalid wait condition" });
         return void 0;
@@ -47324,10 +47486,10 @@ function validateStepCore(raw, path, depth, errors, stepCount) {
           return void 0;
         }
       }
-      return locators2 ? {
+      return locators3 ? {
         id,
         action: "waitFor",
-        locators: locators2,
+        locators: locators3,
         condition: raw["condition"],
         ...raw["timeout"] !== void 0 ? { timeout: raw["timeout"] } : {}
       } : void 0;
@@ -47341,9 +47503,9 @@ function validateStepCore(raw, path, depth, errors, stepCount) {
     }
     case "assertText":
     case "assertValue": {
-      const locators2 = validateLocators(raw["locators"], `${path}.locators`, errors);
+      const locators3 = validateLocators(raw["locators"], `${path}.locators`, errors);
       const expected = validateStepValue(raw["expected"], `${path}.expected`, errors);
-      return locators2 && expected ? { id, action: raw["action"], locators: locators2, expected } : void 0;
+      return locators3 && expected ? { id, action: raw["action"], locators: locators3, expected } : void 0;
     }
     case "assertTitle": {
       const expected = validateStepValue(raw["expected"], `${path}.expected`, errors);
@@ -47399,9 +47561,9 @@ function validateStepCore(raw, path, depth, errors, stepCount) {
         errors.push({ path: `${path}.attribute`, message: "attribute must be an attribute name" });
         return void 0;
       }
-      const locators2 = validateLocators(raw["locators"], `${path}.locators`, errors);
+      const locators3 = validateLocators(raw["locators"], `${path}.locators`, errors);
       const variable = validateVariableName(raw["variable"], `${path}.variable`, errors);
-      return locators2 && variable ? { id, action: "storeAttribute", locators: locators2, attribute, variable } : void 0;
+      return locators3 && variable ? { id, action: "storeAttribute", locators: locators3, attribute, variable } : void 0;
     }
     case "storeUrl": {
       const queryParam = raw["queryParam"];
@@ -47435,9 +47597,9 @@ function validateStepCore(raw, path, depth, errors, stepCount) {
     }
     case "storeText":
     case "storeValue": {
-      const locators2 = validateLocators(raw["locators"], `${path}.locators`, errors);
+      const locators3 = validateLocators(raw["locators"], `${path}.locators`, errors);
       const variable = validateVariableName(raw["variable"], `${path}.variable`, errors);
-      return locators2 && variable ? { id, action: raw["action"], locators: locators2, variable } : void 0;
+      return locators3 && variable ? { id, action: raw["action"], locators: locators3, variable } : void 0;
     }
     case "storeTitle": {
       const variable = validateVariableName(raw["variable"], `${path}.variable`, errors);
@@ -47593,9 +47755,9 @@ function validateStepCore(raw, path, depth, errors, stepCount) {
     }
     case "foreach": {
       const variable = validateVariableName(raw["variable"], `${path}.variable`, errors);
-      const locators2 = validateLocators(raw["locators"], `${path}.locators`, errors);
+      const locators3 = validateLocators(raw["locators"], `${path}.locators`, errors);
       const doSteps = validateChildSteps(raw["do"], `${path}.do`, depth + 1, errors, stepCount);
-      return variable && locators2 && doSteps ? { id, action: "foreach", variable, locators: locators2, do: doSteps } : void 0;
+      return variable && locators3 && doSteps ? { id, action: "foreach", variable, locators: locators3, do: doSteps } : void 0;
     }
     case "loopOverData": {
       const dataFile = validateStringField(
@@ -47970,9 +48132,9 @@ async function discoverAssets(fs, doc) {
       if (isTaurusYaml(resolved) && depth < MAX_DEPTH) await followTaurus(resolved, depth + 1, seen);
     }
   };
-  const entry22 = doc.spec["entrypoint"];
-  if (typeof entry22 === "string") {
-    const path = await resolveRef2(entry22, doc.path) ?? norm(entry22);
+  const entry23 = doc.spec["entrypoint"];
+  if (typeof entry23 === "string") {
+    const path = await resolveRef2(entry23, doc.path) ?? norm(entry23);
     await add(path, "entrypoint", "entrypoint");
     if (isTaurusYaml(path)) await followTaurus(path, 1, /* @__PURE__ */ new Set());
   }
@@ -48000,12 +48162,12 @@ var iso = (s) => {
   return Number.isNaN(d2.getTime()) ? s : d2.toISOString();
 };
 async function loadAttachments(ctx, testId2, detail, workspaceId, withApm = false) {
-  const base4 = `/v1/tests/${testId2}`;
+  const base5 = `/v1/tests/${testId2}`;
   const [s, r, d2, b] = await Promise.all([
-    get(ctx, `${base4}/schedules`),
-    get(ctx, `${base4}/notification-rules`),
-    get(ctx, `${base4}/dependencies`),
-    get(ctx, `${base4}/data-bindings`)
+    get(ctx, `${base5}/schedules`),
+    get(ctx, `${base5}/notification-rules`),
+    get(ctx, `${base5}/dependencies`),
+    get(ctx, `${base5}/data-bindings`)
   ]);
   const variants = /* @__PURE__ */ new Map();
   const revisions = /* @__PURE__ */ new Map();
@@ -48017,7 +48179,7 @@ async function loadAttachments(ctx, testId2, detail, workspaceId, withApm = fals
     for (const v of await get(ctx, `/v1/datasets/${id}/revisions${q}`)) revisions.set(String(v["id"]), Number(v["revisionNumber"]));
   }
   const eux = detail?.["euxProbeTestId"];
-  const apm = withApm ? await get(ctx, `${base4}/apm`) : void 0;
+  const apm = withApm ? await get(ctx, `${base5}/apm`) : void 0;
   return { schedules: s.schedules, rules: r.rules, items: d2.items, bindings: b.bindings, eux: typeof eux === "string" ? eux : void 0, apm, variants, revisions };
 }
 var apmQuery2 = (q) => q["preset"] !== void 0 && q["preset"] !== null ? compact({ key: q["key"], label: q["label"], unit: q["unit"], preset: q["preset"], service: q["service"] }) : { key: q["key"], label: q["label"] ?? q["key"], unit: q["unit"] ?? "", query: q["query"], entitySelector: q["entitySelector"] ?? "" };
@@ -48477,7 +48639,34 @@ var browserAi = [
         showNull: true,
         body: () => ({})
       },
-      "activate-step-version": { method: "POST", path: "/v1/tests/{id}/ai-step-versions/{version}/activate", args: ["version"] }
+      "activate-step-version": { method: "POST", path: "/v1/tests/{id}/ai-step-versions/{version}/activate", args: ["version"] },
+      // "Update" in the console; `bump` is the technical verb of the REST route.
+      bump: {
+        method: "POST",
+        path: "/v1/tests/{id}/ai-step-versions/bump",
+        allowData: false,
+        help: "--flows: comma-separated flow ids (default: every flow the test is behind on). --page-map: also update stale page-map element locators.",
+        flags: { flows: {}, "page-map": { type: "boolean" } },
+        body: (f) => ({ flows: str3(f, "flows")?.split(",").filter(Boolean), pageMap: f["page-map"] === true ? true : void 0 })
+      }
+    }
+  }),
+  // The `flow` file kind (apply/get/delete) is a syncable handler; this row adds the runtime verbs.
+  defineResource({
+    kind: "flow",
+    plural: "flows",
+    columns: ["name", "id"],
+    routes: {},
+    actions: {
+      usage: { method: "GET", path: "/v1/workspaces/{workspace}/flows/{id}/usage" },
+      bump: {
+        method: "POST",
+        path: "/v1/workspaces/{workspace}/flows/{id}/bump",
+        allowData: false,
+        help: "--tests: comma-separated test ids (up to 50) to update to the latest flow version.",
+        flags: { tests: { required: true } },
+        body: (f) => ({ testIds: str3(f, "tests").split(",").filter(Boolean) })
+      }
     }
   })
 ];
@@ -48506,11 +48695,11 @@ function settingsOf(spec, live) {
 }
 var get3 = async (client, path) => (await client.request("GET", path, { transportRetries: 3 })).data;
 async function existingStepVersion(client, live, snapshot, saved) {
-  const base4 = `/v1/tests/${encodeURIComponent(live.id)}/ai-step-versions`;
+  const base5 = `/v1/tests/${encodeURIComponent(live.id)}/ai-step-versions`;
   const state = isObj3(saved) ? saved : {};
   const read2 = async (id) => {
     try {
-      return await get3(client, `${base4}/${encodeURIComponent(id)}`);
+      return await get3(client, `${base5}/${encodeURIComponent(id)}`);
     } catch (error40) {
       if (!(error40 instanceof ApiError) || error40.status !== 404) throw error40;
     }
@@ -48538,7 +48727,7 @@ async function existingStepVersion(client, live, snapshot, saved) {
     const row2 = await read2(id);
     if (row2 && matches(row2)) return { id, snapshot, active: row2["active"] === true };
   }
-  const { items } = await get3(client, base4);
+  const { items } = await get3(client, base5);
   for (const { id, draft, driver, origin } of items) {
     if (searched.has(id) || draft || driver !== snapshot["driver"] || origin !== snapshot["origin"]) continue;
     const row2 = await read2(id);
@@ -48791,7 +48980,7 @@ var testHandler = {
     }
     return void 0;
   },
-  async desired(ctx, { doc, live, entry: entry22 }, want) {
+  async desired(ctx, { doc, live, entry: entry23 }, want) {
     const l = live;
     const vario = want["type"] === "vario";
     const assets = vario || want["authoringMode"] === "interactive" ? [] : await discoverAssets(ctx.fs, { path: doc.path, spec: doc.spec });
@@ -48802,7 +48991,7 @@ var testHandler = {
       const lifetime = bootstrap?.["variablesLifetime"];
       delete out2["browserSteps"];
       if (lifetime !== void 0) out2["aiVariablesLifetime"] = lifetime;
-      l.aiStepVersion = await existingStepVersion(ctx.client, l, want["aiStepVersion"], entry22?.state?.["aiStepVersion"]);
+      l.aiStepVersion = await existingStepVersion(ctx.client, l, want["aiStepVersion"], entry23?.state?.["aiStepVersion"]);
       if (ctx.opts.runSelect && (!l.aiStepVersion?.active || l.aiStepVersion.id !== l.detail?.["activeAiStepVersionId"])) {
         throw new ConfigError(`${doc.path}: Activate the declared AI-step version before running this file`);
       }
@@ -48810,7 +48999,7 @@ var testHandler = {
     delete out2["entrypoint"];
     delete out2["assets"];
     for (const k of ATT_KEYS) delete out2[k];
-    Object.assign(out2, (await attachmentsDesired(ctx, l, want, entry22?.state, l.workspaceId ?? doc.scope.workspaceId)).want);
+    Object.assign(out2, (await attachmentsDesired(ctx, l, want, entry23?.state, l.workspaceId ?? doc.scope.workspaceId)).want);
     if (vario) {
       out2["members"] = canonMembers(want["members"]);
       for (const k of ["testKind", ...Object.keys(REVERT)]) delete out2[k];
@@ -48820,14 +49009,14 @@ var testHandler = {
     out2["config"] = await bindings(ctx, ws2, "config", want["config"]);
     out2["secrets"] = await bindings(ctx, ws2, "secret", want["secrets"]);
     const cmp = comparable(l);
-    const gone = entry22?.state?.["dropped"] ?? {};
+    const gone = entry23?.state?.["dropped"] ?? {};
     for (const [k, keys] of Object.entries(gone)) {
       const o = k === "$" ? out2 : out2[k];
       if (isObj3(o)) {
         for (const [x2, v] of Object.entries(keys)) if (deepEqual(o[x2], v)) delete o[x2];
       }
     }
-    const models = entry22?.state?.["models"] ?? {};
+    const models = entry23?.state?.["models"] ?? {};
     for (const [k, m2] of Object.entries(models)) if (deepEqual(out2[k], m2.sent) && deepEqual(cmp[k], m2.back)) out2[k] = cmp[k];
     if (want["authoringMode"] === "interactive") delete out2["engineKind"];
     if (Array.isArray(out2["failureCriteria"])) out2["failureCriteria"] = withCopies(out2["failureCriteria"], cmp["failureCriteria"]);
@@ -48850,12 +49039,12 @@ var testHandler = {
 };
 
 // ../packages/cli/src/core/kinds/transform-snippet.ts
-var base3 = (ws2) => `/v1/workspaces/${requireWorkspace(ws2, "transform-snippet")}/dataset-transform-snippets`;
+var base4 = (ws2) => `/v1/workspaces/${requireWorkspace(ws2, "transform-snippet")}/dataset-transform-snippets`;
 var revision = (live) => live["currentRevision"]?.sourceSha256;
 var transformSnippetHandler = {
   kind: "transform-snippet",
   defaults: { description: "" },
-  list: (ctx, scope2) => listAll2(ctx, base3(scope2.workspaceId), (b) => b["snippets"]),
+  list: (ctx, scope2) => listAll2(ctx, base4(scope2.workspaceId), (b) => b["snippets"]),
   toComparable: (live) => ({ name: live.name, description: live["description"] ?? "", sourceSha256: revision(live) }),
   desired(_ctx, _item, want) {
     const { source: source2, ...rest } = want;
@@ -48863,15 +49052,15 @@ var transformSnippetHandler = {
   },
   async create(ctx, doc) {
     const { name: name5, description: description5, source: source2 } = doc.resolved;
-    const r = await ctx.client.request("POST", base3(doc.scope.workspaceId), { body: { name: name5, ...description5 ? { description: description5 } : {}, source: source2 } });
+    const r = await ctx.client.request("POST", base4(doc.scope.workspaceId), { body: { name: name5, ...description5 ? { description: description5 } : {}, source: source2 } });
     return { id: r.data.id };
   },
   async update(ctx, live, doc) {
     const { name: name5, description: description5, source: source2 } = doc.resolved;
-    await ctx.client.request("PATCH", `${base3(doc.scope.workspaceId)}/${live.id}`, { body: { name: name5, description: description5 ?? "", source: source2 } });
+    await ctx.client.request("PATCH", `${base4(doc.scope.workspaceId)}/${live.id}`, { body: { name: name5, description: description5 ?? "", source: source2 } });
   },
   async remove(ctx, live) {
-    await ctx.client.request("DELETE", `${base3(live._scope?.workspaceId)}/${live.id}`);
+    await ctx.client.request("DELETE", `${base4(live._scope?.workspaceId)}/${live.id}`);
   }
 };
 
@@ -49230,13 +49419,14 @@ var workspaceHandler = {
     const ws2 = live.id;
     const projects = await listAll2(ctx, `/v1/projects?workspaceId=${ws2}`, (b) => b["projects"]);
     const get6 = (p, key) => listAll2(ctx, p, (b) => b[key] ?? b["items"] ?? []);
-    const [configs, secrets, datasets, entities, snippets, tests] = await Promise.all([
+    const [configs, secrets, datasets, entities, snippets, tests, flows] = await Promise.all([
       get6(`/v1/workspaces/${ws2}/config-values`, "configValues"),
       get6(`/v1/workspaces/${ws2}/secrets`, "secrets"),
       get6(`/v1/workspaces/${ws2}/datasets`, "items"),
       get6(`/v1/workspaces/${ws2}/data-entities`, "entities"),
       get6(`/v1/workspaces/${ws2}/dataset-transform-snippets`, "snippets"),
-      get6(`/v1/tests?workspaceId=${ws2}`, "tests")
+      get6(`/v1/tests?workspaceId=${ws2}`, "tests"),
+      get6(`/v1/workspaces/${ws2}/flows?pageSize=200`, "items")
     ]);
     const ids = (label3, l) => ({ label: label3, ids: l.map((x2) => x2.id) });
     await refuseUnmanaged(ctx, `workspace '${live.name}' (${ws2})`, [
@@ -49246,7 +49436,8 @@ var workspaceHandler = {
       ids("dataset(s)", datasets),
       ids("data entit(ies)", entities),
       ids("transform snippet(s)", snippets),
-      ids("test(s)", tests)
+      ids("test(s)", tests),
+      ids("flow(s)", flows)
     ]);
     ctx.log(`pruning workspace '${live.name}' (${ws2}): cascades its projects, tests, datasets and dashboards`);
     await ctx.client.request("DELETE", `/v1/workspaces/${ws2}`);
@@ -49266,6 +49457,7 @@ var HANDLERS = {
   workspace: workspaceHandler,
   project: projectHandler,
   secret: secretHandler,
+  flow: flowHandler,
   dataset: datasetHandler,
   "data-entity": dataEntityHandler,
   "transform-snippet": transformSnippetHandler,
@@ -49339,8 +49531,8 @@ var Ledger = class _Ledger {
     const { target, source: _s, lastAppliedAt: _l, ...rest } = e;
     void _s;
     void _l;
-    const entry22 = { ...rest, ...target !== this.target ? { target } : {} };
-    const r = await this.client.request("PUT", "/v1/resources/ledger", { body: { source: this.source, target: this.target, entries: [entry22] } });
+    const entry23 = { ...rest, ...target !== this.target ? { target } : {} };
+    const r = await this.client.request("PUT", "/v1/resources/ledger", { body: { source: this.source, target: this.target, entries: [entry23] } });
     const saved = r.data?.entries?.[0] ?? e;
     this.entries = this.entries.filter((x2) => !(x2.target === e.target && x2.kind === e.kind && x2.resourceId === e.resourceId));
     this.entries.push({ ...e, ...saved, state: e.state });
@@ -49503,7 +49695,7 @@ function deriveSource(o) {
 
 // ../packages/cli/src/core/engine/targets.ts
 var TARGETS_FILES = [".maxoperf/targets.yml", ".maxoperf/targets.yaml"];
-var NAME_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
+var NAME_RE2 = /^[A-Za-z_][A-Za-z0-9_]*$/;
 var str5 = (v, at3) => {
   if (v === void 0) return void 0;
   if (typeof v !== "string") throw new ConfigError(`${at3} must be a string`);
@@ -49573,7 +49765,7 @@ function subString(s, look, at3) {
   if (!s.includes("${var.") && !s.includes("$${var.")) return s;
   const whole = /^\$\{var\.([^}]*)\}$/.exec(s);
   const get6 = (name5) => {
-    if (!NAME_RE.test(name5)) throw new ConfigError(`${at3}: invalid variable name '${name5}' in \${var.${name5}} (use letters, digits and underscores, not starting with a digit)`);
+    if (!NAME_RE2.test(name5)) throw new ConfigError(`${at3}: invalid variable name '${name5}' in \${var.${name5}} (use letters, digits and underscores, not starting with a digit)`);
     const v = look(name5);
     if (v === void 0) throw new ConfigError(`${at3}: unresolved variable \${var.${name5}} (set --var ${name5}=..., targets vars, or MAXOPERF_VAR_${name5})`);
     return v;
@@ -49584,10 +49776,10 @@ function subString(s, look, at3) {
   }
   return s.replace(TOKEN, (m2, esc3, name5) => esc3 !== void 0 ? `\${var.${esc3}}` : String(get6(name5)));
 }
-function walk2(v, look, file3, field) {
+function walk3(v, look, file3, field) {
   if (typeof v === "string") return subString(v, look, `${file3}: ${field}`);
-  if (Array.isArray(v)) return v.map((x2, i) => walk2(x2, look, file3, `${field}[${i}]`));
-  if (isObj3(v)) return Object.fromEntries(Object.entries(v).map(([k, x2]) => [k, walk2(x2, look, file3, field ? `${field}.${k}` : k)]));
+  if (Array.isArray(v)) return v.map((x2, i) => walk3(x2, look, file3, `${field}[${i}]`));
+  if (isObj3(v)) return Object.fromEntries(Object.entries(v).map(([k, x2]) => [k, walk3(x2, look, file3, field ? `${field}.${k}` : k)]));
   return v;
 }
 function substituteVars(text4, look, path) {
@@ -49598,7 +49790,7 @@ function substituteVars(text4, look, path) {
   } catch {
     return text4;
   }
-  return docs2.filter((d2) => d2 !== void 0 && d2 !== null).map((d2) => dump(walk2(d2, look, path, ""), { lineWidth: -1, noRefs: true })).join("---\n");
+  return docs2.filter((d2) => d2 !== void 0 && d2 !== null).map((d2) => dump(walk3(d2, look, path, ""), { lineWidth: -1, noRefs: true })).join("---\n");
 }
 
 // ../packages/cli/src/core/engine/context.ts
@@ -49673,8 +49865,8 @@ var nkFields = (kind) => entryFor(kind)?.naturalKey ?? ["name"];
 function nkCanonical(doc, all) {
   const fields = nkFields(doc.kind);
   if (!fields.length) return doc.kind;
-  const entry22 = entryFor(doc.kind);
-  const refPaths = new Set((entry22?.refs ?? []).map((r) => r.path));
+  const entry23 = entryFor(doc.kind);
+  const refPaths = new Set((entry23?.refs ?? []).map((r) => r.path));
   return JSON.stringify(
     fields.map((f) => {
       const v = doc.spec[f];
@@ -49695,10 +49887,10 @@ function nkValues(kind, body9) {
 }
 
 // ../packages/cli/src/core/engine/diff.ts
-function diffObjects(desired, live, base4 = "") {
+function diffObjects(desired, live, base5 = "") {
   const out2 = [];
   for (const k of [.../* @__PURE__ */ new Set([...Object.keys(desired), ...Object.keys(live)])]) {
-    const path = base4 ? `${base4}.${k}` : k;
+    const path = base5 ? `${base5}.${k}` : k;
     const d2 = desired[k];
     const l = live[k];
     if (deepEqual(d2, l)) continue;
@@ -49730,9 +49922,9 @@ async function expandGlobs(fs, globs) {
     if (glob.startsWith("/") || glob.split("/").includes("..")) throw new ConfigError(`glob '${raw}' must be relative and inside the repo root`);
     const parts = glob.split("/");
     const magic = parts.findIndex((s) => /[*?{]/.test(s));
-    const base4 = parts.slice(0, magic === -1 ? parts.length - 1 : magic).join("/");
+    const base5 = parts.slice(0, magic === -1 ? parts.length - 1 : magic).join("/");
     const re = globToRegExp(glob);
-    for (const f of await fs.list(base4)) if (re.test(f)) found.add(f);
+    for (const f of await fs.list(base5)) if (re.test(f)) found.add(f);
   }
   if (found.size === 0) throw new ConfigError(`no test files matched ${globs.join(", ")}`);
   return [...found].sort();
@@ -49918,7 +50110,7 @@ async function runDag(nodes, cap, run3, onSkip) {
 
 // ../packages/cli/src/core/engine/refs.ts
 var URI_SCHEME_PREFIX = "maxoperf://";
-function holders(node, path, at3, out2) {
+function holders(node, path, at3, out2, nest2) {
   const [head, ...rest] = path;
   if (!head || !isObj3(node)) return;
   const arr2 = head.endsWith("[]");
@@ -49933,7 +50125,11 @@ function holders(node, path, at3, out2) {
     return;
   }
   if (arr2) {
-    if (Array.isArray(child)) child.forEach((c, i) => holders(c, rest, `${here}[${i}]`, out2));
+    const visit = (list4, base5) => list4.forEach((c, i) => {
+      holders(c, rest, `${base5}[${i}]`, out2);
+      for (const k of nest2 ?? []) if (isObj3(c) && Array.isArray(c[k])) visit(c[k], `${base5}[${i}].${k}`);
+    });
+    if (Array.isArray(child)) visit(child, here);
   } else holders(child, rest, here, out2);
 }
 var get4 = (c, k) => c[k];
@@ -49942,7 +50138,7 @@ function slotsOf(kind, spec) {
   const out2 = [];
   for (const ref2 of entryFor(kind)?.refs ?? []) {
     const hs = [];
-    holders(spec, segs(ref2.path), "", hs);
+    holders(spec, segs(ref2.path), "", hs, ref2.nest);
     for (const h of hs) {
       const v = get4(h.container, h.key);
       if (typeof v === "string" && v.startsWith(URI_SCHEME_PREFIX)) {
@@ -49959,7 +50155,7 @@ function refValuesOf(kind, body9) {
   const out2 = [];
   for (const ref2 of entryFor(kind)?.refs ?? []) {
     const hs = [];
-    holders(body9, segs(ref2.path), "", hs);
+    holders(body9, segs(ref2.path), "", hs, ref2.nest);
     for (const h of hs) {
       const v = get4(h.container, h.key);
       if (typeof v === "string") out2.push(v);
@@ -50269,23 +50465,23 @@ async function buildPlan(c) {
     const renameable = entryFor(doc.kind)?.renameable === true;
     const mine = E().filter((e) => e.target === T && e.kind === doc.kind);
     const pin = doc.id ?? c.targetCfg?.adopt[i.uri];
-    let entry22 = mine.find((e) => e.key === doc.key && !isOrphan(e));
+    let entry23 = mine.find((e) => e.key === doc.key && !isOrphan(e));
     let liveRes;
     let how = "create";
     if (pin) {
       liveRes = list4.find((l) => l.id === pin);
       if (!liveRes) throw new ConfigError(`${doc.path}: pinned id ${pin} does not exist in target ${T}`);
-      if (entry22 && !scopeEq(entry22.scope, doc.scope) && entry22.resourceId !== pin) throw new ConfigError(`${doc.path}: a pinned resource cannot be combined with a scope change`);
-      if (entry22 && entry22.resourceId !== pin) throw new ConfigError(`${doc.path}: key '${doc.key}' is already recorded for ${entry22.resourceId}, which differs from the pinned id ${pin}`);
+      if (entry23 && !scopeEq(entry23.scope, doc.scope) && entry23.resourceId !== pin) throw new ConfigError(`${doc.path}: a pinned resource cannot be combined with a scope change`);
+      if (entry23 && entry23.resourceId !== pin) throw new ConfigError(`${doc.path}: key '${doc.key}' is already recorded for ${entry23.resourceId}, which differs from the pinned id ${pin}`);
       how = "pin";
-      entry22 = mine.find((e) => e.resourceId === pin && !isOrphan(e)) ?? entry22;
-    } else if (entry22) {
-      const old = (await listFor(doc.kind, { ...entry22.scope ?? {} })).find((l) => l.id === entry22.resourceId);
+      entry23 = mine.find((e) => e.resourceId === pin && !isOrphan(e)) ?? entry23;
+    } else if (entry23) {
+      const old = (await listFor(doc.kind, { ...entry23.scope ?? {} })).find((l) => l.id === entry23.resourceId);
       if (!old) {
-        i.stale = entry22;
-        entry22 = void 0;
-      } else if (!scopeEq(entry22.scope, doc.scope) || !renameable && nkLive(doc.kind, old) !== want) {
-        i.orphanOf = entry22;
+        i.stale = entry23;
+        entry23 = void 0;
+      } else if (!scopeEq(entry23.scope, doc.scope) || !renameable && nkLive(doc.kind, old) !== want) {
+        i.orphanOf = entry23;
       } else {
         liveRes = old;
         how = "entry";
@@ -50307,7 +50503,7 @@ async function buildPlan(c) {
       const hit = mine.find((e) => !isOrphan(e) && e.key !== doc.key && !claimed(e) && scopeEq(e.scope, doc.scope) && list4.some((l) => l.id === e.resourceId && nkLive(doc.kind, l) === want));
       if (hit) {
         liveRes = list4.find((l) => l.id === hit.resourceId);
-        entry22 = hit;
+        entry23 = hit;
         i.repoint = true;
         how = "fallback";
       }
@@ -50330,15 +50526,15 @@ async function buildPlan(c) {
       const def = E().find((e) => e.target === "default" && T !== "default" && e.kind === doc.kind && e.resourceId === liveRes.id && !isOrphan(e));
       if (def) i.retarget = def;
       if (how === "adopt" && !def && c.ledger && o.noAdopt) throw new ConfigError(`${doc.path}: ${doc.kind} '${doc.name}' (${liveRes.id}) exists but is not managed by this repo (--no-adopt)`);
-      i.adopt = !!c.ledger && !def && (how === "adopt" || how === "pin" && !entry22);
+      i.adopt = !!c.ledger && !def && (how === "adopt" || how === "pin" && !entry23);
       i.live = liveRes;
-      i.entry = entry22;
+      i.entry = entry23;
       const g = h.guard?.(liveRes, doc);
       if (g) throw new ConfigError(`${doc.path}: ${g}`);
       await diffItem(i, body9);
-      if (entry22?.state?.["incomplete"] && !i.diffs.length) i.resume = true;
+      if (entry23?.state?.["incomplete"] && !i.diffs.length) i.resume = true;
       i.action = i.revive ? "revive" : i.adopt ? "adopt" : i.diffs.length || i.willRestart || i.resume ? "update" : "unchanged";
-      if (!i.repoint && entry22 && (entry22.path !== doc.path || entry22.name !== doc.name)) i.repoint = true;
+      if (!i.repoint && entry23 && (entry23.path !== doc.path || entry23.name !== doc.name)) i.repoint = true;
       if (i.retarget && !i.adopt && !i.diffs.length) i.action = "unchanged";
     } else {
       i.action = "create";
@@ -50805,9 +51001,9 @@ async function execute(c, plan2, lost) {
       try {
         if (p.blockedBy) throw Object.assign(new Error(`prune refused: ${p.blockedBy}`), { config: true });
         if (p.orphan) {
-          const base4 = p.entry.key.split("~orphan~")[0];
-          if (!live.has(`${p.entry.kind}/${base4}`)) {
-            log(`orphan ${keyUri(p.entry.kind, base4)} (old ${p.entry.resourceId}) kept: no live successor under ${base4}`);
+          const base5 = p.entry.key.split("~orphan~")[0];
+          if (!live.has(`${p.entry.kind}/${base5}`)) {
+            log(`orphan ${keyUri(p.entry.kind, base5)} (old ${p.entry.resourceId}) kept: no live successor under ${base5}`);
             out2.pop();
             continue;
           }
@@ -50881,14 +51077,14 @@ async function resolveAddress(o, uri) {
     if (!doc) throw new ConfigError(`${uri}: no ${p.kind} with key '${p.value}' in the repo`);
     addr.doc = doc;
     doc.scope = h.opaque ? { projectId: o.projectId ?? doc.spec["projectId"] } : await scopeFor2(doc.spec);
-    const entry22 = ctx.ledger?.mine().find((e) => e.kind === p.kind && e.key === p.value && !isOrphan(e));
+    const entry23 = ctx.ledger?.mine().find((e) => e.kind === p.kind && e.key === p.value && !isOrphan(e));
     if (h.opaque) {
-      if (!entry22) throw new ConfigError(`apply ${uri} first or include it`);
-      addr.id = entry22.resourceId;
+      if (!entry23) throw new ConfigError(`apply ${uri} first or include it`);
+      addr.id = entry23.resourceId;
       return addr;
     }
     const list4 = await h.list(ctx.hctx, doc.scope);
-    live = entry22 && list4.find((l) => l.id === entry22.resourceId) ? list4.find((l) => l.id === entry22.resourceId) : (() => {
+    live = entry23 && list4.find((l) => l.id === entry23.resourceId) ? list4.find((l) => l.id === entry23.resourceId) : (() => {
       const want = nkValues(p.kind, bodyOf(doc.spec));
       const hit = list4.filter((l) => nkValues(p.kind, h.toComparable(l)) === want);
       if (hit.length !== 1) throw new ConfigError(`apply ${uri} first or include it`);
@@ -51290,7 +51486,7 @@ async function runTests(o) {
 }
 
 // ../packages/cli/src/cli.ts
-var import_node_util = require("node:util");
+var import_node_util2 = require("node:util");
 
 // ../packages/cli/src/commands/index.ts
 var BASE_OPTIONS = {
@@ -52659,8 +52855,8 @@ var BY_ID = { test: "/v1/tests", run: "/v1/runs", pdc: "/v1/private-datacenters"
 var BY_ID_USAGE = "Usage: maxoperf delete <test|run|pdc|team> <id>";
 var del = {
   name: "delete",
-  usage: "maxoperf delete <maxoperf://uri | resource-kind name|id> --yes [--target N] [--workspace W] [--project P] [--json]",
-  options: { ...PLACEMENT_OPTIONS, yes: { type: "boolean" } },
+  usage: "maxoperf delete <maxoperf://uri | resource-kind name|id> --yes [--target N] [--workspace W] [--project P] [--force (flows in use)] [--json]",
+  options: { ...PLACEMENT_OPTIONS, yes: { type: "boolean" }, force: { type: "boolean" } },
   async run(ctx) {
     const [first, second] = ctx.positionals;
     if (first && Object.hasOwn(BY_ID, first) && !ctx.flag("yes")) {
@@ -52695,7 +52891,7 @@ ${del.usage}`);
       const h = a.ctx.handlers[l.kind];
       const p = parseUri(l.uri);
       const scope2 = a.doc?.scope ?? await scopeFor(a.ctx, l.kind, p.ok ? p.qualifiers : {});
-      const live = Object.defineProperty({ ...a.live ?? {}, id: l.id }, "_scope", { value: scope2, enumerable: false });
+      const live = Object.defineProperty({ ...a.live ?? {}, id: l.id, ...ctx.flag("force") ? { _force: true } : {} }, "_scope", { value: scope2, enumerable: false });
       try {
         await h.remove(a.ctx.hctx, live);
       } catch (e) {
@@ -52729,14 +52925,14 @@ async function fetchText(ctx, url2) {
   return res.text();
 }
 async function docsIndex(ctx) {
-  const base4 = (ctx.env["MAXOPERF_DOCS_URL"] ?? DOCS_URL).replace(/\/+$/, "");
+  const base5 = (ctx.env["MAXOPERF_DOCS_URL"] ?? DOCS_URL).replace(/\/+$/, "");
   let index = null;
   try {
-    index = JSON.parse(await fetchText(ctx, `${base4}/docs-search.json`));
+    index = JSON.parse(await fetchText(ctx, `${base5}/docs-search.json`));
   } catch (e) {
     if (!(e instanceof SyntaxError)) throw e;
   }
-  if (!Array.isArray(index?.documents)) throw new ApiError(`${base4}/docs-search.json is not a docs index`, 502);
+  if (!Array.isArray(index?.documents)) throw new ApiError(`${base5}/docs-search.json is not a docs index`, 502);
   return index.documents;
 }
 var count = (hay, needle) => hay.split(needle).length - 1;
@@ -52954,9 +53150,9 @@ var deepMerge = (a, b) => {
   return out2;
 };
 function overlayFor(kind, uris) {
-  const entry22 = REGISTRY.find((k) => k.kind === kind);
+  const entry23 = REGISTRY.find((k) => k.kind === kind);
   let properties = {};
-  for (const ref2 of entry22.refs) {
+  for (const ref2 of entry23.refs) {
     const all = [...new Set(ref2.kinds.flatMap((k) => uris[k] ?? []))].sort();
     if (!all.length) continue;
     properties = deepMerge(properties, nest(ref2.path, { anyOf: [{ enum: all }, { type: "string" }, { type: "object" }] }));
@@ -53030,10 +53226,10 @@ function fromSource(test, items, access) {
   const namedBindings = ["secret", "config"].flatMap((kind) => {
     const list4 = test.doc.spec[kind === "secret" ? "secrets" : "config"];
     if (!Array.isArray(list4)) return [];
-    return list4.flatMap((entry22) => {
-      const name5 = isObj3(entry22) ? entry22[kind] : entry22;
+    return list4.flatMap((entry23) => {
+      const name5 = isObj3(entry23) ? entry23[kind] : entry23;
       if (typeof name5 !== "string" || name5.startsWith("maxoperf://")) return [];
-      const envNames = isObj3(entry22) && typeof entry22.envName === "string" ? [entry22.envName] : [];
+      const envNames = isObj3(entry23) && typeof entry23.envName === "string" ? [entry23.envName] : [];
       return [{ kind, name: name5, envNames, status: access, path: test.doc.path }];
     });
   });
@@ -53079,12 +53275,12 @@ var inspectDependencies = {
       }
     }
     const local = fromSource(test, outcome.plan.items, access);
-    const matches = (entry22, candidate) => candidate.entityId ? candidate.entityId === entry22.entityId : candidate.kind === entry22.kind && candidate.name === entry22.name;
-    const observed = cloud.map((entry22) => {
-      const declaration = local.find((candidate) => matches(entry22, candidate));
-      return declaration?.path ? { ...entry22, path: declaration.path } : entry22;
+    const matches = (entry23, candidate) => candidate.entityId ? candidate.entityId === entry23.entityId : candidate.kind === entry23.kind && candidate.name === entry23.name;
+    const observed = cloud.map((entry23) => {
+      const declaration = local.find((candidate) => matches(entry23, candidate));
+      return declaration?.path ? { ...entry23, path: declaration.path } : entry23;
     });
-    const dependencies = [...observed, ...local.filter((entry22) => !observed.some((row2) => matches(row2, entry22)))];
+    const dependencies = [...observed, ...local.filter((entry23) => !observed.some((row2) => matches(row2, entry23)))];
     const result = { destination, testId: testId2, source: source2, dependencies, warnings: warnings2 };
     ctx.out(ctx.scrubbed(`${JSON.stringify(result, null, ctx.flag("json") ? void 0 : 2)}
 `));
@@ -53219,12 +53415,12 @@ var pull = {
     const kinds2 = ctx.list("kind").map((k) => resolveKind(k)?.kind ?? (() => {
       throw new ConfigError(`unknown resource kind '${k}'`);
     })());
-    const base4 = { ...scope2.workspaceId ? { workspaceId: scope2.workspaceId } : {}, ...projectId ? { projectId } : {} };
+    const base5 = { ...scope2.workspaceId ? { workspaceId: scope2.workspaceId } : {}, ...projectId ? { projectId } : {} };
     const docs2 = [];
     const skipped = [];
     const files = [];
     for (const k of kinds2.length ? kinds2 : [void 0]) {
-      const r = await exportAll(c, { ...base4, ...k ? { kind: k } : {} });
+      const r = await exportAll(c, { ...base5, ...k ? { kind: k } : {} });
       docs2.push(...r.docs);
       skipped.push(...r.skipped);
       files.push(...r.files);
@@ -53711,7 +53907,7 @@ ${s.snippet}
 `);
   return 0;
 }
-var schema16 = {
+var schema17 = {
   name: "schema",
   needsApi: false,
   usage: "maxoperf schema [<resource-kind>] [--version N] [--json]   |   maxoperf schema sync [--target X]",
@@ -53804,10 +54000,10 @@ var vercel = {
       const workspaceValue = c.o.workspace ?? c.targetCfg?.workspace ?? c.targets?.defaults.workspace ?? c.o.env.MAXOPERF_WORKSPACE_ID;
       const workspace = await c.scopeR.workspace(workspaceValue, true);
       if (!workspace) throw new ConfigError("A workspace is required");
-      const base4 = `/v1/workspaces/${encodeURIComponent(workspace.id)}/integrations/vercel/projects`;
+      const base5 = `/v1/workspaces/${encodeURIComponent(workspace.id)}/integrations/vercel/projects`;
       let result;
       if (action === "projects") {
-        const data3 = (await c.client.request("GET", `${base4}${cursor ? `?until=${cursor}` : ""}`)).data;
+        const data3 = (await c.client.request("GET", `${base5}${cursor ? `?until=${cursor}` : ""}`)).data;
         if (!data3 || !Array.isArray(data3.projects) || data3.next !== null && (!Number.isSafeInteger(data3.next) || data3.next < 1)) throw new Error("Vercel project list is unavailable");
         const items = data3.projects.map((raw) => {
           if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("Vercel project list is unavailable");
@@ -53818,11 +54014,11 @@ var vercel = {
         result = { items, ...data3.next === null ? {} : { nextCursor: data3.next } };
       } else if (action === "preview") {
         const q = new URLSearchParams({ repository, sha: sha2 });
-        result = (await c.client.request("GET", `${base4}/${encodeURIComponent(projectId)}/preview?${q}`)).data;
+        result = (await c.client.request("GET", `${base5}/${encodeURIComponent(projectId)}/preview?${q}`)).data;
       } else {
         const projectValue = c.o.project ?? c.targetCfg?.project ?? c.targets?.defaults.project ?? c.o.env.MAXOPERF_PROJECT_ID;
         const project = await c.scopeR.project(projectValue, workspace.id);
-        result = (await c.client.request("POST", `${base4}/${encodeURIComponent(projectId)}/preview/run`, { headers: { "Idempotency-Key": key }, body: { repository, sha: sha2, deploymentId, url: reviewedUrl, testId: testId2, projectId: project.id } })).data;
+        result = (await c.client.request("POST", `${base5}/${encodeURIComponent(projectId)}/preview/run`, { headers: { "Idempotency-Key": key }, body: { repository, sha: sha2, deploymentId, url: reviewedUrl, testId: testId2, projectId: project.id } })).data;
       }
       ctx.out(ctx.scrubbed(`${JSON.stringify(result)}
 `));
@@ -53842,7 +54038,7 @@ var vercel = {
 };
 
 // ../packages/cli/src/commands/registry.ts
-var COMMANDS2 = [vercel, apply, plan, validate, schema16, init, pull, exportCmd, describe, run, ci, compareRun, recordingYaml, inspectDependencies, runEvidence, get5, del, api, upload, download, whoami, docs, skill, ...ACTION_COMMANDS];
+var COMMANDS2 = [vercel, apply, plan, validate, schema17, init, pull, exportCmd, describe, run, ci, compareRun, recordingYaml, inspectDependencies, runEvidence, get5, del, api, upload, download, whoami, docs, skill, ...ACTION_COMMANDS];
 var findCommand = (name5, commands = COMMANDS2) => commands.find((c) => c.name === name5 || c.aliases?.includes(name5));
 
 // ../packages/cli/src/cli.ts
@@ -53872,7 +54068,7 @@ async function main(argv, env, deps = {}, commands = COMMANDS2) {
 ${usageOf(commands)}`);
   let args;
   try {
-    args = (0, import_node_util.parseArgs)({ args: argv.slice(1), allowPositionals: true, options: { ...BASE_OPTIONS, ...mod.options } });
+    args = (0, import_node_util2.parseArgs)({ args: argv.slice(1), allowPositionals: true, options: { ...BASE_OPTIONS, ...mod.options } });
   } catch (e) {
     return fail2(2, `${e.message}
 ${usageOf(commands)}`);

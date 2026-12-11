@@ -152,6 +152,7 @@ directory) and adjust the repo-root-relative `file:` / `entrypoint` paths. Files
 | project | [`project.yml`](resources/project.yml) |
 | config | [`config.yml`](resources/config.yml) |
 | secret | [`secret.yml`](resources/secret.yml), [`secret.datadog-application-key.yml`](resources/secret.datadog-application-key.yml) (APM query key) |
+| flow | [`flow.yml`](resources/flow.yml) |
 | dataset | [`dataset.yml`](resources/dataset.yml) |
 | data-entity | [`data-entity.yml`](resources/data-entity.yml) |
 | transform-snippet | [`transform-snippet.yml`](resources/transform-snippet.yml) |

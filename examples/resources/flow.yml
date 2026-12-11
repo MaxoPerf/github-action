@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://maxoperf.com/schemas/resources/v1/flow.json
+# Copy to .maxoperf/flows/<slug>.yml. A reusable block of AI steps: a test runs it with a `Use login` line.
+# Applying a changed file saves a new flow version; tests keep their pinned version until they are updated.
+version: 1
+kind: flow
+name: login
+workspace: Payments
+description: Sign in with a user
+source:
+  - lineId: L1
+    text: Open the login page
+  - lineId: L2
+    text: Click Sign in
+steps:
+  - id: s1
+    action: go
+    url: { kind: literal, text: https://shop.example.com/login }
+    source: { lineId: L1, text: Open the login page }
+  - id: s2
+    action: click
+    locators: [{ by: id, value: sign-in }]
+    source: { lineId: L2, text: Click Sign in }
+params: []
