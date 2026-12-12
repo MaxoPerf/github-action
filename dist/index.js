@@ -22360,18 +22360,18 @@ function greenSingleLine(r) {
   return line;
 }
 function verdictText(states, labels2, single) {
-  const total = states.length;
+  const total2 = states.length;
   const failed = states.filter((s) => s === "failed").length;
   const incomplete = states.filter((s) => INCOMPLETE.has(s)).length;
   if (failed) {
     if (single) return `${labels2[0]} \u2014 failed`;
-    return `${failed} of ${total} tests failed${incomplete ? ` (${incomplete} did not complete)` : ""}`;
+    return `${failed} of ${total2} tests failed${incomplete ? ` (${incomplete} did not complete)` : ""}`;
   }
   if (incomplete) {
     if (single) return `${labels2[0]} \u2014 ${states[0]}`;
-    return `${incomplete} of ${total} tests did not complete`;
+    return `${incomplete} of ${total2} tests did not complete`;
   }
-  return single ? `${labels2[0]} passed` : `${total} tests passed`;
+  return single ? `${labels2[0]} passed` : `${total2} tests passed`;
 }
 function markdownBlocks(results, states, single) {
   const rows = results.map((r, i) => ({ r, state: states[i] }));
@@ -45698,7 +45698,7 @@ pp.readRegexp = function() {
 pp.readInt = function(radix, len, maybeLegacyOctalNumericLiteral) {
   var allowSeparators = this.options.ecmaVersion >= 12 && len === void 0;
   var isLegacyOctalNumericLiteral = maybeLegacyOctalNumericLiteral && this.input.charCodeAt(this.pos) === 48;
-  var start2 = this.pos, total = 0, lastCode = 0;
+  var start2 = this.pos, total2 = 0, lastCode = 0;
   for (var i = 0, e = len == null ? Infinity : len; i < e; ++i, ++this.pos) {
     var code = this.input.charCodeAt(this.pos), val2 = void 0;
     if (allowSeparators && code === 95) {
@@ -45727,7 +45727,7 @@ pp.readInt = function(radix, len, maybeLegacyOctalNumericLiteral) {
       break;
     }
     lastCode = code;
-    total = total * radix + val2;
+    total2 = total2 * radix + val2;
   }
   if (allowSeparators && lastCode === 95) {
     this.raiseRecoverable(this.pos - 1, "Numeric separator is not allowed at the last of digits");
@@ -45735,7 +45735,7 @@ pp.readInt = function(radix, len, maybeLegacyOctalNumericLiteral) {
   if (this.pos === start2 || len != null && this.pos - start2 !== len) {
     return null;
   }
-  return total;
+  return total2;
 };
 function stringToNumber(str7, isLegacyOctalNumericLiteral) {
   if (isLegacyOctalNumericLiteral) {
@@ -51659,8 +51659,8 @@ async function listAll3(client, def, path, limit) {
       if (def.cap !== void 0 && items.length >= def.cap) throw new ApiError(`GET ${path}: ${items.length} items equals the server cap; the list may be incomplete`, 0);
       return out2;
     }
-    const total = [data3["total"], data3["totalItems"]].find((t) => typeof t === "number");
-    if (!items.length || (total !== void 0 ? out2.length >= total : items.length < size)) return out2;
+    const total2 = [data3["total"], data3["totalItems"]].find((t) => typeof t === "number");
+    if (!items.length || (total2 !== void 0 ? out2.length >= total2 : items.length < size)) return out2;
   }
 }
 
@@ -51790,6 +51790,7 @@ var docsSkill = [];
 
 // ../packages/cli/src/core/resources/live-controls.ts
 var scope = { type: "json", body: "scope" };
+var total = { type: "number", body: "total", required: true };
 var put2 = (kind, flags, body9) => ({ method: "PUT", path: `/v1/runs/{id}/live-controls/${kind}`, flags: { ...flags, scope }, body: body9 });
 var configFilesBody = (f) => ({
   files: flagNeed(f, "files").map((x2) => ({ name: x2.name, contentBase64: Buffer.from(String(x2.content)).toString("base64") })),
@@ -51811,7 +51812,14 @@ var liveControls = [
         cursor: true,
         flags: { revision: { type: "number" }, limit: { query: "limit" }, cursor: { query: "cursor" } }
       },
-      "set-vus": put2("virtual-users", { total: { type: "number", body: "total", required: true } }),
+      "preview-vus": {
+        method: "POST",
+        path: "/v1/runs/{id}/live-controls/virtual-users/projection",
+        flags: { total, scope },
+        allowData: false,
+        help: "Preview an exact live VU total with --total N and optional --scope JSON. Without scope, target the whole fleet."
+      },
+      "set-vus": put2("virtual-users", { total }),
       "set-throughput": put2("throughput", { rps: { type: "number", body: "requestsPerSecond", required: true } }),
       "set-properties": put2("properties", { properties: { type: "json", body: "properties", required: true } }),
       "set-config-files": put2("config-file", { files: { type: "json", required: true } }, configFilesBody),
@@ -52012,6 +52020,30 @@ var testsFiles = [
     columns: ["name", "id"],
     routes: {},
     actions: {
+      "preview-startup-vus": {
+        method: "POST",
+        path: "/v1/tests/{id}/startup-vu-allocation",
+        body: () => ({}),
+        help: "Preview saved startup VUs. Use --data JSON or @file for draft overrides if you can edit the test."
+      },
+      "preview-draft-startup-vus": {
+        method: "POST",
+        path: "/v1/tests/startup-vu-allocation",
+        noRef: true,
+        allowData: false,
+        flags: {
+          "project-id": { body: "projectId", required: true },
+          engine: { body: "engineKind" },
+          "authoring-mode": { body: "authoringMode", enum: ["upload", "interactive"] },
+          "interactive-kind": { body: "interactiveKind", enum: ["http", "browser"] },
+          browser: { body: "browser" },
+          browsers: { type: "json", body: "browsers" },
+          "private-datacenter-id": { body: "privateDatacenterId" },
+          "load-profile": { type: "json", body: "loadProfile" },
+          "location-plan": { type: "json", body: "locationPlan" }
+        },
+        help: "Preview an unsaved test with --project-id ID and the current authoring, load profile and location options."
+      },
       overview: { method: "GET", path: "/v1/tests/{id}/overview" },
       labels: { method: "GET", path: "/v1/tests/{id}/sample-labels" },
       files: { method: "GET", path: "/v1/tests/{id}/files" },
