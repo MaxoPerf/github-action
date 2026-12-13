@@ -113,23 +113,16 @@ Apply preserves the destination's active model and imports new snapshots as inac
 To import only a snapshot into an existing test, run
 `maxoperf import-step-version test TEST_ID --file examples/tests/builder-browser-ai-version.yml`.
 
-### Approve and activate the imported version
+### Activate the imported version
 
 After the Action applies the file, use the CLI with a credential that has test editor access.
 Set `TEST_ID` and `VERSION_ID` to the destination test and the imported version you want to review.
+Every test is authorized for Runtime AI, so there is nothing to approve. Check that Runtime AI can run
+for the test (`availability`) before you activate.
 
 ```bash
 maxoperf step-version test "$TEST_ID" "$VERSION_ID"
 maxoperf runtime-ai-authorization test "$TEST_ID"
-```
-
-Review the authorization response and confirm the decision limit, evidence policy, mode, and
-origin before granting approval. The example uses policy version 1 and grants assertions only
-at the storefront origin. Replace the example origin with the exact HTTP(S) origin used by your test.
-
-```bash
-maxoperf set-runtime-ai-authorization test "$TEST_ID" --yes --policy-version 1 \
-  --modes '["assert"]' --origins '["https://shop.example.test"]'
 maxoperf activate-step-version test "$TEST_ID" "$VERSION_ID"
 maxoperf runtime-ai-quote test "$TEST_ID" --json
 ```
@@ -137,8 +130,7 @@ maxoperf runtime-ai-quote test "$TEST_ID" --json
 When the quote returns bounds for the reviewed version, set `command: run`, point `paths` to
 the same test file, and set `no-apply: true`. The Action verifies that the declared version is
 active before starting the run. To see redacted outcomes and timings, use
-`maxoperf runtime-ai-results run RUN_ID`. To revoke approval, run the authorization command
-again with `--modes '[]' --origins '[]'`.
+`maxoperf runtime-ai-results run RUN_ID`.
 
 ## Resource kinds
 
@@ -153,6 +145,7 @@ directory) and adjust the repo-root-relative `file:` / `entrypoint` paths. Files
 | config | [`config.yml`](resources/config.yml) |
 | secret | [`secret.yml`](resources/secret.yml), [`secret.datadog-application-key.yml`](resources/secret.datadog-application-key.yml) (APM query key) |
 | flow | [`flow.yml`](resources/flow.yml) |
+| directive | [`directive.yml`](resources/directive.yml) |
 | dataset | [`dataset.yml`](resources/dataset.yml) |
 | data-entity | [`data-entity.yml`](resources/data-entity.yml) |
 | transform-snippet | [`transform-snippet.yml`](resources/transform-snippet.yml) |

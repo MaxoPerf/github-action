@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://maxoperf.com/schemas/resources/v1/directive.json
+# Copy to .maxoperf/directives/<slug>.yml. A workspace Directive library entry: a test copies the text into its
+# test directive or a line's guidance, so editing the entry later does not change tests that already use it.
+version: 1
+kind: directive
+key: wait-for-spinners
+name: Wait for spinners
+workspace: Payments
+text: Wait up to 10 s for loading indicators before every click.
