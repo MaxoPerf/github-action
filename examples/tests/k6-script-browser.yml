@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://maxoperf.com/schemas/resources/v1/test.json
+# k6 script that owns its load: HTTP requests and a k6/browser scenario, nested files and a k6 metric criterion.
+version: 1
+key: k6-script-browser
+name: "Example k6 script with browser"
+engineKind: k6
+k6Version: "2"
+entrypoint: examples/tests/scripts/k6-project/main.js
+assets:
+  - examples/tests/scripts/k6-project/lib/helpers.js
+  - examples/tests/scripts/k6-project/data/users.csv
+# The script's own scenarios run. These numbers declare their peak (24 protocol VUs + 1 browser VU) and maximum duration.
+loadProfile: { loadOwner: script, virtualUsers: 25, browserVirtualUsers: 1, agentCount: 1, rampUpSeconds: 0, durationSeconds: 90, maxVirtualUsersPerRunner: 25 }
+locationPlan: { rows: [{ kind: managed, cloudProvider: aws, region: us-east-1, runnerCount: 1, weight: 1 }] }
+failureCriteria:
+  - { subject: "k6:checks:rate", condition: "<", threshold: 99, unit: "%" }   # fewer than 99 % of checks passing fails the run
+config: [TARGET_URL]
+tags: [example, browser]

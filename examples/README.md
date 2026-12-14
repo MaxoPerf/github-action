@@ -78,6 +78,7 @@ Test file v1 (`.maxoperf/tests/*.yml`). Each has its script or asset under [`tes
 | [`k6-criteria.yml`](tests/k6-criteria.yml) | Failure criteria: p95 latency and error rate % |
 | [`k6-config-secrets.yml`](tests/k6-config-secrets.yml) | `config:` and `secrets:` bindings |
 | [`k6-csv-data.yml`](tests/k6-csv-data.yml) | A CSV asset uploaded with the test |
+| [`k6-script-browser.yml`](tests/k6-script-browser.yml) | A k6 script that owns its load: HTTP and `k6/browser`, nested files, a `k6:` criterion |
 
 Test kinds and scenarios (each declares an explicit `key:`; the first line is the schema modeline for editor completion).
 `pull` and `export` omit `key:` when it equals the key derived from the path and write it only when it differs.

@@ -19760,7 +19760,7 @@ Support boolean input list: \`true | True | TRUE | false | False | FALSE\``);
       (0, command_1.issue)("endgroup");
     }
     exports2.endGroup = endGroup;
-    function group2(name5, fn) {
+    function group3(name5, fn) {
       return __awaiter(this, void 0, void 0, function* () {
         startGroup(name5);
         let result;
@@ -19772,7 +19772,7 @@ Support boolean input list: \`true | True | TRUE | false | False | FALSE\``);
         return result;
       });
     }
-    exports2.group = group2;
+    exports2.group = group3;
     function saveState(name5, value3) {
       const filePath = process.env["GITHUB_STATE"] || "";
       if (filePath) {
@@ -22259,10 +22259,17 @@ function checksTable(r) {
   const shown = ordered.slice(0, CHECK_ROWS);
   const lines2 = ["| Check | Result | Limit | Status |", "| --- | ---: | ---: | --- |"];
   for (const c of shown) {
-    lines2.push(`| ${text(c.label, 200)} | ${numericCell(c.observedValue)} | ${numericCell(c.threshold)} | ${c.status === "breached" ? "Breached" : "Passed"} |`);
+    lines2.push(`| ${text(c.label, 200)} | ${numericCell(c.observedValue)} | ${numericCell(c.threshold)} | ${c.status === "breached" ? "Breached" : c.notEvaluatedReason ? `not evaluated (${text(c.notEvaluatedReason, 40)})` : "Passed"} |`);
   }
   if (ordered.length > shown.length) lines2.push(`| \u2026and ${ordered.length - shown.length} more checks | | | |`);
   return lines2;
+}
+var notEvaluated = (r) => r.criteria.filter((c) => c.notEvaluatedReason);
+function notEvaluatedLine(r, render = text) {
+  const skipped = notEvaluated(r);
+  if (!skipped.length) return null;
+  const named2 = skipped.slice(0, 3).map((c) => `${render(c.label, 200)} (${render(c.notEvaluatedReason, 40)})`);
+  return `${skipped.length} criteria not evaluated: ${named2.join("; ")}${skipped.length > named2.length ? "; \u2026" : ""}`;
 }
 function magnitude(r) {
   if (!r.criteria.length) return null;
@@ -22311,6 +22318,8 @@ function failingBlock(r, heading) {
   if (heading) lines2.push(`### ${labelCell(r)} \u2014 failed ${badge("failed")}`, "");
   const magnitudes = magnitude(r);
   if (magnitudes) lines2.push(magnitudes, "", ...checksTable(r), "");
+  const skipped = notEvaluatedLine(r);
+  if (skipped) lines2.push(skipped, "");
   const metrics2 = metricsRows(r);
   if (metrics2.length) lines2.push("| Metric | Value |", "| --- | ---: |", ...metrics2, "");
   const topError2 = topErrorLine(r);
@@ -22342,6 +22351,8 @@ function passingBlock(r) {
   const fragment = metricsFragment(r);
   if (fragment) details.push(fragment);
   if (!r.criteria.length) details.push("no checks configured");
+  const skipped = notEvaluatedLine(r);
+  if (skipped) details.push(skipped);
   const report = reportLink(r);
   if (report) details.push(report);
   return details.length ? `${heading}
@@ -22355,6 +22366,8 @@ function greenSingleLine(r) {
   const fragment = metricsFragment(r);
   if (fragment) line += ` \u2014 ${fragment}`;
   if (!r.criteria.length) line += " \xB7 no checks configured";
+  const skipped = notEvaluatedLine(r);
+  if (skipped) line += ` \xB7 ${skipped}`;
   const report = reportLink(r);
   if (report) line += `. ${report}`;
   return line;
@@ -22451,7 +22464,8 @@ function renderText(results, states) {
     const breached = r.criteria.filter((c) => c.status === "breached");
     const shown = breached.slice(0, 3).map((c) => `${plain(c.label, 200)} ${numericCell(c.observedValue)} vs ${numericCell(c.threshold)}`);
     const checks = shown.length ? ` \u2014 ${shown.join("; ")}${breached.length > shown.length ? "; \u2026" : ""}` : "";
-    lines2.push(`\u2717 ${labelPlain(r)}: ${breached.length} of ${r.criteria.length} checks breached${checks}${tail}`);
+    const skipped = notEvaluatedLine(r, plain);
+    lines2.push(`\u2717 ${labelPlain(r)}: ${breached.length} of ${r.criteria.length} checks breached${checks}${skipped ? ` \xB7 ${skipped}` : ""}${tail}`);
   }
   if (failed.length > DETAILED_FAILING) lines2.push(`\u2026and ${failed.length - DETAILED_FAILING} more failed`);
   for (const { r, state } of incomplete.slice(0, INCOMPLETE_ROWS)) {
@@ -22463,7 +22477,8 @@ function renderText(results, states) {
   }
   if (incomplete.length > INCOMPLETE_ROWS) lines2.push(`\u2026and ${incomplete.length - INCOMPLETE_ROWS} more did not complete`);
   for (const { r } of passed.slice(0, PASSING_ROWS)) {
-    lines2.push(`\u2713 ${labelPlain(r)} passed${r.criteria.length ? "" : " \xB7 no checks configured"}${urlOf(r)}`);
+    const skipped = notEvaluatedLine(r, plain);
+    lines2.push(`\u2713 ${labelPlain(r)} passed${r.criteria.length ? "" : " \xB7 no checks configured"}${skipped ? ` \xB7 ${skipped}` : ""}${urlOf(r)}`);
   }
   if (passed.length > PASSING_ROWS) lines2.push(`\u2026and ${passed.length - PASSING_ROWS} more passed`);
   return `${guardCommentSize(lines2.join("\n"))}
@@ -34614,7 +34629,7 @@ var criterion = external_exports.strictObject(
   {
     id: unk2("Criterion id. Server-assigned: ignored on apply (each stored id is kept by position)."),
     enabled: unk2("Whether the criterion is evaluated. Default true."),
-    subject: d(reqStr2("is required (string)"), "Metric the criterion watches, e.g. p95, avg-rt, error-rate, fail, throughput."),
+    subject: d(reqStr2("is required (string)"), "Metric the criterion watches, e.g. p95, avg-rt, error-rate, fail, throughput, or any k6 metric as k6:<metric>[{key:value,...}]:<agg> (agg: count, sum, per_second, rate, value, min, max, avg, med, p<N>), e.g. k6:checks:rate."),
     label: unk2("Transaction label the criterion applies to. Default 'ANY'."),
     condition: d(external_exports.enum(CONDITIONS, { error: "must be one of > < >= <= = ==" }), "Comparison against the threshold."),
     threshold: d(external_exports.number({ error: "is required (number)" }).refine(Number.isFinite, { error: "is required (number)" }), "Threshold value, in `unit`."),
@@ -34648,6 +34663,7 @@ var NON_BROWSER_ENGINES = ["jmeter", "k6", "locust", "gatling", "vegeta", "ab"];
 var sinceMinor2 = since(1);
 var anyMap = (description5) => d(external_exports.looseObject({}).optional(), description5, sinceMinor2);
 var baseShapePost10 = {
+  k6Version: d(vocab(["1", "2"]).optional(), "k6 major version (default 1).", since(10)),
   testKind: d(vocab(TEST_KINDS).optional(), "What the test is: performance (default), functional-api or browser. Immutable once the test exists.", sinceMinor2),
   browser: d(vocab(BROWSERS).optional(), "Real browser a Playwright/Selenium/WebdriverIO script runs on (default chrome). Rejected for non-browser engines.", sinceMinor2),
   browsers: d(external_exports.array(vocab(BROWSERS)).optional(), "Browsers to run on in parallel (one runner each). The first is `browser`. Needs a script the platform can steer.", sinceMinor2),
@@ -34699,6 +34715,8 @@ var baseShape = {
     external_exports.looseObject(
       {
         virtualUsers: unk2("Peak concurrent virtual users."),
+        loadOwner: unk2("Who controls load: platform, script, or auto."),
+        browserVirtualUsers: unk2("Peak browser virtual users."),
         agentCount: unk2("Runners to spread the load across."),
         rampUpSeconds: unk2("Ramp-up time in seconds."),
         durationSeconds: unk2("Total duration in seconds."),
@@ -34740,7 +34758,7 @@ var baseShape = {
     "Private datacenter to run in (maxoperf://private-datacenter/<key|name:...|id:...> URI, or a raw id as shipped)."
   ),
   failureCriteria: d(
-    external_exports.array(criterion, { error: "must be a list" }).transform((rows) => rows.map((r) => ({ ..."id" in r ? { id: r.id } : {}, ...CRITERION_DEFAULTS(), ...r }))).optional(),
+    external_exports.array(criterion, { error: "must be a list" }).transform((rows) => rows.map((r) => ({ ..."id" in r ? { id: r.id } : {}, ...CRITERION_DEFAULTS(), ...String(r.subject).startsWith("k6:") ? { evaluator: "global-backend" } : {}, ...r }))).optional(),
     "Pass/fail gates. The short form `{subject, condition, threshold}` is filled with defaults.",
     { defaultSnippets: [{ label: "failureCriteria row", description: "Fail when p95 > 800 ms", body: { subject: "p95", condition: ">", threshold: 800, unit: "ms" } }] }
   ),
@@ -35209,7 +35227,7 @@ var v110 = {
 var v1_default10 = v110;
 
 // ../packages/resource-schemas/src/kinds/test/index.ts
-var entry10 = { ...defineKind("test", { 1: v1_default10 }), schemaVersion: "1.9.0" };
+var entry10 = { ...defineKind("test", { 1: v1_default10 }), schemaVersion: "1.10.0" };
 
 // ../packages/resource-schemas/src/kinds/virtual-service/v1.ts
 var NO_MATCH_POLICIES = ["passthrough", "respond", "reject", "notFound"];
@@ -40251,7 +40269,7 @@ function executorFromTaurusYaml(yamlText) {
     pushReference(references, includes);
   }
   if (distinctExecutors.size > 1) {
-    return { executor: null, multiExecutor: true, references };
+    return { executor: null, multiExecutor: true, references, ...distinctExecutors.has("k6") ? { hasK6: true } : {} };
   }
   const [only] = distinctExecutors;
   return {
@@ -40523,6 +40541,35 @@ doIfOrElse(_ => !MaxoPerf.paused()) {
 var PROPERTY_VALUE_MAX_BYTES = 4 * 1024;
 var CONFIG_FILE_MAX_BYTES = 256 * 1024;
 var CONFIG_FILE_MAX_TOTAL_BYTES = 512 * 1024;
+
+// ../packages/test-config/src/bundle-path.ts
+function normalizeBundlePath(raw) {
+  const path = raw.normalize("NFC");
+  const fail2 = (reason) => ({ ok: false, reason });
+  if (!path) return fail2("path is empty");
+  if (path.length > 512) return fail2("path exceeds 512 characters");
+  if (path.includes("\\")) return fail2("backslash is not allowed");
+  if (path.startsWith("/") || /^[a-zA-Z]:/.test(path)) return fail2("absolute path is not allowed");
+  if ([...path].some((char) => {
+    const code = char.codePointAt(0);
+    return code < 32 || code >= 127 && code <= 159;
+  })) return fail2("control characters are not allowed");
+  const parts = path.split("/");
+  if (parts.length > 10) return fail2("path exceeds 10 segments");
+  for (const part of parts) {
+    if (!part || part === "." || part === "..") return fail2(`path segment '${part}' is not allowed`);
+    if (new TextEncoder().encode(part).length > 255) return fail2("path segment exceeds 255 bytes");
+  }
+  if (parts.length > 1 && (parts[0].toLowerCase().startsWith("maxoperf") || path.toLowerCase() === "data/manifest.json")) return fail2("path is reserved");
+  return { ok: true, path };
+}
+function findBundlePathClash(path, others) {
+  const key = path.normalize("NFC").toLowerCase();
+  return others.find((other) => {
+    const candidate = other.normalize("NFC").toLowerCase();
+    return key === candidate || key.startsWith(`${candidate}/`) || candidate.startsWith(`${key}/`);
+  });
+}
 
 // ../packages/test-config/src/classify-entrypoint.ts
 var SUPPORTED_EXECUTOR_SET = new Set(SUPPORTED_TAURUS_EXECUTORS);
@@ -46364,6 +46411,7 @@ var DEFAULT_FAILURE_CRITERIA_SETTINGS = Object.freeze({
 var K6_THRESHOLD_NOTES_TRUNCATED = "K6_THRESHOLD_NOTES_TRUNCATED";
 var SCRIPT_WARNING_KIND_ENTRIES = [
   ["K6_DELAY_ABORT_EVAL_DROPPED", "changed"],
+  ["K6_THRESHOLDS_ADDED", "notice"],
   [K6_THRESHOLD_NOTES_TRUNCATED, "changed"],
   ["SCRIPT_THRESHOLDS_SYNC_FAILED", "notice"],
   ["LOAD_PROFILE_SYNC_FAILED", "notice"]
@@ -46379,9 +46427,160 @@ var import_fast_xml_parser = __toESM(require_fxp());
 // ../packages/test-config/src/config-value-ref.ts
 var CONFIG_ENV_NAME_RE = /^CONFIG_[A-Za-z0-9_]{1,120}$/;
 
+// ../packages/test-config/src/k6-builtin-metrics.ts
+function group2(type2, contains, names3) {
+  return names3.split(" ").map((name5) => [name5, { type: type2, contains }]);
+}
+var K6_BUILTIN_METRICS = Object.fromEntries([
+  ...group2("counter", "default", "iterations dropped_iterations http_reqs ws_sessions ws_msgs_sent ws_msgs_received grpc_streams grpc_streams_msgs_sent grpc_streams_msgs_received"),
+  ...group2("counter", "data", "data_sent data_received browser_data_sent browser_data_received"),
+  ...group2("gauge", "default", "vus vus_max"),
+  ...group2("rate", "default", "checks http_req_failed browser_http_req_failed"),
+  ...group2("trend", "time", "iteration_duration group_duration http_req_duration http_req_blocked http_req_connecting http_req_tls_handshaking http_req_sending http_req_waiting http_req_receiving ws_connecting ws_session_duration ws_ping grpc_req_duration browser_http_req_duration browser_web_vital_lcp browser_web_vital_fcp browser_web_vital_inp browser_web_vital_ttfb browser_web_vital_fid"),
+  ...group2("trend", "default", "browser_web_vital_cls")
+]);
+
 // ../packages/test-config/src/parse-k6.ts
+var UNCOLLECTED_K6_TAGS = new Set(
+  "url method status name proto subproto tls_version ocsp_status error error_code ip vu iter expected_response service rpc_type".split(" ")
+);
 var PRIMITIVE_CALLS = /* @__PURE__ */ new Set(["Number", "String", "Boolean", "parseInt", "parseFloat"]);
 var READ_ONLY_CALLS = /* @__PURE__ */ new Set([...PRIMITIVE_CALLS, "JSON.stringify", "Object.keys", "Object.values", "Object.entries", "Object.getOwnPropertyNames"]);
+var UNREADABLE = Symbol("unreadable");
+
+// ../packages/test-config/src/k6-browser-patch.ts
+var K6_BROWSER_PATCH_JS = String.raw`// MaxoPerf generated k6 browser steps. Do not edit.
+import { browser } from 'k6/browser';
+import exec from 'k6/execution';
+
+const MAX_STEPS = 5000;
+let printed = 0;
+
+const NAVIGATE = ['goto', 'reload', 'goBack', 'goForward', 'waitForNavigation', 'waitForLoadState'];
+const PAGE = NAVIGATE.concat(['click', 'dblclick', 'fill', 'type', 'press', 'check', 'uncheck', 'selectOption', 'tap', 'hover', 'focus', 'waitForSelector', 'waitForFunction', 'screenshot']);
+const ELEMENT = ['click', 'dblclick', 'fill', 'type', 'press', 'check', 'uncheck', 'selectOption', 'tap', 'hover', 'focus', 'waitForSelector', 'waitFor', 'screenshot'];
+const FINDERS = ['locator', 'getByAltText', 'getByLabel', 'getByPlaceholder', 'getByRole', 'getByTestId', 'getByText', 'getByTitle', 'frameLocator', '$', '$$', 'first', 'last', 'nth'];
+const NO_ARGUMENT = ['reload', 'goBack', 'goForward', 'waitForNavigation', 'waitForLoadState', 'waitForFunction', 'screenshot'];
+
+function scenarioName() {
+  try { return exec.scenario.name; } catch (e) { return ''; }
+}
+
+function safeUrl(value) {
+  const url = String(value);
+  if (url.slice(0, 5).toLowerCase() === 'data:') return 'data:';
+  return url.split('#')[0].split('?')[0].replace(/^([a-z][a-z0-9+.-]*:\/\/)[^\/]*@/i, '$1');
+}
+
+// selector is null for page methods, where it is the first argument.
+function stepName(method, selector, args) {
+  if (method === 'goto') return 'goto ' + safeUrl(args[0]);
+  const parts = [method];
+  if (selector !== null) parts.push(selector);
+  else if (NO_ARGUMENT.indexOf(method) < 0) parts.push(String(args[0]));
+  if (method === 'press') {
+    const key = String(args[selector === null ? 1 : 0]);
+    if (key.length > 1) parts.push(key);
+  }
+  return parts.join(' ').slice(0, 200);
+}
+
+function emit(name, method, t0, ok) {
+  if (printed > MAX_STEPS) return;
+  printed += 1;
+  const record = printed > MAX_STEPS ? { vu: __VU, capped: true } : {
+    vu: __VU, it: __ITER, scenario: scenarioName(), name: name,
+    category: NAVIGATE.indexOf(method) >= 0 ? 'navigate' : 'action', t0: t0, t1: Date.now(), ok: ok,
+  };
+  console.log('[maxoperf-step] ' + JSON.stringify(record));
+}
+
+function replace(target, method, make) {
+  try {
+    const original = target[method];
+    if (typeof original === 'function') target[method] = make(original);
+  } catch (e) { /* an unwrapped call is only missing from the timeline */ }
+}
+
+function then(value, next) {
+  return value && typeof value.then === 'function' ? value.then(next) : next(value);
+}
+
+function timed(target, method, selector) {
+  replace(target, method, function (original) {
+    return function (...args) {
+      let name = method;
+      try { name = stepName(method, selector, args); } catch (e) { /* keep the method name */ }
+      const t0 = Date.now();
+      const done = function (ok) { try { emit(name, method, t0, ok); } catch (e) { /* never fail the call */ } };
+      const found = function (value) {
+        if (method === 'waitForSelector') element(value, String(args[0]));
+        return value;
+      };
+      let out;
+      try { out = original.apply(target, args); } catch (error) { done(false); throw error; }
+      if (out && typeof out.then === 'function') {
+        return out.then(function (value) { done(true); return found(value); }, function (error) { done(false); throw error; });
+      }
+      done(true);
+      return found(out);
+    };
+  });
+}
+
+function finders(target, prefix) {
+  FINDERS.forEach(function (method) {
+    replace(target, method, function (original) {
+      return function (...args) {
+        const own = method === 'first' || method === 'last' || method === 'nth';
+        const selector = own ? prefix : String(args[0]).slice(0, 200);
+        return then(original.apply(target, args), function (value) {
+          if (Array.isArray(value)) value.forEach(function (item) { element(item, selector); });
+          else element(value, selector);
+          return value;
+        });
+      };
+    });
+  });
+}
+
+function element(target, selector) {
+  if (!target || typeof target !== 'object') return;
+  ELEMENT.forEach(function (method) { timed(target, method, selector); });
+  finders(target, selector);
+}
+
+function page(target) {
+  if (!target) return target;
+  PAGE.forEach(function (method) { timed(target, method, null); });
+  finders(target, '');
+  const bind = target.evaluate(function (vu, name) { console.debug('__maxoperf_bind__', vu, name); }, __VU, scenarioName());
+  return then(bind, function () { return target; });
+}
+
+function safePage(value) {
+  try {
+    const out = page(value);
+    return out && typeof out.then === 'function' ? out.then(null, function () { return value; }) : out;
+  } catch (e) {
+    return value;
+  }
+}
+
+replace(browser, 'newPage', function (original) {
+  return function (...args) { return then(original.apply(browser, args), safePage); };
+});
+replace(browser, 'newContext', function (original) {
+  return function (...args) {
+    return then(original.apply(browser, args), function (context) {
+      replace(context, 'newPage', function (open) {
+        return function (...inner) { return then(open.apply(context, inner), safePage); };
+      });
+      return context;
+    });
+  };
+});
+`;
 
 // ../packages/test-config/src/convert-jmx.ts
 var import_fast_xml_parser2 = __toESM(require_fxp());
@@ -48116,6 +48315,7 @@ var import_node_path6 = require("node:path");
 // ../packages/cli/src/core/upload.ts
 var import_node_crypto3 = require("node:crypto");
 var CONTENT_TYPES = {
+  ".tar": "application/x-tar",
   ".js": "application/javascript",
   ".mjs": "application/javascript",
   ".ts": "application/typescript",
@@ -48133,10 +48333,13 @@ function contentType(filename) {
   const dot = filename.lastIndexOf(".");
   return CONTENT_TYPES[dot >= 0 ? filename.slice(dot).toLowerCase() : ""] ?? "application/octet-stream";
 }
-async function uploadFile(client, testId2, bytes, filename, fileRole) {
+async function uploadFile(client, testId2, bytes, filename, fileRole, path) {
   const type2 = contentType(filename);
   const init2 = await client.request("POST", `/v1/tests/${testId2}/files/initiate-upload`, {
-    body: { filename, contentType: type2, expectedSizeBytes: bytes.length, fileRole }
+    body: { filename, contentType: type2, expectedSizeBytes: bytes.length, fileRole, ...path ? { path } : {} }
+  }).catch((e) => {
+    if (path && e instanceof ApiError && e.status === 400 && /(?:property.*path|path.*(?:should not exist|not allowed|unknown))/i.test(e.message)) throw new ApiError("this MaxoPerf API does not support folders in test files", 400);
+    throw e;
   });
   let put3;
   try {
@@ -48149,7 +48352,7 @@ async function uploadFile(client, testId2, bytes, filename, fileRole) {
   return init2.data.fileId;
 }
 async function deleteFile(client, testId2, fileId) {
-  await client.request("DELETE", `/v1/tests/${testId2}/files/${fileId}`);
+  await client.request("DELETE", `/v1/tests/${testId2}/files/${fileId}?tree=true`);
 }
 
 // ../packages/cli/src/core/assets.ts
@@ -48176,12 +48379,9 @@ function globBase(glob) {
 }
 async function discoverAssets(fs, doc) {
   const out2 = /* @__PURE__ */ new Map();
-  const byName2 = /* @__PURE__ */ new Map();
   const add = async (path, role, from) => {
     if (out2.has(path)) return;
     const filename = import_node_path6.posix.basename(path);
-    const clash = byName2.get(filename);
-    if (clash) throw new ConfigError(`${doc.path}: '${path}' and '${clash}' share the name '${filename}'; uploaded names must be unique per test`);
     let bytes;
     try {
       bytes = await fs.read(path);
@@ -48189,7 +48389,6 @@ async function discoverAssets(fs, doc) {
       throw new ConfigError(e instanceof ConfigError ? e.message : `${doc.path}: cannot read '${path}' (${from})`);
     }
     out2.set(path, { filename, role, path, bytes, sha: sha2562(bytes) });
-    byName2.set(filename, path);
   };
   const resolveRef2 = async (ref2, fromFile) => {
     for (const c of [norm(ref2), norm(import_node_path6.posix.join(import_node_path6.posix.dirname(fromFile), ref2))]) if (await fs.exists(c)) return c;
@@ -48222,7 +48421,34 @@ async function discoverAssets(fs, doc) {
       for (const h of hits) await add(h, "test_asset", `assets glob '${a}'`);
     } else await add(await resolveRef2(a, doc.path) ?? norm(a), "test_asset", "assets");
   }
-  return [...out2.values()];
+  const assets = [...out2.values()];
+  const entryFile = assets.find((f) => f.role === "entrypoint");
+  const tree = !!entryFile && (doc.spec["engineKind"] === "k6" || isTaurusYaml(entryFile.path) && executorFromTaurusYaml(entryFile.bytes.toString("utf8")).executor === "k6");
+  if (tree && entryFile) {
+    let root = import_node_path6.posix.dirname(entryFile.path);
+    if (isTaurusYaml(entryFile.path)) {
+      const outside = assets.find((f) => import_node_path6.posix.relative(root, f.path).startsWith("../"));
+      if (outside) throw new ConfigError(`${doc.path}: asset '${outside.path}' is outside the entrypoint directory; keep files within the YAML bundle root`);
+    } else if (assets.some((f) => /\.[jt]s$/i.test(f.path) && /['"]\.\.\//.test(f.bytes.toString("utf8")))) {
+      while (assets.some((f) => import_node_path6.posix.relative(root, f.path).startsWith("../"))) root = import_node_path6.posix.dirname(root);
+    }
+    for (const f of assets) {
+      const rel = import_node_path6.posix.relative(root, f.path);
+      if (rel.includes("/") && !rel.startsWith("../")) {
+        const normalized = normalizeBundlePath(rel);
+        if (!normalized.ok) throw new ConfigError(`${doc.path}: invalid asset path '${rel}': ${normalized.reason}`);
+        f.uploadPath = normalized.path;
+      }
+    }
+  }
+  const keys = [];
+  for (const f of assets) {
+    const key = f.uploadPath ?? f.filename;
+    const clash = tree ? findBundlePathClash(key, keys) : keys.find((existing) => existing === key);
+    if (clash) throw new ConfigError(`${doc.path}: assets share the name '${key}' or conflict with '${clash}'; uploaded names must be unique per test`);
+    keys.push(key);
+  }
+  return assets;
 }
 
 // ../packages/cli/src/core/kinds/test-attachments.ts
@@ -48735,13 +48961,13 @@ var browserAi = [
 ];
 
 // ../packages/cli/src/core/kinds/test.ts
-var REVERT = { runnerSize: "s", captureErrorBodies: true, makeJmxControllable: false };
+var REVERT = { k6Version: "1", runnerSize: "s", captureErrorBodies: true, makeJmxControllable: false };
 var NOT_ECHOED = ["recordingLayout"];
 var OPAQUE = ["httpRequests", "browserSteps"];
 var GIT_PROVIDERS2 = { github: "github", gitlab: "gitlab", bitbucket: "bitbucket" };
 var ID = { config: /^cfg-[0-9a-f]{10}$/, secret: /^sec-[0-9a-f]{10}$/ };
-var CREATE_KEYS = ["testKind", "engineKind", "loadProfile", "failureCriteria", "failureCriteriaSettings", "recordingLayout", "browser", "browsers", "makeJmxControllable", "captureErrorBodies", "authoringMode", "interactiveKind", "httpRequests", "browserSteps"];
-var PATCH_KEYS = ["engineKind", "loadProfile", "failureCriteria", "failureCriteriaSettings", "recordingLayout", "runnerSize", "browser", "browsers", "makeJmxControllable", "captureErrorBodies", "authoringMode", "interactiveKind", "httpRequests", "browserSteps"];
+var CREATE_KEYS = ["k6Version", "testKind", "engineKind", "loadProfile", "failureCriteria", "failureCriteriaSettings", "recordingLayout", "browser", "browsers", "makeJmxControllable", "captureErrorBodies", "authoringMode", "interactiveKind", "httpRequests", "browserSteps"];
+var PATCH_KEYS = ["k6Version", "engineKind", "loadProfile", "failureCriteria", "failureCriteriaSettings", "recordingLayout", "runnerSize", "browser", "browsers", "makeJmxControllable", "captureErrorBodies", "authoringMode", "interactiveKind", "httpRequests", "browserSteps"];
 var pick7 = (src, keys) => Object.fromEntries(keys.filter((k) => src[k] !== void 0).map((k) => [k, src[k]]));
 var testType = (value3) => typeof value3 === "string" && value3 !== BROWSER_AI_FILE_TYPE ? value3 : "single";
 var location = (spec) => spec["locationPlan"] ? { locationPlan: spec["locationPlan"] } : spec["privateDatacenterId"] !== void 0 ? { privateDatacenterId: spec["privateDatacenterId"] } : {};
@@ -48848,6 +49074,8 @@ async function load2(ctx, w) {
   return { ...w, detail, config: config3.bindings, secrets: secrets.bindings, files: files.files };
 }
 var compact3 = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== void 0 && v !== null));
+var nfc = (name5) => name5.normalize("NFC");
+var localAssets = async (...args) => (await discoverAssets(...args)).map((f) => ({ ...f, filename: nfc(f.filename) }));
 function comparable(live) {
   const d2 = live.detail;
   if (!d2) return { name: live.name, testKind: live.testKind ?? "performance" };
@@ -48866,6 +49094,7 @@ function comparable(live) {
     browser: d2["browser"],
     browsers: d2["browsers"],
     captureErrorBodies: d2["captureErrorBodies"],
+    k6Version: d2["type"] === "vario" ? void 0 : d2["k6Version"] ?? "1",
     makeJmxControllable: d2["makeJmxControllable"],
     authoringMode: d2["authoringMode"],
     interactiveKind: d2["interactiveKind"],
@@ -48875,7 +49104,7 @@ function comparable(live) {
     ...live.aiStepVersion && isObj3(d2["browserSteps"]) ? { aiVariablesLifetime: d2["browserSteps"]["variablesLifetime"] ?? "iteration" } : {},
     config: liveBindings(live.config, "config"),
     secrets: liveBindings(live.secrets, "secret"),
-    files: Object.fromEntries((live.files ?? []).filter((f) => f.uploadState === "ready").map((f) => [f.filename, `${f.fileRole}:${f.sha256Hex}`])),
+    files: Object.fromEntries((live.files ?? []).filter((f) => f.uploadState === "ready").map((f) => [nfc(f.path ?? f.filename), `${f.fileRole}:${f.sha256Hex}`])),
     ...d2["type"] === "vario" ? { varioIntent: d2["varioIntent"], members: liveMembers(d2) } : {},
     ...live.att ? canonLive(live.att) : {}
   });
@@ -48935,7 +49164,7 @@ async function syncInner(ctx, doc, live, report, st) {
     return { id: v2.id, report, state: attachedState(spec, doc.ledgerState) };
   }
   const declared = Array.isArray(spec["failureCriteria"]);
-  const assets = spec["authoringMode"] === "interactive" ? [] : await discoverAssets(ctx.fs, doc);
+  const assets = spec["authoringMode"] === "interactive" ? [] : await localAssets(ctx.fs, doc);
   let testId2 = live?.id;
   if (!testId2) {
     const created = await client.request("POST", "/v1/tests", {
@@ -48953,27 +49182,32 @@ async function syncInner(ctx, doc, live, report, st) {
   if (clearUserRows) await client.request("PATCH", `/v1/tests/${testId2}`, { body: { failureCriteria: [] } });
   const rows = live?.files ?? (await get3(client, `/v1/tests/${testId2}/files`)).files;
   const kept = /* @__PURE__ */ new Set();
+  const tree = rows.some((f) => f.path?.includes("/")) || assets.some((f) => f.uploadPath?.includes("/"));
   let entryFileId;
   for (const row2 of rows) {
-    const d2 = assets.find((x2) => x2.filename === row2.filename && x2.role === row2.fileRole);
-    if (d2 && !kept.has(d2.filename) && row2.uploadState === "ready" && row2.sha256Hex === d2.sha) {
-      kept.add(d2.filename);
-      report.unchanged.push(d2.filename);
+    const key = nfc(row2.path ?? row2.filename);
+    const d2 = assets.find((x2) => (x2.uploadPath ?? x2.filename) === key && x2.role === row2.fileRole);
+    if (d2 && !kept.has(d2.uploadPath ?? d2.filename) && row2.uploadState === "ready" && row2.sha256Hex === d2.sha) {
+      kept.add(d2.uploadPath ?? d2.filename);
+      report.unchanged.push(d2.uploadPath ?? d2.filename);
       if (d2.role === "entrypoint") entryFileId = row2.fileId;
     } else {
       await deleteFile(client, testId2, row2.fileId);
-      report.deleted.push(row2.filename);
+      report.deleted.push(key);
     }
   }
   for (const d2 of assets) {
-    if (kept.has(d2.filename)) continue;
-    const id = await uploadFile(client, testId2, d2.bytes, d2.filename, d2.role);
-    report.uploaded.push(d2.filename);
+    if (kept.has(d2.uploadPath ?? d2.filename)) continue;
+    const id = await uploadFile(client, testId2, d2.bytes, d2.filename, d2.role, tree ? d2.uploadPath ?? d2.filename : void 0);
+    report.uploaded.push(d2.uploadPath ?? d2.filename);
     if (d2.role === "entrypoint") entryFileId = id;
   }
   if (clearUserRows && entryFileId) await client.request("POST", `/v1/tests/${testId2}/files/${entryFileId}/revalidate`);
   const cur = declared || isObj3(spec["failureCriteriaSettings"]) ? await get3(client, `/v1/tests/${testId2}`) : detail;
   const settings = settingsOf(spec, cur.failureCriteriaSettings);
+  const load3 = spec["loadProfile"];
+  const liveLoad = detail["loadProfile"];
+  const clearBrowserCount = isObj3(load3) && isObj3(liveLoad) && load3["browserVirtualUsers"] === void 0 && (load3["loadOwner"] === "script" || load3["loadOwner"] === "auto" && liveLoad["loadOwner"] === "script") && typeof liveLoad["browserVirtualUsers"] === "number" && liveLoad["browserVirtualUsers"] > 0;
   const patchKeys = PATCH_KEYS.filter((key) => (declared || key !== "failureCriteria") && (!stepVersion || !["authoringMode", "interactiveKind", "browserSteps"].includes(key)));
   const bootstrap = isObj3(spec["browserSteps"]) ? spec["browserSteps"] : void 0;
   const lifetime = bootstrap?.["variablesLifetime"];
@@ -48982,7 +49216,7 @@ async function syncInner(ctx, doc, live, report, st) {
   await client.request("PATCH", `/v1/tests/${testId2}`, {
     body: {
       ...revert(spec, detail),
-      ...pick7({ ...spec, failureCriteria: withCopies(spec["failureCriteria"], cur.failureCriteria), ...settings ? { failureCriteriaSettings: settings } : {} }, patchKeys),
+      ...pick7({ ...spec, ...clearBrowserCount ? { loadProfile: { ...load3, browserVirtualUsers: 0 } } : {}, failureCriteria: withCopies(spec["failureCriteria"], cur.failureCriteria), ...settings ? { failureCriteriaSettings: settings } : {} }, patchKeys),
       ...location(spec),
       tags: spec["tags"] ?? [],
       ...live && live.name !== spec["name"] ? { name: spec["name"] } : {},
@@ -49030,7 +49264,7 @@ var testHandler = {
     return mapLimit(r.data.tests, 6, (w) => load2(ctx, w));
   },
   toComparable: (live) => comparable(live),
-  unchangedFiles: (live) => (live.files ?? []).filter((f) => f.uploadState === "ready").map((f) => f.filename),
+  unchangedFiles: (live) => (live.files ?? []).filter((f) => f.uploadState === "ready").map((f) => f.path ?? f.filename),
   guard(live, doc) {
     const l = live;
     const type2 = testType(doc.spec["type"]);
@@ -49047,7 +49281,7 @@ var testHandler = {
   async desired(ctx, { doc, live, entry: entry24 }, want) {
     const l = live;
     const vario = want["type"] === "vario";
-    const assets = vario || want["authoringMode"] === "interactive" ? [] : await discoverAssets(ctx.fs, { path: doc.path, spec: doc.spec });
+    const assets = vario || want["authoringMode"] === "interactive" ? [] : await localAssets(ctx.fs, { path: doc.path, spec: doc.spec });
     const out2 = clone2(want);
     if (isObj3(want["aiStepVersion"])) {
       out2["type"] = testType(out2["type"]);
@@ -49068,11 +49302,23 @@ var testHandler = {
       out2["members"] = canonMembers(want["members"]);
       for (const k of ["testKind", ...Object.keys(REVERT)]) delete out2[k];
     }
-    out2["files"] = Object.fromEntries(assets.map((f) => [f.filename, `${f.role}:${f.sha}`]));
+    out2["files"] = Object.fromEntries(assets.map((f) => [f.uploadPath ?? f.filename, `${f.role}:${f.sha}`]));
     const ws2 = l.workspaceId ?? doc.scope.workspaceId;
     out2["config"] = await bindings(ctx, ws2, "config", want["config"]);
     out2["secrets"] = await bindings(ctx, ws2, "secret", want["secrets"]);
     const cmp = comparable(l);
+    const desiredLoad = out2["loadProfile"];
+    const liveLoad = cmp["loadProfile"];
+    if (isObj3(desiredLoad) && isObj3(liveLoad) && desiredLoad["loadOwner"] === "auto" && (liveLoad["loadOwner"] === "script" || liveLoad["loadOwner"] === "platform")) {
+      desiredLoad["loadOwner"] = liveLoad["loadOwner"];
+    }
+    if (isObj3(desiredLoad) && isObj3(liveLoad) && desiredLoad["browserVirtualUsers"] === void 0 && desiredLoad["loadOwner"] === "script" && typeof liveLoad["browserVirtualUsers"] === "number" && liveLoad["browserVirtualUsers"] > 0) {
+      desiredLoad["browserVirtualUsers"] = 0;
+    }
+    const mayRunK6 = cmp["engineKind"] === "k6" || cmp["engineKind"] === "taurus" && assets.some((f) => /\.([mc]?[jt]s|tar)$/i.test(f.filename));
+    if (isObj3(desiredLoad) && isObj3(liveLoad) && desiredLoad["loadOwner"] === "auto" && liveLoad["loadOwner"] === void 0 && !mayRunK6) {
+      delete desiredLoad["loadOwner"];
+    }
     const gone = entry24?.state?.["dropped"] ?? {};
     for (const [k, keys] of Object.entries(gone)) {
       const o = k === "$" ? out2 : out2[k];
@@ -50380,17 +50626,17 @@ async function buildPlan(c) {
       if (feature) fail2(i, new ConfigError(`${i.doc.path}: ${feature} needs a ledger source (--source / CI env / git remote), otherwise every apply would redo it`));
     }
   }
-  const group2 = (keyOf, msg) => {
+  const group3 = (keyOf, msg) => {
     const m2 = /* @__PURE__ */ new Map();
     for (const i of live()) m2.set(keyOf(i), [...m2.get(keyOf(i)) ?? [], i]);
     for (const g of m2.values()) if (g.length > 1) for (const i of g) fail2(i, new ConfigError(msg(i, g.map((x2) => x2.doc.path).join(" and "))));
   };
-  group2((i) => `${i.doc.kind}|${i.doc.key}`, (i, p) => `duplicate key '${i.doc.key}' for kind ${i.doc.kind}: ${p}; set an explicit key: on one of them`);
-  group2(
+  group3((i) => `${i.doc.kind}|${i.doc.key}`, (i, p) => `duplicate key '${i.doc.key}' for kind ${i.doc.kind}: ${p}; set an explicit key: on one of them`);
+  group3(
     (i) => `${i.doc.kind.startsWith("virtual-service") ? "vs-ns" : i.doc.kind}|${scopeKey(i.doc.scope)}|${i.handler.opaque ? i.doc.key : nkCanonical(i.doc, all)}`,
     (i, p) => `duplicate ${i.doc.kind} '${i.doc.name}' in one scope: ${p}`
   );
-  group2(
+  group3(
     (i) => `${i.doc.kind}|${scopeKey(i.doc.scope)}|${i.handler.exclusive?.key(i.doc) ?? `~${i.id}`}`,
     (i, p) => i.handler.exclusive.message(i.doc, p)
   );
@@ -51212,7 +51458,8 @@ async function waitForRun(client, state, o) {
       label: String(c.summary || c.label || c.criterionId || ""),
       status: String(c.status),
       observedValue: typeof c.observedValue === "number" ? c.observedValue : null,
-      threshold: typeof c.threshold === "number" ? c.threshold : null
+      threshold: typeof c.threshold === "number" ? c.threshold : null,
+      ...typeof c.notEvaluatedReason === "string" ? { notEvaluatedReason: c.notEvaluatedReason } : {}
     }));
   }
 }
@@ -51285,8 +51532,8 @@ function topError(errors) {
   const groups = errors?.groupedByLabel;
   if (!Array.isArray(groups)) return null;
   let best = null;
-  for (const group2 of groups) {
-    const codes = group2?.codes;
+  for (const group3 of groups) {
+    const codes = group3?.codes;
     if (!Array.isArray(codes)) continue;
     for (const raw of codes) {
       const code = str6(raw?.code);
@@ -53126,8 +53373,8 @@ var emitDoc = (ctx, command, doc, human) => ctx.out(ctx.scrubbed(ctx.flag("json"
 `));
 var upload = {
   name: "upload",
-  usage: "maxoperf upload test-file <test name|id> <path> --role entrypoint|test_asset [--name FILENAME] [--json]",
-  options: { ...PLACEMENT_OPTIONS, role: { type: "string" }, name: { type: "string" } },
+  usage: "maxoperf upload test-file <test name|id> <path> --role entrypoint|test_asset [--name FILENAME] [--path PATH] [--json]",
+  options: { ...PLACEMENT_OPTIONS, role: { type: "string" }, name: { type: "string" }, path: { type: "string" } },
   async run(ctx) {
     const [kind, ref2, path] = ctx.positionals;
     if (!kind || !FILE_KINDS.includes(kind) || !path) throw new ConfigError("usage: maxoperf upload test-file <test name|id> <path> --role entrypoint|test_asset");
@@ -53142,8 +53389,12 @@ var upload = {
     const id = await testId(ctx, ref2);
     const o = ctx.engine();
     const client = createClient({ apiBase: o.apiBase, apiKey: o.apiKey, accountId: o.accountFlag ?? o.accountId, fetchImpl: o.fetchImpl, sleep: o.sleep });
-    const filename = ctx.str("name") ?? (0, import_node_path11.basename)(path);
-    const fileId = await uploadFile(client, id, bytes, filename, role);
+    const target = ctx.str("path");
+    const normalized = target === void 0 ? void 0 : normalizeBundlePath(target);
+    if (normalized && !normalized.ok) throw new ConfigError(`invalid path: ${normalized.reason}`);
+    const uploadPath = normalized?.ok ? normalized.path : void 0;
+    const filename = uploadPath ? (0, import_node_path11.basename)(uploadPath) : ctx.str("name") ?? (0, import_node_path11.basename)(path);
+    const fileId = await uploadFile(client, id, bytes, filename, role, uploadPath);
     emitDoc(ctx, "upload", { kind: "test-file", testId: id, fileId, filename, bytes: bytes.length }, `uploaded ${filename} (${bytes.length} bytes) as ${fileId}`);
     return 0;
   }
@@ -53159,7 +53410,9 @@ var download = {
     const c = await prepare({ ...ctx.engine(), useLedger: false });
     const presign = (await c.client.request("GET", `/v1/tests/${encodeURIComponent(id)}/files/${encodeURIComponent(fileId)}/download`)).data ?? {};
     if (!presign.url) throw new ApiError("the download route returned no url", 502);
-    const name5 = (0, import_node_path11.basename)(presign.filename ?? fileId);
+    const normalized = presign.path === void 0 ? void 0 : normalizeBundlePath(presign.path);
+    if (normalized && !normalized.ok) throw new ConfigError(`invalid download path: ${normalized.reason}`);
+    const name5 = normalized?.ok ? normalized.path : (0, import_node_path11.basename)(presign.filename ?? fileId);
     const dir = (0, import_node_path11.resolve)(rootOf(ctx), ctx.str("out") ?? ".");
     const dest = (0, import_node_path11.join)(dir, name5);
     if ((0, import_node_fs7.existsSync)(dest) && !ctx.flag("force")) return ctx.fail(2, `${dest} exists: pass --force to overwrite`);
@@ -53171,8 +53424,7 @@ var download = {
     }
     if (!res.ok) throw new ApiError(`download of '${name5}' failed: storage returned HTTP ${res.status}`, 502);
     const bytes = Buffer.from(await res.arrayBuffer());
-    (0, import_node_fs7.mkdirSync)(dir, { recursive: true });
-    (0, import_node_fs7.writeFileSync)(dest, bytes);
+    await new DiskFileSource(dir).write(name5, bytes);
     emitDoc(ctx, "download", { kind: "test-file", testId: id, fileId, path: dest, bytes: bytes.length }, `downloaded ${dest} (${bytes.length} bytes)`);
     return 0;
   }
@@ -53687,7 +53939,7 @@ function renderJunit(results, noWait) {
     const name5 = r.name ?? r.file;
     const cases = r.criteria.map((c) => ({
       name: c.label,
-      child: c.status === "breached" ? `<failure message="${esc2(`observed ${c.observedValue ?? "-"}, threshold ${c.threshold ?? "-"}`)}">${esc2(r.reportUrl ?? "")}</failure>` : ""
+      child: c.status === "breached" ? `<failure message="${esc2(`observed ${c.observedValue ?? "-"}, threshold ${c.threshold ?? "-"}`)}">${esc2(r.reportUrl ?? "")}</failure>` : c.notEvaluatedReason ? `<skipped message="${esc2(`not evaluated: ${c.notEvaluatedReason}`)}"/>` : ""
     }));
     const verdict = r.error ? messageElement("error", r.error) : noWait ? "<skipped/>" : r.passed ? "" : messageElement("failure", r.status ?? "not run");
     cases.push({ name: "run verdict", child: verdict });
