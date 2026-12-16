@@ -33873,7 +33873,9 @@ var KIND_META = [
       { path: "transactions[].transforms[].snippetId", ...SNIPPET },
       // the DTO position of capture transforms (`CaptureDto.transforms`, home-group and group transactions)
       { path: "transactions[].state.captures[].transforms[].snippetId", ...SNIPPET },
-      { path: "groups[].transactions[].state.captures[].transforms[].snippetId", ...SNIPPET }
+      { path: "groups[].transactions[].state.captures[].transforms[].snippetId", ...SNIPPET },
+      { path: "transactions[].cases[].captures[].transforms[].snippetId", ...SNIPPET },
+      { path: "groups[].transactions[].cases[].captures[].transforms[].snippetId", ...SNIPPET }
     ]
   }),
   m("virtual-service-pack", "virtual-service-packs", {
@@ -35270,6 +35272,20 @@ var transform3 = external_exports.looseObject({
   )
 });
 var capture = external_exports.looseObject({ transforms: d(external_exports.array(transform3).optional(), "Ordered transform steps applied to the captured value.") });
+var scriptRef = external_exports.union(
+  [
+    external_exports.strictObject({ source: d(external_exports.string().min(1).max(16384), "JavaScript function body with `ctx` in scope, at most 16 KiB.") }),
+    external_exports.strictObject({
+      snippetId: d(external_exports.string().min(1), "Saved script snippet id of the same workspace."),
+      revisionId: d(external_exports.string().min(1), "Pinned snippet revision id.")
+    })
+  ],
+  { error: "must be { source } or { snippetId, revisionId }" }
+);
+var hooks = external_exports.strictObject({
+  before: d(scriptRef.nullable().optional(), "Script run before every request is matched."),
+  after: d(scriptRef.nullable().optional(), "Script run after every response is built.")
+});
 var transaction = external_exports.looseObject({
   name: nameStr("Transaction name. Its key within the file: unique across `transactions` and every group.", 200),
   request: d(external_exports.looseObject({}), "Request matcher: { method, url: { kind, value }, query, headers, cookies, body }."),
@@ -35280,8 +35296,9 @@ var transaction = external_exports.looseObject({
   latency: unk3("Latency model."),
   faults: unk3("Fault injection."),
   state: d(external_exports.looseObject({ captures: d(external_exports.array(capture).optional(), "State captures (from the request into session/global state).") }).nullable().optional(), "Stateful behaviour: conditions, scenario, captures, sequence."),
-  cases: unk3("Conditional response cases."),
-  thenOps: unk3("Counter operations after a response.")
+  cases: unk3("If / else-if response branches: { match?: all|any, when, response, captures?, thenOps? }. First match wins; `response` is Otherwise."),
+  thenOps: unk3("Counter operations after a response."),
+  script: d(scriptRef.nullable().optional(), "Custom script run after the branch is picked: { source } or { snippetId, revisionId }. null removes it.")
 });
 var group = external_exports.looseObject({
   name: nameStr("Group name (max 200). Its key within the file.", 200),
@@ -35305,6 +35322,7 @@ var shape5 = {
   transactionSelection: d(transactionSelection.optional(), "Which transactions serve. Default { mode: all }."),
   idleShutdownMinutes: d(external_exports.number().int({ error: "must be an integer" }).min(0, { error: "must be at least 0" }).max(1440, { error: "must be at most 1440" }).optional(), "Idle shutdown in minutes (0 = never). Default 30."),
   stateConfig: d(external_exports.looseObject({}).nullable().optional(), "Stateful behaviour: { sessionKey, sessionIdleTtlSeconds, variables }. null clears it."),
+  hooks: d(hooks.nullable().optional(), "Service-wide scripts { before, after }, replaced as a unit. null clears them."),
   customDomain: d(external_exports.string().max(253).nullable().optional(), "Custom domain hostname (not on a shared datacenter). null clears it."),
   webhookTarget: d(webhookTarget.nullable().optional(), "Outbound webhook target. null clears it."),
   customCert: d(customCert.optional(), "Custom TLS certificate from secrets (applied through its own route after the service exists)."),
@@ -35367,7 +35385,8 @@ var vsCreateBody = external_exports.strictObject({
   transactionSelection: shape5.transactionSelection,
   idleShutdownMinutes: shape5.idleShutdownMinutes,
   stateConfig: shape5.stateConfig,
-  webhookTarget: shape5.webhookTarget
+  webhookTarget: shape5.webhookTarget,
+  hooks: shape5.hooks
 });
 var vsUpdateBody = external_exports.strictObject({
   name: vsNameField.optional(),
@@ -35378,11 +35397,12 @@ var vsUpdateBody = external_exports.strictObject({
   idleShutdownMinutes: shape5.idleShutdownMinutes,
   customDomain: shape5.customDomain,
   stateConfig: shape5.stateConfig,
-  webhookTarget: shape5.webhookTarget
+  webhookTarget: shape5.webhookTarget,
+  hooks: shape5.hooks
 });
 
 // ../packages/resource-schemas/src/kinds/virtual-service/index.ts
-var entry11 = defineKind("virtual-service", { 1: v1_default11 });
+var entry11 = { ...defineKind("virtual-service", { 1: v1_default11 }), schemaVersion: "1.11.0" };
 
 // ../packages/resource-schemas/src/kinds/virtual-service-pack/v1.ts
 var pack = d(external_exports.string({ error: "is required (string)" }).min(1, { error: "is required (string)" }), "API Library pack to install (its id, e.g. stripe). Installed once as an independent virtual service.");
@@ -49017,8 +49037,8 @@ async function existingStepVersion(client, live, snapshot, saved) {
     if (row2 && matches(row2)) return { id, snapshot, active: row2["active"] === true };
   }
   const { items } = await get3(client, base6);
-  for (const { id, draft, driver, origin } of items) {
-    if (searched.has(id) || draft || driver !== snapshot["driver"] || origin !== snapshot["origin"]) continue;
+  for (const { id, draft: draft2, driver, origin } of items) {
+    if (searched.has(id) || draft2 || driver !== snapshot["driver"] || origin !== snapshot["origin"]) continue;
     const row2 = await read2(id);
     if (row2 && matches(row2)) return { id, snapshot, active: row2["active"] === true };
   }
@@ -49410,20 +49430,39 @@ var guardPlacement = async (p) => {
 function txBody(tx) {
   const out2 = JSON.parse(JSON.stringify(tx));
   const state = out2["state"];
-  if (isObj4(state)) {
-    for (const c of arr(state["captures"])) {
-      for (const t of arr(c["transforms"])) {
-        const s = t["snippetId"];
-        if (isObj4(s)) {
-          t["snippetId"] = s["snippet"];
-          if (s["revision"] !== void 0) t["snippetRevisionId"] = s["revision"];
-        }
+  const captures = [...isObj4(state) ? arr(state["captures"]) : [], ...arr(out2["cases"]).flatMap((c) => arr(c["captures"]))];
+  for (const c of captures) {
+    for (const t of arr(c["transforms"])) {
+      const s = t["snippetId"];
+      if (isObj4(s)) {
+        t["snippetId"] = s["snippet"];
+        if (s["revision"] !== void 0) t["snippetRevisionId"] = s["revision"];
       }
     }
   }
   return out2;
 }
-var call = (ctx, method, path, body9) => ctx.client.request(method, path, body9 === void 0 ? void 0 : { body: body9 });
+var sameScript = (want, live) => {
+  if (!isObj4(want)) return !live;
+  if (!isObj4(live)) return false;
+  return want["snippetId"] !== void 0 ? want["snippetId"] === live["snippetId"] && want["revisionId"] === live["revisionId"] : !live["snippetId"] && want["source"] === live["source"];
+};
+var sameHooks = (want, live) => {
+  const w = isObj4(want) ? want : {};
+  const l = isObj4(live) ? live : {};
+  return sameScript(w["before"], l["before"]) && sameScript(w["after"], l["after"]);
+};
+var txInSync = (body9, live) => {
+  const { script, ...rest } = body9;
+  return subset(rest, live) && (script === void 0 || sameScript(script, live["script"]));
+};
+var explainSnippet = (e) => {
+  if (e instanceof ApiError && e.code === "snippet_revision_not_found") {
+    throw new ApiError(`${e.message}: a script snippet link only works in the workspace that owns the snippet; use a snippet of this workspace or an inline { source }`, e.status, e.code);
+  }
+  throw e;
+};
+var call = (ctx, method, path, body9) => ctx.client.request(method, path, body9 === void 0 ? void 0 : { body: body9 }).catch(explainSnippet);
 var tolerate404 = async (p) => {
   try {
     await p;
@@ -49461,7 +49500,7 @@ async function syncTree(ctx, vs2, declared, prev, dry) {
         if (!l) ids[str4(t["name"])] = (await write("POST", `${VS}/services/${serviceId}/transactions`, body9))?.id ?? `<new:${str4(t["name"])}>`;
         else {
           ids[str4(t["name"])] = str4(l["id"]);
-          if (!subset(body9, l)) await write("PATCH", `${VS}/transactions/${str4(l["id"])}`, body9);
+          if (!txInSync(body9, l)) await write("PATCH", `${VS}/transactions/${str4(l["id"])}`, body9);
         }
       }
       for (const l of live) if (!(str4(l["name"]) in ids) && (owned === "all" || owned.includes(str4(l["id"])))) await write("DELETE", `${VS}/transactions/${str4(l["id"])}`);
@@ -49580,6 +49619,7 @@ function patchBody(want, live) {
   for (const k of ["name", "noMatch", "thinkScalePercent", "transactionSelection", "idleShutdownMinutes", "stateConfig", "webhookTarget", "customDomain"]) {
     if (want[k] !== void 0 && !subset(want[k], live[k])) out2[k] = want[k];
   }
+  if (want["hooks"] !== void 0 && !sameHooks(want["hooks"], live["hooks"])) out2["hooks"] = want["hooks"];
   const p = want["placement"];
   if (isObj4(p) && p["privateDatacenterId"] !== live["placement"]?.["privateDatacenterId"]) out2["placement"] = p;
   return out2;
@@ -49589,7 +49629,7 @@ var createBody = (want, workspaceId, serviceId) => ({
   serviceId,
   name: want["name"],
   placement: want["placement"],
-  ...Object.fromEntries(["noMatch", "thinkScalePercent", "transactionSelection", "idleShutdownMinutes", "stateConfig", "webhookTarget"].filter((k) => want[k] !== void 0 && want[k] !== null).map((k) => [k, want[k]]))
+  ...Object.fromEntries(["noMatch", "thinkScalePercent", "transactionSelection", "idleShutdownMinutes", "stateConfig", "webhookTarget", "hooks"].filter((k) => want[k] !== void 0 && want[k] !== null).map((k) => [k, want[k]]))
 });
 var defaultState = (sc) => !isObj4(sc) || !sc["sessionKey"] && (sc["sessionIdleTtlSeconds"] === void 0 || sc["sessionIdleTtlSeconds"] === 1800) && !arr(sc["variables"]).length;
 var virtualServiceHandler = {
@@ -49611,12 +49651,13 @@ var virtualServiceHandler = {
   async desired(ctx, item2, want) {
     const live = item2.live;
     const out2 = { ...want };
-    const detail = want["stateConfig"] !== void 0 ? (await call(ctx, "GET", `${VS}/${live.id}`)).data : live;
+    const detail = want["stateConfig"] !== void 0 || want["hooks"] !== void 0 ? (await call(ctx, "GET", `${VS}/${live.id}`)).data : live;
     const same = (k, l) => want[k] === void 0 || subset(want[k], l);
     if (same("noMatch", live["noMatch"] ?? { policy: "reject" })) delete out2["noMatch"];
     if (same("transactionSelection", live["transactionSelection"] ?? { mode: "all" })) delete out2["transactionSelection"];
     if (same("webhookTarget", live["webhookTarget"])) delete out2["webhookTarget"];
     if (same("customDomain", live["customDomain"])) delete out2["customDomain"];
+    if (want["hooks"] !== void 0 && sameHooks(want["hooks"], detail["hooks"])) delete out2["hooks"];
     if (want["stateConfig"] === null ? defaultState(detail["stateConfig"]) : same("stateConfig", detail["stateConfig"])) delete out2["stateConfig"];
     const w = withOwnedClears(want, item2.entry?.state);
     const tree = await syncTree(ctx, { id: live.id, serviceId: live.serviceId, workspaceId: str4(live["workspaceId"]) }, w, item2.entry?.state, true);
@@ -52378,10 +52419,17 @@ var testsFiles = [
 var VS2 = "/v1/virtual-services/{id}";
 var SERVER_OWNED = ["serviceId", "createdAt", "updatedAt", "virtualServiceIds"];
 var CALLER = { query: "caller", default: "~everyone" };
+var SNIPPETS = "/v1/workspaces/{workspace}/vs-script-snippets";
+function draft(tx) {
+  const out2 = Object.fromEntries(Object.entries(tx).filter(([k]) => !SERVER_OWNED.includes(k)));
+  const script = out2["script"];
+  if (script) out2["script"] = script.snippetId ? { snippetId: script.snippetId, revisionId: script.revisionId } : { source: script.source };
+  return out2;
+}
 var tryAction = {
   method: "POST",
   path: (f) => f["live"] ? `${VS2}/try` : `${VS2}/sandbox`,
-  flags: { request: { type: "json" }, live: { type: "boolean" }, caller: {}, state: { type: "json" }, transactions: { type: "json" } },
+  flags: { request: { type: "json" }, live: { type: "boolean" }, caller: {}, state: { type: "json" }, transactions: { type: "json" }, hooks: { type: "json" } },
   async body(flags, { id, client }) {
     const request = flagNeed(flags, "request");
     if (flags["live"]) {
@@ -52402,7 +52450,8 @@ var tryAction = {
       request,
       state: full,
       ...flags["caller"] ? { caller: flags["caller"] } : {},
-      ...drafts ? { transactions: drafts.map((t) => Object.fromEntries(Object.entries(t).filter(([k]) => !SERVER_OWNED.includes(k)))) } : {}
+      ...drafts ? { transactions: drafts.map(draft) } : {},
+      ...flags["hooks"] ? { hooks: flagJson(flags, "hooks") } : {}
     };
   }
 };
@@ -52434,6 +52483,19 @@ var vs = [
       backup: { method: "POST", path: `${VS2}/state/backups`, flags: { label: { body: "label" } } },
       "restore-backup": { method: "POST", path: `${VS2}/state/backups/{backup}/restore`, args: ["backup"], destructive: true },
       "remove-backup": { method: "DELETE", path: `${VS2}/state/backups/{backup}`, args: ["backup"], destructive: true }
+    }
+  }),
+  defineResource({
+    kind: "vs-script-snippet",
+    plural: "vs-script-snippets",
+    aliases: ["script-snippet"],
+    columns: ["name", "id"],
+    routes: { list: SNIPPETS, get: `${SNIPPETS}/{id}`, create: SNIPPETS, update: `${SNIPPETS}/{id}`, delete: `${SNIPPETS}/{id}` },
+    rawRef: true,
+    actions: {
+      list: { method: "GET", path: SNIPPETS, noRef: true },
+      create: { method: "POST", path: SNIPPETS, noRef: true, flags: { name: { body: "name" }, description: { body: "description" }, script: { body: "source" } }, help: "--script takes the JavaScript source" },
+      update: { method: "PATCH", path: `${SNIPPETS}/{id}`, flags: { name: { body: "name" }, description: { body: "description" }, script: { body: "source" } }, help: "--script takes the JavaScript source" }
     }
   }),
   defineResource({
