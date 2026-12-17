@@ -63377,11 +63377,11 @@ pp$7.checkLValInnerPattern = function(expr, bindingType, checkClashes) {
       this.checkLValPattern(expr, bindingType, checkClashes);
   }
 };
-var TokContext = function TokContext2(token, isExpr, preserveSpace, override, generator) {
+var TokContext = function TokContext2(token, isExpr, preserveSpace, override2, generator) {
   this.token = token;
   this.isExpr = !!isExpr;
   this.preserveSpace = !!preserveSpace;
-  this.override = override;
+  this.override = override2;
   this.generator = !!generator;
 };
 var types2 = {
@@ -85169,7 +85169,10 @@ var KIND_META = [
       { path: "transactions[].state.captures[].transforms[].snippetId", ...SNIPPET },
       { path: "groups[].transactions[].state.captures[].transforms[].snippetId", ...SNIPPET },
       { path: "transactions[].cases[].captures[].transforms[].snippetId", ...SNIPPET },
-      { path: "groups[].transactions[].cases[].captures[].transforms[].snippetId", ...SNIPPET }
+      { path: "groups[].transactions[].cases[].captures[].transforms[].snippetId", ...SNIPPET },
+      // TASK-1984 — per-service transaction overrides carry the same capture snippets (plus script refs in their own shape)
+      { path: "overrides[].responses.captures[].transforms[].snippetId", ...SNIPPET },
+      { path: "overrides[].responses.cases[].captures[].transforms[].snippetId", ...SNIPPET }
     ]
   }),
   m("virtual-service-pack", "virtual-service-packs", {
@@ -86618,6 +86621,37 @@ var transaction = external_exports.looseObject({
   thenOps: unk3("Counter operations after a response."),
   script: d(scriptRef.nullable().optional(), "Custom script run after the branch is picked: { source } or { snippetId, revisionId }. null removes it.")
 });
+var overrideMatch = external_exports.looseObject({
+  request: d(external_exports.looseObject({}).nullable().optional(), "Request matcher: { method, url: { kind, value }, query, headers, cookies, body }. Absent or null matches every request."),
+  conditions: d(external_exports.unknown().nullable().optional(), "Match conditions (the transaction `state.conditions`); null clears them."),
+  scenario: d(external_exports.unknown().nullable().optional(), "Scenario step gate (the transaction `state.scenario`); null clears it.")
+});
+var overrideResponses = external_exports.looseObject({
+  response: d(external_exports.looseObject({}), "Response: { mode, status, headers, bodyTemplate, passthrough, webhooks }. Required."),
+  cases: d(external_exports.unknown().nullable().optional(), "If / else-if response branches; null or absent clears them."),
+  thenOps: d(external_exports.unknown().nullable().optional(), "Counter operations after a response; null or absent clears them."),
+  captures: d(external_exports.array(capture).nullable().optional(), "State captures (`state.captures`); null or absent clears them."),
+  sequence: d(external_exports.unknown().nullable().optional(), "Response sequence (`state.sequence`); null or absent clears it.")
+});
+var overrideDelay = external_exports.looseObject({
+  latency: d(external_exports.unknown().nullable().optional(), "Latency model; null or absent clears it."),
+  faults: d(external_exports.unknown().nullable().optional(), "Fault injection; null or absent clears it.")
+});
+var overrideScript = external_exports.looseObject({
+  script: d(scriptRef.nullable().optional(), "Custom script: { source } or { snippetId, revisionId }; null or absent removes the script for this service.")
+});
+var overrideSettings = external_exports.looseObject({
+  priority: d(external_exports.number().int({ error: "must be an integer" }).min(0, { error: "must be at least 0" }).max(1e6, { error: "must be at most 1000000" }), "Match priority (0-1000000; lower wins). Required."),
+  enabled: d(external_exports.boolean(), "Whether the transaction serves for this virtual service. Required.")
+});
+var override = external_exports.looseObject({
+  transaction: nameStr("Transaction name. Its key within the file: unique across `transactions` and every group.", 200),
+  match: d(overrideMatch.optional(), "Match section override: request matcher, conditions, scenario."),
+  responses: d(overrideResponses.optional(), "Responses section override: response (required), branches, then-ops, captures, sequence."),
+  delay: d(overrideDelay.optional(), "Delay and faults section override."),
+  script: d(overrideScript.optional(), "Script section override."),
+  settings: d(overrideSettings.optional(), "Settings section override: priority and enabled (both required).")
+});
 var group3 = external_exports.looseObject({
   name: nameStr("Group name (max 200). Its key within the file.", 200),
   description: d(external_exports.string().max(2e3).optional(), "What the group holds (max 2000).", { maxLength: 2e3 }),
@@ -86646,6 +86680,7 @@ var shape5 = {
   customCert: d(customCert.optional(), "Custom TLS certificate from secrets (applied through its own route after the service exists)."),
   groups: d(external_exports.array(group3).optional(), "Reusable transaction groups, a keyed set by name."),
   transactions: d(external_exports.array(transaction).optional(), "Transactions of the service's home group (auto-provisioned), a keyed set by name."),
+  overrides: d(external_exports.array(override).optional(), "Per-transaction section overrides for this virtual service, by transaction name. Omit the key to leave server overrides unchanged; [] removes all; otherwise this list is the complete set for this service.", since(12)),
   composition: d(external_exports.array(member2).optional(), "Ordered composition: groups and transactions of this file, by name. Omit to keep the default (the home group)."),
   crudResources: d(external_exports.array(crud).optional(), "CRUD resources generated once per path (the platform generates 7 transactions)."),
   import: d(
@@ -86672,6 +86707,10 @@ var schema6 = strict(shape5).check((ctx) => {
   const tx = [...v.transactions ?? [], ...groups.flatMap((g) => g.transactions ?? [])].map((t) => t.name);
   dupe(groups.map((g) => g.name), "group");
   dupe(tx, "transaction");
+  dupe((v.overrides ?? []).map((o) => o.transaction), "override");
+  for (const o of v.overrides ?? []) {
+    if (!tx.includes(o.transaction)) ctx.issues.push({ code: "custom", message: `overrides refers to unknown transaction '${o.transaction}'`, input: ctx.value, path: [] });
+  }
   for (const m2 of v.composition ?? []) {
     if (m2.group !== void 0 && !groups.some((g) => g.name === m2.group)) ctx.issues.push({ code: "custom", message: `composition refers to unknown group '${m2.group}'`, input: ctx.value, path: [] });
     if (m2.transaction !== void 0 && !tx.includes(m2.transaction)) ctx.issues.push({ code: "custom", message: `composition refers to unknown transaction '${m2.transaction}'`, input: ctx.value, path: [] });
@@ -86688,6 +86727,11 @@ var v111 = {
       groups: [{ name: "auth", transactions: [{ name: "login", request: { method: "POST", url: { kind: "equals", value: "/login" } }, response: { mode: "mock", status: 204 } }] }],
       composition: [{ group: "auth" }, { transaction: "list-pets" }],
       deploy: true
+    },
+    {
+      ...example3,
+      transactions: [{ name: "list-pets", request: { method: "GET", url: { kind: "equals", value: "/pets" } }, response: { mode: "mock", status: 200, bodyTemplate: "[]" } }],
+      overrides: [{ transaction: "list-pets", responses: { response: { mode: "mock", status: 403, bodyTemplate: '{"error":"forbidden"}' } }, settings: { priority: 5, enabled: true } }]
     }
   ],
   snippets: [{ label: "virtual service", description: "A virtual service on a shared datacenter", body: example3 }]
@@ -86720,7 +86764,7 @@ var vsUpdateBody = external_exports.strictObject({
 });
 
 // ../packages/resource-schemas/src/kinds/virtual-service/index.ts
-var entry11 = { ...defineKind("virtual-service", { 1: v1_default11 }), schemaVersion: "1.11.0" };
+var entry11 = { ...defineKind("virtual-service", { 1: v1_default11 }), schemaVersion: "1.13.0" };
 
 // ../packages/resource-schemas/src/kinds/virtual-service-pack/v1.ts
 var pack = d(external_exports.string({ error: "is required (string)" }).min(1, { error: "is required (string)" }), "API Library pack to install (its id, e.g. stripe). Installed once as an independent virtual service.");
@@ -89823,20 +89867,140 @@ var guardPlacement = async (p) => {
     throw e;
   }
 };
-function txBody(tx) {
+async function currentSnippetRevision(ctx, workspaceId, snippetId) {
+  try {
+    const r = await ctx.client.request(
+      "GET",
+      `/v1/workspaces/${encodeURIComponent(workspaceId)}/dataset-transform-snippets/${encodeURIComponent(snippetId)}`
+    );
+    return r.data.currentRevision?.id;
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 404) return void 0;
+    throw e;
+  }
+}
+async function cachedSnippetRevision(ctx, workspaceId, snippetId, cache) {
+  const key = `${workspaceId}\0${snippetId}`;
+  if (!cache.has(key)) cache.set(key, await currentSnippetRevision(ctx, workspaceId, snippetId));
+  return cache.get(key);
+}
+async function flattenTransforms(ctx, workspaceId, capture2, cache) {
+  if (!isObj5(capture2)) return;
+  for (const t of arr(capture2["transforms"])) {
+    if (!isObj5(t)) continue;
+    const s = t["snippetId"];
+    if (isObj5(s)) {
+      t["snippetId"] = s["snippet"];
+      if (s["revision"] !== void 0) t["snippetRevisionId"] = s["revision"];
+    }
+    const id2 = t["snippetId"];
+    if (typeof id2 === "string" && id2 !== "" && !id2.startsWith("<") && t["snippetRevisionId"] === void 0) {
+      const revision3 = await cachedSnippetRevision(ctx, workspaceId, id2, cache);
+      if (revision3) t["snippetRevisionId"] = revision3;
+    }
+  }
+}
+async function txBody(ctx, workspaceId, tx) {
   const out2 = JSON.parse(JSON.stringify(tx));
   const state = out2["state"];
-  const captures = [...isObj5(state) ? arr(state["captures"]) : [], ...arr(out2["cases"]).flatMap((c) => arr(c["captures"]))];
-  for (const c of captures) {
-    for (const t of arr(c["transforms"])) {
-      const s = t["snippetId"];
-      if (isObj5(s)) {
-        t["snippetId"] = s["snippet"];
-        if (s["revision"] !== void 0) t["snippetRevisionId"] = s["revision"];
+  const captures = [
+    ...isObj5(state) ? arr(state["captures"]) : [],
+    ...arr(out2["cases"]).flatMap((c) => isObj5(c) ? arr(c["captures"]) : [])
+  ];
+  const cache = /* @__PURE__ */ new Map();
+  for (const c of captures) await flattenTransforms(ctx, workspaceId, c, cache);
+  return out2;
+}
+var OVERRIDE_SECTIONS = ["match", "responses", "delay", "script", "settings"];
+async function overrideSections(ctx, workspaceId, entry25) {
+  const out2 = {};
+  const cache = /* @__PURE__ */ new Map();
+  for (const key of OVERRIDE_SECTIONS) {
+    const value3 = entry25[key];
+    if (value3 === void 0 || value3 === null) continue;
+    if (key === "script") {
+      out2[key] = { script: isObj5(value3) && value3["script"] !== void 0 ? value3["script"] : null };
+    } else if (key === "responses") {
+      const r = JSON.parse(JSON.stringify(value3));
+      for (const c of arr(r["captures"])) await flattenTransforms(ctx, workspaceId, c, cache);
+      for (const c of arr(r["cases"])) {
+        if (!isObj5(c)) continue;
+        for (const cap of arr(c["captures"])) await flattenTransforms(ctx, workspaceId, cap, cache);
       }
+      out2[key] = r;
+    } else {
+      out2[key] = value3;
     }
   }
   return out2;
+}
+function normalizedJson(v) {
+  const drop = (x2) => {
+    if (x2 === null || x2 === void 0) return void 0;
+    if (Array.isArray(x2)) return x2.map((item2) => drop(item2) ?? null);
+    if (isObj5(x2)) {
+      const out2 = {};
+      for (const [k, val2] of Object.entries(x2)) {
+        const n = drop(val2);
+        if (n !== void 0) out2[k] = n;
+      }
+      return out2;
+    }
+    return x2;
+  };
+  return canonical(drop(v) ?? null);
+}
+var sectionProjection = (section, raw) => {
+  const v = isObj5(raw) ? raw : {};
+  switch (section) {
+    case "match":
+      return { request: v["request"] ?? {}, conditions: v["conditions"] ?? null, scenario: v["scenario"] ?? null };
+    case "responses":
+      return { response: v["response"], cases: v["cases"] ?? null, thenOps: v["thenOps"] ?? null, captures: v["captures"] ?? null, sequence: v["sequence"] ?? null };
+    case "delay":
+      return { latency: v["latency"] ?? null, faults: v["faults"] ?? null };
+    default:
+      return v;
+  }
+};
+var effectiveProjection = (section, effective) => {
+  const state = isObj5(effective["state"]) ? effective["state"] : {};
+  switch (section) {
+    case "match":
+      return { request: effective["request"] ?? {}, conditions: state["conditions"] ?? null, scenario: state["scenario"] ?? null };
+    case "responses":
+      return { response: effective["response"], cases: effective["cases"] ?? null, thenOps: effective["thenOps"] ?? null, captures: state["captures"] ?? null, sequence: state["sequence"] ?? null };
+    case "delay":
+      return { latency: effective["latency"] ?? null, faults: effective["faults"] ?? null };
+    default:
+      return {};
+  }
+};
+function sectionsMatch(desired, effective, overridden) {
+  const keys = OVERRIDE_SECTIONS.filter((s) => desired[s] !== void 0);
+  if (keys.length !== overridden.length || keys.some((s) => !overridden.includes(s))) return false;
+  for (const key of keys) {
+    const raw = desired[key];
+    if (key === "script") {
+      if (!sameScript(isObj5(raw) ? raw["script"] ?? null : null, effective["script"] ?? null)) return false;
+    } else if (key === "settings") {
+      const w = isObj5(raw) ? raw : {};
+      if (w["priority"] !== effective["priority"] || w["enabled"] !== effective["enabled"]) return false;
+    } else if (normalizedJson(sectionProjection(key, raw)) !== normalizedJson(effectiveProjection(key, effective))) {
+      return false;
+    }
+  }
+  return true;
+}
+var isNotServed = (e) => e instanceof ApiError && e.status === 404 && e.code === "VS_TRANSACTION_NOT_SERVED";
+function overrideFailure(e, what) {
+  if (e instanceof ApiError && e.code === "VS_RUNTIME_UPGRADE_REQUIRED") {
+    throw new ApiError(`${e.message}: redeploy the virtual service, then re-run apply (${what})`, e.status, e.code, e.body);
+  }
+  if (e instanceof ApiError && e.code === "VS_TRANSACTION_NOT_SERVED") {
+    throw new ApiError(`${e.message}: add the transaction to this virtual service's composition (${what})`, e.status, e.code, e.body);
+  }
+  throw e;
 }
 var sameScript = (want, live) => {
   if (!isObj5(want)) return !live;
@@ -89886,12 +90050,163 @@ async function syncTree(ctx, vs2, declared, prev, dry) {
   };
   try {
     const txIds = {};
+    let liveComposition;
+    const composition = async () => {
+      if (!liveComposition) {
+        const data3 = (await call(ctx, "GET", `${VS}/${vs2.id}/composition`)).data;
+        liveComposition = {
+          members: arr(data3.members),
+          overrides: arr(data3.overrides),
+          resolvedTransactions: arr(data3.resolvedTransactions),
+          disabledByOverride: arr(data3.disabledByOverride),
+          ...typeof data3.derivedFromLegacySelection === "boolean" ? { derivedFromLegacySelection: data3.derivedFromLegacySelection } : {}
+        };
+      }
+      return liveComposition;
+    };
+    const declaredOverrides = Array.isArray(want["overrides"]) ? await Promise.all(arr(want["overrides"]).filter((e) => isObj5(e)).map(async (e) => ({ name: str4(e["transaction"]), sections: await overrideSections(ctx, vs2.workspaceId, e) }))) : void 0;
+    const keptOverrideIds = /* @__PURE__ */ new Map();
+    const overrideDeletes = [];
+    if (declaredOverrides) {
+      const comp = await composition();
+      const liveOverrides = comp.overrides.filter((o) => isObj5(o));
+      const desiredByName = new Map(declaredOverrides.map((d2) => [d2.name, d2]));
+      if (liveOverrides.length) {
+        const txNameById = /* @__PURE__ */ new Map();
+        const txServiceIdById = /* @__PURE__ */ new Map();
+        const rememberTx = (t) => {
+          if (typeof t["id"] !== "string") return;
+          if (typeof t["name"] === "string") txNameById.set(t["id"], t["name"]);
+          if (typeof t["serviceId"] === "string") txServiceIdById.set(t["id"], t["serviceId"]);
+        };
+        for (const t of [...comp.resolvedTransactions, ...comp.disabledByOverride]) if (isObj5(t)) rememberTx(t);
+        let homeRows = [];
+        const serviceIds = /* @__PURE__ */ new Set([vs2.serviceId]);
+        for (const m2 of comp.members) if (isObj5(m2) && m2["type"] === "group" && typeof m2["groupId"] === "string") serviceIds.add(m2["groupId"]);
+        for (const sid of serviceIds) {
+          if (sid.startsWith("<new")) continue;
+          const list6 = arr((await call(ctx, "GET", `${VS}/services/${sid}/transactions`)).data.transactions);
+          if (sid === vs2.serviceId) homeRows = list6;
+          for (const t of list6) if (isObj5(t)) rememberTx(t);
+        }
+        const homeById = new Map(homeRows.filter(isObj5).map((t) => [str4(t["id"]), t]));
+        const selectionMatches = (sel, txId, tags2) => {
+          const s = isObj5(sel) ? sel : {};
+          const mode2 = typeof s["mode"] === "string" ? s["mode"] : "all";
+          if (mode2 === "all") return true;
+          if (mode2 === "ids") return arr(s["ids"]).some((id2) => String(id2) === txId);
+          if (mode2 === "tags") {
+            const wanted = new Set(arr(s["tags"]).map(String));
+            return arr(tags2).some((tag2) => wanted.has(String(tag2)));
+          }
+          return false;
+        };
+        const targetSelection = isObj5(want["transactionSelection"]) ? want["transactionSelection"] : isObj5(vs2.transactionSelection) ? vs2.transactionSelection : { mode: "all" };
+        const declaredTagsByName = /* @__PURE__ */ new Map();
+        const rememberDeclared = (list6) => {
+          for (const t of arr(list6)) if (isObj5(t) && typeof t["name"] === "string" && t["tags"] !== void 0) declaredTagsByName.set(t["name"], t["tags"]);
+        };
+        rememberDeclared(want["transactions"]);
+        for (const g of arr(want["groups"])) if (isObj5(g)) rememberDeclared(g["transactions"]);
+        const resolvedIds = new Set(comp.resolvedTransactions.filter(isObj5).map((t) => str4(t["id"])).filter(Boolean));
+        const legacyKeys = (sel) => {
+          const mode2 = isObj5(sel) && typeof sel["mode"] === "string" ? sel["mode"] : "all";
+          if (mode2 === "all") return `group:${vs2.serviceId}`;
+          return homeRows.filter((t) => isObj5(t)).filter((t) => t["enabled"] !== false || resolvedIds.has(str4(t["id"]))).filter((t) => selectionMatches(sel, str4(t["id"]), t["tags"])).map((t) => `transaction:${str4(t["id"])}`).sort().join(",");
+        };
+        const memberKeys = comp.members.filter(isObj5).map((m2) => m2["type"] === "group" ? `group:${str4(m2["groupId"])}` : `transaction:${str4(m2["transactionId"])}`).sort().join(",");
+        const liveSelection = isObj5(vs2.transactionSelection) ? vs2.transactionSelection : void 0;
+        const looksLegacy = typeof comp.derivedFromLegacySelection === "boolean" ? comp.derivedFromLegacySelection : legacyKeys(targetSelection) === memberKeys || legacyKeys(liveSelection) === memberKeys;
+        const declaredComposition = Array.isArray(want["composition"]) ? arr(want["composition"]).filter(isObj5) : void 0;
+        const targetTxNames = /* @__PURE__ */ new Set();
+        const targetGroupIds = /* @__PURE__ */ new Set();
+        if (declaredComposition) {
+          for (const m2 of declaredComposition) {
+            if (typeof m2["transaction"] === "string") targetTxNames.add(m2["transaction"]);
+          }
+          const groupNames = new Set(declaredComposition.filter((m2) => typeof m2["group"] === "string").map((m2) => String(m2["group"])));
+          if (groupNames.size) {
+            const data3 = (await call(ctx, "GET", `${VS}/groups?workspaceId=${encodeURIComponent(vs2.workspaceId)}`)).data;
+            for (const g of arr(data3.groups)) if (isObj5(g) && typeof g["id"] === "string" && typeof g["name"] === "string" && groupNames.has(g["name"])) targetGroupIds.add(g["id"]);
+          }
+          const declaredCrud = new Set(arr(want["crudResources"]).filter(isObj5).map((c) => str4(c["path"])).filter(Boolean));
+          if (declaredCrud.size && isObj5(prev?.["crud"])) {
+            for (const [p, v] of Object.entries(prev["crud"])) if (declaredCrud.has(p) && isObj5(v) && typeof v["groupId"] === "string") targetGroupIds.add(v["groupId"]);
+          }
+        }
+        const servedIds = /* @__PURE__ */ new Set();
+        const servedGroups = /* @__PURE__ */ new Set();
+        for (const m2 of comp.members) {
+          if (!isObj5(m2)) continue;
+          if (m2["type"] === "transaction" && typeof m2["transactionId"] === "string") servedIds.add(m2["transactionId"]);
+          if (m2["type"] === "group" && typeof m2["groupId"] === "string") servedGroups.add(m2["groupId"]);
+        }
+        const isServed = (txId) => {
+          if (declaredComposition) {
+            const name7 = txNameById.get(txId);
+            if (name7 !== void 0 && targetTxNames.has(name7)) return true;
+            const sid = txServiceIdById.get(txId);
+            return sid !== void 0 && targetGroupIds.has(sid);
+          }
+          if (looksLegacy) {
+            const row2 = homeById.get(txId);
+            if (!row2) return false;
+            const name7 = txNameById.get(txId) ?? str4(row2["name"]);
+            const tags2 = declaredTagsByName.has(name7) ? declaredTagsByName.get(name7) : row2["tags"];
+            return selectionMatches(targetSelection, txId, tags2);
+          }
+          return servedIds.has(txId) || servedGroups.has(txServiceIdById.get(txId) ?? "");
+        };
+        for (const o of liveOverrides) {
+          const txId = str4(o["transactionId"]);
+          let name7 = txNameById.get(txId);
+          if (name7 === void 0 || !txServiceIdById.has(txId)) {
+            const detail = await call(ctx, "GET", `${VS}/transactions/${txId}`).then((r) => r.data, (e) => e instanceof ApiError && e.status === 404 ? void 0 : Promise.reject(e));
+            if (isObj5(detail)) {
+              rememberTx(detail);
+              if (typeof detail["name"] === "string") name7 = detail["name"];
+            }
+          }
+          const desired = name7 === void 0 ? void 0 : desiredByName.get(name7);
+          if (!desired || Object.keys(desired.sections).length === 0) {
+            overrideDeletes.push(txId);
+            continue;
+          }
+          const liveSections = arr(o["sections"]).map(String).sort();
+          const desiredSections = OVERRIDE_SECTIONS.filter((s) => desired.sections[s] !== void 0).sort();
+          if (liveSections.join(",") !== desiredSections.join(",")) {
+            if (isServed(txId)) overrideDeletes.push(txId);
+            continue;
+          }
+          let view;
+          try {
+            view = (await call(ctx, "GET", `${VS}/${vs2.id}/transactions/${txId}/override`)).data;
+          } catch (e) {
+            if (!isNotServed(e)) throw e;
+            keptOverrideIds.set(name7, txId);
+            continue;
+          }
+          const effective = isObj5(view) && isObj5(view["effective"]) ? view["effective"] : {};
+          const overridden = isObj5(view) ? arr(view["overridden"]).map(String) : [];
+          if (sectionsMatch(desired.sections, effective, overridden)) keptOverrideIds.set(name7, txId);
+          else if (isServed(txId)) overrideDeletes.push(txId);
+        }
+      }
+    }
+    for (const txId of overrideDeletes) {
+      try {
+        await write("DELETE", `${VS}/${vs2.id}/transactions/${txId}/override`);
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 404) continue;
+        overrideFailure(e, "removing the transaction override");
+      }
+    }
     const syncTx = async (serviceId, declared2, owned) => {
       const live = serviceId.startsWith("<new") ? [] : (await call(ctx, "GET", `${VS}/services/${serviceId}/transactions`)).data.transactions;
       const byName2 = new Map(live.map((t) => [str4(t["name"]), t]));
       const ids = {};
       for (const t of declared2) {
-        const body9 = txBody(t);
+        const body9 = await txBody(ctx, vs2.workspaceId, t);
         const l = byName2.get(str4(t["name"]));
         if (!l) ids[str4(t["name"])] = (await write("POST", `${VS}/services/${serviceId}/transactions`, body9))?.id ?? `<new:${str4(t["name"])}>`;
         else {
@@ -89906,7 +90221,7 @@ async function syncTree(ctx, vs2, declared, prev, dry) {
     if (Array.isArray(want["groups"])) {
       const owned = isObj5(st["groups"]) ? st["groups"] : {};
       const composed = /* @__PURE__ */ new Map();
-      for (const m2 of arr((await call(ctx, "GET", `${VS}/${vs2.id}/composition`)).data.members)) {
+      for (const m2 of (await composition()).members) {
         if (m2["type"] !== "group" || m2["groupId"] === vs2.serviceId) continue;
         const g = await call(ctx, "GET", `${VS}/groups/${str4(m2["groupId"])}`).then((r) => r.data, () => void 0);
         if (g) composed.set(str4(g["name"]), str4(g["id"]));
@@ -89945,8 +90260,21 @@ async function syncTree(ctx, vs2, declared, prev, dry) {
       );
       for (const v of Object.values(isObj5(st["crud"]) ? st["crud"] : {})) members.push({ type: "group", groupId: v.groupId });
       const tuple2 = (m2) => `${str4(m2["type"])}:${str4(m2["groupId"] ?? m2["transactionId"])}`;
-      const live = arr((await call(ctx, "GET", `${VS}/${vs2.id}/composition`)).data.members);
+      const live = (await composition()).members;
       if (members.map((m2) => tuple2(m2)).join(",") !== live.map(tuple2).join(",")) await write("PUT", `${VS}/${vs2.id}/composition`, { members });
+    }
+    if (declaredOverrides) {
+      for (const d2 of declaredOverrides) {
+        if (Object.keys(d2.sections).length === 0) continue;
+        const txId = txIds[d2.name];
+        if (!txId) throw new ConfigError(`overrides refers to unknown transaction '${d2.name}'`);
+        if (keptOverrideIds.get(d2.name) === txId) continue;
+        try {
+          await write("PUT", `${VS}/${vs2.id}/transactions/${txId}/override`, { sections: d2.sections });
+        } catch (e) {
+          overrideFailure(e, `saving the override of transaction '${d2.name}'`);
+        }
+      }
     }
     const imp = want["import"];
     if (isObj5(imp)) {
@@ -90056,8 +90384,8 @@ var virtualServiceHandler = {
     if (want["hooks"] !== void 0 && sameHooks(want["hooks"], detail["hooks"])) delete out2["hooks"];
     if (want["stateConfig"] === null ? defaultState(detail["stateConfig"]) : same3("stateConfig", detail["stateConfig"])) delete out2["stateConfig"];
     const w = withOwnedClears(want, item2.entry?.state);
-    const tree2 = await syncTree(ctx, { id: live.id, serviceId: live.serviceId, workspaceId: str4(live["workspaceId"]) }, w, item2.entry?.state, true);
-    for (const k of ["groups", "transactions", "composition", "crudResources", "import", "customCert"]) {
+    const tree2 = await syncTree(ctx, { id: live.id, serviceId: live.serviceId, workspaceId: str4(live["workspaceId"]), transactionSelection: live["transactionSelection"] }, w, item2.entry?.state, true);
+    for (const k of ["groups", "transactions", "overrides", "composition", "crudResources", "import", "customCert"]) {
       if (!tree2.changed) delete out2[k];
       else if (w[k] !== void 0) out2[k] = w[k];
     }
@@ -90095,7 +90423,7 @@ var virtualServiceHandler = {
   }
 };
 async function finish(ctx, vs2, want, prev, created) {
-  const tree2 = await syncTree(ctx, { id: vs2.id, serviceId: vs2.serviceId, workspaceId: str4(vs2.workspaceId) }, want, prev, false);
+  const tree2 = await syncTree(ctx, { id: vs2.id, serviceId: vs2.serviceId, workspaceId: str4(vs2.workspaceId), transactionSelection: vs2["transactionSelection"] }, want, prev, false);
   if (want["deploy"] === true && (created || !LIVE_STATES.includes(vs2.state))) {
     try {
       await deployAndWait(ctx, vs2.id, str4(want["name"]));
@@ -90362,9 +90690,9 @@ var ScopeResolver = class {
   /** First hit wins: pin (an entity id in the file) > flag > target > file name > defaults > env > the single one (C9.2). */
   pick(field2, file3, flag2, target, dflt, env) {
     const isId = field2 === "workspace" ? isWsId : isPrjId;
-    const override = flag2 ?? target;
+    const override2 = flag2 ?? target;
     if (file3 && isId(file3)) {
-      if (override && override !== file3) throw new ConfigError(`${field2}: the file pins ${file3} but ${flag2 ? `--${field2}` : "the target"} says '${override}'; a pinned id is never overridden`);
+      if (override2 && override2 !== file3) throw new ConfigError(`${field2}: the file pins ${file3} but ${flag2 ? `--${field2}` : "the target"} says '${override2}'; a pinned id is never overridden`);
       return file3;
     }
     return flag2 ?? target ?? file3 ?? dflt ?? env;

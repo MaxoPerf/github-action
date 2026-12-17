@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=https://maxoperf.com/schemas/resources/v1/virtual-service.json
+# Per-virtual-service transaction overrides: the shared transactions stay unchanged for every other service;
+# this service overrides sections of two transactions. Omit `overrides` to leave the server's overrides alone;
+# set `overrides: []` to remove them all.
+version: 1
+kind: virtual-service
+key: orders-mock
+name: Orders mock
+workspace: Payments
+placement:
+  privateDatacenterId: maxoperf://private-datacenter/name:Shared
+transactions:
+  - name: list-orders
+    request: { method: GET, url: { kind: equals, value: /v1/orders } }
+    response: { mode: mock, status: 200, bodyTemplate: '[]' }
+  - name: create-order
+    request: { method: POST, url: { kind: equals, value: /v1/orders } }
+    response: { mode: mock, status: 201, bodyTemplate: '{"id":"o-1"}' }
+overrides:
+  - transaction: list-orders
+    responses:
+      response: { mode: mock, status: 403, bodyTemplate: '{"error":"forbidden"}' }
+    delay:
+      latency: { kind: fixed, ms: 120 }
+  - transaction: create-order
+    match:
+      request: { method: POST, url: { kind: equals, value: /v1/orders/strict } }
+    settings: { priority: 5, enabled: true }

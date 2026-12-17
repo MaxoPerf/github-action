@@ -152,6 +152,7 @@ directory) and adjust the repo-root-relative `file:` / `entrypoint` paths. Files
 | transform-snippet | [`transform-snippet.yml`](resources/transform-snippet.yml) |
 | test | [`test.yml`](resources/test.yml) |
 | virtual-service | [`virtual-service.yml`](resources/virtual-service.yml) |
+| virtual-service (per-service overrides) | [`virtual-service.overrides.yml`](resources/virtual-service.overrides.yml) |
 | virtual-service-pack | [`virtual-service-pack.yml`](resources/virtual-service-pack.yml) |
 | dashboard | [`dashboard.yml`](resources/dashboard.yml) |
 | alert-rule | [`alert-rule.yml`](resources/alert-rule.yml) |
