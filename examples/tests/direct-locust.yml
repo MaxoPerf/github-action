@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://maxoperf.com/schemas/resources/v1/test.json
-# Direct engine run: a Locust file, no Taurus wrapper.
+# Direct engine run: a Locust file, no MiniPerf wrapper.
 version: 1
 key: direct-locust
 name: "Example Locust"

@@ -1,4 +1,4 @@
-# Taurus file for perf-jmeter-taurus-criteria.yml. Both passfail spellings are shown.
+# MiniPerf file for perf-jmeter-miniperf-criteria.yml. Both passfail spellings are shown.
 execution:
   - executor: jmeter
     scenario: api

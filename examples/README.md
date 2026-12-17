@@ -86,7 +86,7 @@ Test kinds and scenarios (each declares an explicit `key:`; the first line is th
 | File | Shows |
 | --- | --- |
 | [`perf-k6.yml`](tests/perf-k6.yml) | Performance test: k6 script plus CSV asset, criteria |
-| [`perf-jmeter-taurus-criteria.yml`](tests/perf-jmeter-taurus-criteria.yml) | JMeter through a Taurus file with `passfail` criteria (object and short form) |
+| [`perf-jmeter-miniperf-criteria.yml`](tests/perf-jmeter-miniperf-criteria.yml) | JMeter through a MiniPerf file with `passfail` criteria (object and short form) |
 | [`direct-locust.yml`](tests/direct-locust.yml) | Direct Locust run |
 | [`direct-jmeter-criteria.yml`](tests/direct-jmeter-criteria.yml) | Direct JMeter run with failure criteria |
 | [`functional-api.yml`](tests/functional-api.yml) | Functional API check; `loadProfile` is still required (the functional minimum) |

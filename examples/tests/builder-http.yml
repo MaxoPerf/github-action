@@ -3,7 +3,7 @@
 version: 1
 key: builder-http
 name: "Example HTTP builder test"
-engineKind: taurus
+engineKind: miniperf
 authoringMode: interactive
 interactiveKind: http
 httpRequests:
