@@ -87631,6 +87631,51 @@ function orAbort(p, signal) {
   });
 }
 var MAX_429_RETRIES = 5;
+async function readThrottleProblem(res, signals) {
+  if (!res.body) return null;
+  const reader = res.body.getReader();
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  for (const signal of signals) {
+    signal?.addEventListener("abort", abort);
+    if (signal?.aborted) abort();
+  }
+  const timer = setTimeout(abort, 1e3);
+  let complete = false;
+  try {
+    const chunks = [];
+    let size = 0;
+    for (; ; ) {
+      const part = await orAbort(reader.read(), controller.signal);
+      if (!part) return null;
+      if (part.done) {
+        complete = true;
+        break;
+      }
+      size += part.value.byteLength;
+      if (size > 65536) return null;
+      chunks.push(part.value);
+    }
+    const bytes2 = new Uint8Array(size);
+    let offset2 = 0;
+    for (const chunk of chunks) {
+      bytes2.set(chunk, offset2);
+      offset2 += chunk.byteLength;
+    }
+    try {
+      return JSON.parse(new TextDecoder().decode(bytes2));
+    } catch {
+      return null;
+    }
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+    for (const signal of signals) signal?.removeEventListener("abort", abort);
+    if (!complete) void reader.cancel().catch(() => {
+    });
+  }
+}
 function lineErrors(details) {
   const rows2 = details?.lineResults;
   if (!Array.isArray(rows2)) return "";
@@ -87682,7 +87727,7 @@ function createClient(o) {
         requestAttempts++;
         res = await fetchImpl(`${o.apiBase}${path}`, {
           method,
-          ...o.singleAttempt && { redirect: "error" },
+          ...(o.singleAttempt || opts.binary) && { redirect: "error" },
           headers: {
             Authorization: `Bearer ${o.apiKey}`,
             "X-Account-Id": o.accountId,
@@ -87699,20 +87744,35 @@ function createClient(o) {
         }
         throw new ApiError(`network error calling ${method} ${path}`, 0);
       }
+      let throttleProblem = void 0;
       if (res.status === 429 && !o.singleAttempt) {
-        if (throttled++ >= MAX_429_RETRIES) throw new ApiError(`${method} ${path}: still rate limited (HTTP 429) after ${MAX_429_RETRIES} retries`, 429);
-        const secs = Number(res.headers.get("retry-after"));
-        await backoff(Math.min(Number.isFinite(secs) && secs > 0 ? secs : 10, 60) * 1e3, 429, opts.signal ?? opts.throttleSignal);
-        continue;
+        if (/^\/v1\/loadrigo(?:\/|\?|$)/.test(path)) {
+          throttleProblem = await readThrottleProblem(res, [opts.signal, opts.throttleSignal]);
+          if (opts.signal?.aborted || opts.throttleSignal?.aborted) throw new ApiError(`${method} ${path}: aborted`, 429);
+        } else if (res.body) {
+          void res.body.cancel().catch(() => {
+          });
+        }
+        const code = problemMessage(res.status, throttleProblem).code;
+        const quota = code === "LOADRIGO_IMAGE_PENDING_LIMIT" || code === "LOADRIGO_DAILY_CAP";
+        if (!quota) {
+          if (throttled++ >= MAX_429_RETRIES) throw new ApiError(`${method} ${path}: still rate limited (HTTP 429) after ${MAX_429_RETRIES} retries`, 429);
+          const secs = Number(res.headers.get("retry-after"));
+          await backoff(Math.min(Number.isFinite(secs) && secs > 0 ? secs : 10, 60) * 1e3, 429, opts.signal ?? opts.throttleSignal);
+          continue;
+        }
       }
       if (res.status >= 500 && !opts.signal?.aborted && transport2++ < retries) {
         await backoff(1e3 * transport2, res.status);
         continue;
       }
-      const text4 = await res.text();
-      let data3 = null;
+      if (res.ok && opts.binary) {
+        return { status: res.status, headers: res.headers, data: Buffer.from(await res.arrayBuffer()) };
+      }
+      const text4 = throttleProblem === void 0 ? await res.text() : "";
+      let data3 = throttleProblem ?? null;
       try {
-        data3 = text4 ? JSON.parse(text4) : null;
+        if (text4) data3 = JSON.parse(text4);
       } catch {
         if (res.headers.get("content-type")?.startsWith("text/csv")) data3 = text4;
       }
@@ -92610,6 +92670,34 @@ function durationMs(v, flag2) {
   if (!m2) throw new ConfigError(`${flag2} expects a duration like 30s, 10m or 1h, got '${v}'`);
   return Number(m2[1]) * { ms: 1, s: 1e3, m: 6e4, h: 36e5 }[m2[2] ?? "s"];
 }
+
+// ../packages/cli/src/commands/loadrigo.ts
+var loadrigo = {
+  name: "loadrigo",
+  usage: "maxoperf loadrigo image <sessionId> <imageId> [--account A]",
+  options: { account: PLACEMENT_OPTIONS["account"] },
+  async run(ctx) {
+    const [action, sessionId, imageId] = ctx.positionals;
+    if (ctx.positionals.length !== 3 || action !== "image" || !sessionId || !imageId || !/^[A-Za-z0-9_-]+$/.test(sessionId) || !/^[A-Za-z0-9_-]+$/.test(imageId)) {
+      throw new ConfigError("usage: maxoperf loadrigo image <sessionId> <imageId> [--account A]");
+    }
+    const o = ctx.engine();
+    const client = createClient({ apiBase: o.apiBase, apiKey: o.apiKey, accountId: o.accountFlag ?? o.accountId, fetchImpl: o.fetchImpl, sleep: o.sleep });
+    try {
+      const r = await client.request("GET", `/v1/loadrigo/sessions/${sessionId}/images/${imageId}`, { binary: true });
+      const contentType2 = r.headers.get("content-type");
+      if (r.status !== 200 || !contentType2 || !["image/png", "image/jpeg", "image/webp"].includes(contentType2) || !r.data.length) {
+        throw new ApiError("Invalid image response", r.status);
+      }
+      ctx.out(`${JSON.stringify({ schemaVersion: "1.0.0", contentType: contentType2, base64: r.data.toString("base64") })}
+`);
+      return 0;
+    } catch (e) {
+      if (e instanceof ApiError && e.isConfigError) return ctx.fail(2, e.message);
+      throw e;
+    }
+  }
+};
 
 // ../node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/external.js
 var external_exports2 = {};
@@ -102622,6 +102710,20 @@ var runEvidence = {
   }
 };
 
+// ../packages/cli/src/commands/loadrigo-image-schema.ts
+var loadrigoImageSchema = {
+  $schema: "http://json-schema.org/draft-07/schema#",
+  $id: "https://maxoperf.com/schemas/cli/loadrigo-image/1.0.0.json",
+  title: "Loadrigo image CLI output",
+  type: "object",
+  required: ["schemaVersion", "contentType", "base64"],
+  properties: {
+    schemaVersion: { const: "1.0.0" },
+    contentType: { enum: ["image/png", "image/jpeg", "image/webp"] },
+    base64: { type: "string", minLength: 1, pattern: "^(?:[A-Za-z0-9+/][A-Za-z0-9+/][A-Za-z0-9+/][A-Za-z0-9+/])*(?:[A-Za-z0-9+/][A-Za-z0-9+/]==|[A-Za-z0-9+/][A-Za-z0-9+/][A-Za-z0-9+/]=)?(?![\\s\\S])" }
+  }
+};
+
 // ../packages/cli/src/commands/schema.ts
 var enc = (s) => encodeURIComponent(s);
 async function sync2(ctx) {
@@ -102666,11 +102768,17 @@ ${s.snippet}
 var schema17 = {
   name: "schema",
   needsApi: false,
-  usage: "maxoperf schema [<resource-kind>] [--version N] [--json]   |   maxoperf schema sync [--target X]",
+  usage: "maxoperf schema [<resource-kind>] [--version N] [--json]   |   maxoperf schema sync [--target X]   |   maxoperf schema loadrigo-image --version 1.0.0",
   options: { ...PLACEMENT_OPTIONS, version: { type: "string" } },
   async run(ctx) {
     const arg = ctx.positionals[0];
     if (arg === "sync") return sync2(ctx);
+    if (arg === "loadrigo-image") {
+      if (ctx.str("version") !== void 0 && ctx.str("version") !== "1.0.0") return ctx.fail(2, "no loadrigo-image schema version (published: 1.0.0)");
+      ctx.out(`${JSON.stringify(loadrigoImageSchema, null, 2)}
+`);
+      return 0;
+    }
     const version4 = ctx.str("version") === void 0 ? 1 : Number(ctx.str("version"));
     if (!Number.isInteger(version4) || version4 < 1) return ctx.fail(2, "--version must be a positive integer");
     const kinds2 = arg ? [resolveKind(arg)] : REGISTRY;
@@ -102836,7 +102944,7 @@ var externalRun = {
 };
 
 // ../packages/cli/src/commands/registry.ts
-var COMMANDS2 = [vercel, externalRun, apply, plan, validate, schema17, init, pull, exportCmd, describe, run, ci, compareRun, recordingYaml, exportMiniPerf, importMiniPerf, miniPerf, inspectDependencies, runEvidence, get5, del, library, connectSession, api, upload, download, whoami, docs, skill, ...ACTION_COMMANDS];
+var COMMANDS2 = [loadrigo, vercel, externalRun, apply, plan, validate, schema17, init, pull, exportCmd, describe, run, ci, compareRun, recordingYaml, exportMiniPerf, importMiniPerf, miniPerf, inspectDependencies, runEvidence, get5, del, library, connectSession, api, upload, download, whoami, docs, skill, ...ACTION_COMMANDS];
 var findCommand = (name7, commands = COMMANDS2) => commands.find((c) => c.name === name7 || c.aliases?.includes(name7));
 
 // ../packages/cli/src/cli.ts
