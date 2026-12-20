@@ -58244,6 +58244,9 @@ var CATALOG_IDS = new Set(FAILURE_CRITERION_SUBJECT_CATALOG.map((e) => e.id));
 // ../packages/test-config/src/criteria-label.ts
 var CRITERION_LABEL_ANY = "ANY";
 
+// ../packages/test-config/src/resolve-browser.ts
+var BROWSER_IDS = ["chrome", "edge", "firefox"];
+
 // ../node_modules/.pnpm/js-yaml@4.1.1/node_modules/js-yaml/dist/js-yaml.mjs
 function isNothing(subject) {
   return typeof subject === "undefined" || subject === null;
@@ -87906,7 +87909,10 @@ function createClient(o) {
       if (res.ok && opts.binary) {
         return { status: res.status, headers: res.headers, data: Buffer.from(await res.arrayBuffer()) };
       }
-      const text4 = throttleProblem === void 0 ? await res.text() : "";
+      const text4 = throttleProblem === void 0 ? await res.text().catch((error40) => {
+        if (res.ok || !o.singleAttempt) throw error40;
+        return "";
+      }) : "";
       let data3 = throttleProblem ?? null;
       try {
         if (text4) data3 = JSON.parse(text4);
@@ -89389,6 +89395,67 @@ var flagNeed = (flags2, name7) => {
 };
 
 // ../packages/cli/src/core/resources/browser-ai.ts
+var PRIVATE_SESSIONS = "/v1/ai-steps/browser-sessions";
+var expectedState = { pause: "paused", takeover: "takenOver", resume: "running", click: "takenOver", close: "closed" };
+var availableActions = {
+  running: ["pause", "takeover", "close"],
+  paused: ["resume", "takeover", "close"],
+  takenOver: ["resume", "click", "close"],
+  closed: []
+};
+var natural = (value3) => typeof value3 === "number" && Number.isSafeInteger(value3) && value3 >= 0;
+var invalidInventory = () => new ApiError("Invalid private browser session discovery response.", 0);
+var unconfirmedChange = (flags2, status = 0) => new ApiError(
+  `Browser session change unconfirmed${status ? ` (HTTP ${status})` : ""}. Do not repeat the command. Run maxoperf browser-sessions browser-steps --run-id ${flags2["run-id"]} and check the page before taking another action.`,
+  status
+);
+function browserSession(data3, flags2, change) {
+  const invalid12 = () => change ? unconfirmedChange(flags2) : invalidInventory();
+  if (!isObj4(data3)) throw invalid12();
+  const { id: id2, runId, browser, state, version: version4, leaseExpiresAt, protocols, viewport, actions } = data3;
+  if (typeof id2 !== "string" || !/^ais-[a-f0-9]{16}$/.test(id2) || runId !== flags2["run-id"] || !BROWSER_IDS.some((name7) => name7 === browser) || typeof state !== "string" || !Object.hasOwn(availableActions, state) || !natural(version4) || !natural(leaseExpiresAt) || state !== "closed" && leaseExpiresAt <= Date.now() || !isObj4(protocols) || protocols.playwright !== true || protocols.cdp !== false || protocols.webdriver !== false || !isObj4(viewport) || !natural(viewport.width) || !viewport.width || !natural(viewport.height) || !viewport.height || !Array.isArray(actions) || new Set(actions).size !== actions.length) throw invalid12();
+  if (flags2.x !== void 0 && (Number(flags2.x) >= viewport.width || Number(flags2.y) >= viewport.height)) throw invalid12();
+  const allowed = availableActions[state];
+  if (!actions.every((action) => allowed.includes(action))) throw invalid12();
+  if (change ? id2 !== change.id || state !== change.state || version4 <= Number(flags2["control-version"]) : state === "closed") throw invalid12();
+  return {
+    id: id2,
+    runId,
+    browser,
+    state,
+    version: version4,
+    leaseExpiresAt,
+    actions,
+    protocols: { playwright: protocols.playwright, cdp: protocols.cdp, webdriver: protocols.webdriver },
+    viewport: { width: viewport.width, height: viewport.height }
+  };
+}
+function checkBrowserScope(_payload, flags2) {
+  if (!/^run-[a-f0-9]{10}$/.test(String(flags2["run-id"]))) throw new ConfigError("--run-id must be a run ID");
+  for (const name7 of ["control-version", "x", "y"]) {
+    if (flags2[name7] !== void 0 && !natural(Number(flags2[name7]))) throw new ConfigError(`--${name7} must be a nonnegative safe integer`);
+  }
+}
+var sessionControl = (action) => ({
+  method: "POST",
+  path: PRIVATE_SESSIONS + "/{session}/" + action,
+  noRef: true,
+  args: ["session"],
+  allowData: false,
+  singleAttempt: true,
+  unconfirmed: unconfirmedChange,
+  destructive: action === "close" || action === "click",
+  validatePayload: checkBrowserScope,
+  projectResult: (data3, flags2, vars2) => browserSession(data3, flags2, { id: vars2["session"], state: expectedState[action] }),
+  flags: {
+    "run-id": { body: "runId", required: true },
+    "control-version": { type: "number", body: "version", required: true },
+    ...action === "click" ? {
+      x: { type: "number", body: "x", required: true },
+      y: { type: "number", body: "y", required: true }
+    } : {}
+  }
+});
 var AUTHORIZATION = "/v1/tests/{id}/runtime-ai-authorization";
 var DEPRECATED_SET = "Deprecated: set-runtime-ai-authorization changes nothing. Use revoke-miniperf-runtime to revoke a managed MiniPerf grant.";
 var FLEET = "/v1/fleets/{id}";
@@ -89506,6 +89573,26 @@ var browserAi = [
     routes: {},
     actions: {
       compile: { method: "POST", path: "/v1/ai-steps/compile-sync", noRef: true, flags: COMPILE_FLAGS, body: compileBody },
+      "browser-sessions": {
+        method: "GET",
+        path: PRIVATE_SESSIONS,
+        noRef: true,
+        allowData: false,
+        singleAttempt: true,
+        flags: { "run-id": { required: true, query: "runId" } },
+        validatePayload: checkBrowserScope,
+        projectResult: (data3, flags2) => {
+          if (!isObj4(data3) || !Array.isArray(data3.sessions)) throw invalidInventory();
+          const sessions = data3.sessions.map((item2) => browserSession(item2, flags2));
+          if (new Set(sessions.map((session) => session.id)).size !== sessions.length) throw invalidInventory();
+          return { sessions };
+        }
+      },
+      "browser-pause": sessionControl("pause"),
+      "browser-takeover": sessionControl("takeover"),
+      "browser-resume": sessionControl("resume"),
+      "browser-click": sessionControl("click"),
+      "browser-close": sessionControl("close"),
       "compile-start": { method: "POST", path: "/v1/ai-steps/compile-start", noRef: true, flags: COMPILE_FLAGS, body: compileBody },
       "compile-status": { method: "GET", path: "/v1/ai-steps/sessions/{session}/compiles/{compile}", noRef: true, args: ["session", "compile"] }
     }
@@ -101666,9 +101753,12 @@ ${help}` : ""),
         }
       } else {
         try {
-          data3 = (await c.client.request(def.method, path, { body: def.method === "GET" ? void 0 : payload })).data;
+          const client = def.singleAttempt ? createClient({ ...c.o, accountId: c.hctx.accountId, singleAttempt: true }) : c.client;
+          data3 = (await client.request(def.method, path, { body: def.method === "GET" ? void 0 : payload })).data;
           if (def.cursor && !ctx.values["cursor"]) data3 = await followCursor(c.client, path, data3);
         } catch (e) {
+          const status = e instanceof ApiError ? e.status : 0;
+          if (def.unconfirmed && (status < 400 || status >= 500)) throw def.unconfirmed(flags2, status);
           if (e instanceof ApiError && e.status === 404 && e.code === "NOT_FOUND") return ctx.fail(2, `${def.method} ${path}: not found (${e.message})`);
           if (e instanceof ApiError && e.status === 404) throw new ApiError(`${def.method} ${path}: HTTP 404 \u2014 not found, or this MaxoPerf server has no such route (server too old?)`, 404);
           if (e instanceof ApiError && e.isConfigError) return ctx.fail(2, e.message);
@@ -101677,6 +101767,7 @@ ${help}` : ""),
       }
       if (def.method === "GET" && data3 && typeof data3 === "object" && data3["truncated"]) throw new ApiError(`GET ${path}: the response was truncated by the server; refusing to treat a partial list as complete`, 0);
       def.validateResult?.(data3, flags2);
+      if (def.projectResult) data3 = def.projectResult(data3, flags2, vars2);
       const shown = data3 && typeof data3 === "object" && !Array.isArray(data3) && !def.secret ? omit2(data3, row2.sensitive ?? []) : data3;
       const doc = { schemaVersion: OUTPUT_SCHEMA_VERSION, command: verb, exitCode, kind: row2.kind, result: shown ?? null };
       const output = ctx.flag("json") ? JSON.stringify(doc, null, 2) : shown === void 0 || shown === null && !def.showNull ? `${verb} ${row2.kind} ok` : typeof shown === "string" ? shown.trimEnd() : JSON.stringify(shown, null, 2);
