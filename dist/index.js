@@ -68285,17 +68285,17 @@ function transportBrowserVus(rows2, browserVus, limits) {
   const browserOffset = rows2.length + 1;
   const sink = browserOffset + browserVus.length;
   const edges = Array.from({ length: sink + 1 }, () => []);
-  function add(from, to, amount) {
-    const edge = { to, amount, reverse: edges[to].length };
+  function add(from, to, amount2) {
+    const edge = { to, amount: amount2, reverse: edges[to].length };
     edges[to].push({ to: from, amount: 0, reverse: edges[from].length });
     edges[from].push(edge);
     return edge;
   }
   const cells = rows2.map((row2, index) => {
     add(0, index + 1, row2.virtualUsers);
-    return limits[index].map((amount, browser) => add(index + 1, browserOffset + browser, amount));
+    return limits[index].map((amount2, browser) => add(index + 1, browserOffset + browser, amount2));
   });
-  for (const [index, amount] of browserVus.entries()) add(browserOffset + index, sink, amount);
+  for (const [index, amount2] of browserVus.entries()) add(browserOffset + index, sink, amount2);
   let outstanding = browserVus.reduce((sum, count4) => sum + count4, 0);
   while (outstanding > 0) {
     const incoming = Array(sink + 1).fill(void 0);
@@ -71153,12 +71153,12 @@ function restoreSequences(model, scenarios) {
       if (!first) continue;
       const compiled = [];
       const valid = children2.every((child, index) => {
-        const member3 = groups.get(String(child["id"]));
+        const member4 = groups.get(String(child["id"]));
         const ai2 = child["ai"];
-        if (!member3 || member3.index !== index || member3.parent !== group4.parent || member3.count !== group4.count || member3.intent !== group4.intent || child["id"] !== (index === 0 && !member3.child ? group4.parent : group4.parent + "-" + (member3.child ?? index + 1)) || !ai2 || // Never combine distinct live decisions into one runtime call.
+        if (!member4 || member4.index !== index || member4.parent !== group4.parent || member4.count !== group4.count || member4.intent !== group4.intent || child["id"] !== (index === 0 && !member4.child ? group4.parent : group4.parent + "-" + (member4.child ?? index + 1)) || !ai2 || // Never combine distinct live decisions into one runtime call.
         ai2["mode"] !== "compiled" && !(ai2["mode"] === "runtime" && group4.count === 1 && ai2["action"] === group4.intent) || !Array.isArray(ai2["compiled"]) || ai2["compiled"].length !== 1 || ai2["instruction"] !== first["instruction"] || JSON.stringify(ai2["directives"]) !== JSON.stringify(first["directives"]) || (group4.intent !== "act" || group4.count === 1) && ai2["action"] !== group4.intent || ai2["action"] === "read" && (group4.intent !== "read" || group4.count !== 1 || !child["save"]) || group4.intent === "type" && first["input"] !== ai2["input"])
           return false;
-        compiled.push({ ...member3.child && { id: member3.child }, ...ai2["compiled"][0] });
+        compiled.push({ ...member4.child && { id: member4.child }, ...ai2["compiled"][0] });
         return true;
       });
       if (valid) {
@@ -73402,15 +73402,15 @@ function prepareStructure(saved, main2) {
     if (cursor !== raw.length) invalid5();
     const originalOrder = [...groups.keys()];
     for (const [at3, row2] of next.entries()) {
-      const member3 = groupsByRow.get(row2);
-      const parent = member3?.["index"] === 0 && Number(member3["count"]) > 1 ? String(member3["parent"]) : void 0;
+      const member4 = groupsByRow.get(row2);
+      const parent = member4?.["index"] === 0 && Number(member4["count"]) > 1 ? String(member4["parent"]) : void 0;
       let previous, incoming, replacement;
       if (parent) {
         const original = groups.get(parent)?.steps[0];
         if (!original || original["action"] !== "runtimeAi" || !Array.isArray(original["compiledSequence"]))
           continue;
         const restored = restoreCompiledSequence(original);
-        if (!restored || restored.length !== member3?.["count"]) invalid5();
+        if (!restored || restored.length !== member4?.["count"]) invalid5();
         previous = [original];
         incoming = next.slice(at3, at3 + restored.length);
         replacement = restored;
@@ -88864,9 +88864,9 @@ function contentType(filename) {
   const dot = filename.lastIndexOf(".");
   return CONTENT_TYPES2[dot >= 0 ? filename.slice(dot).toLowerCase() : ""] ?? "application/octet-stream";
 }
-async function uploadFile(client, testId4, bytes2, filename, fileRole, path) {
+async function uploadFile(client, testId5, bytes2, filename, fileRole, path) {
   const type2 = contentType(filename);
-  const init2 = await client.request("POST", `/v1/tests/${testId4}/files/initiate-upload`, {
+  const init2 = await client.request("POST", `/v1/tests/${testId5}/files/initiate-upload`, {
     body: { filename, contentType: type2, expectedSizeBytes: bytes2.length, fileRole, ...path ? { path } : {} }
   }).catch((e) => {
     if (path && e instanceof ApiError && e.status === 400 && /(?:property.*path|path.*(?:should not exist|not allowed|unknown))/i.test(e.message)) throw new ApiError("this MaxoPerf API does not support folders in test files", 400);
@@ -88879,11 +88879,11 @@ async function uploadFile(client, testId4, bytes2, filename, fileRole, path) {
     throw new ApiError(`upload of '${filename}' failed: the presigned upload request could not be sent`, 0);
   }
   if (!put3.ok) throw new ApiError(`upload of '${filename}' failed: storage returned HTTP ${put3.status}`, 502);
-  await client.request("POST", `/v1/tests/${testId4}/files/${init2.data.fileId}/complete-upload`, { body: { sha256Hex: sha2564(bytes2) } });
+  await client.request("POST", `/v1/tests/${testId5}/files/${init2.data.fileId}/complete-upload`, { body: { sha256Hex: sha2564(bytes2) } });
   return init2.data.fileId;
 }
-async function deleteFile(client, testId4, fileId) {
-  await client.request("DELETE", `/v1/tests/${testId4}/files/${fileId}?tree=true`);
+async function deleteFile(client, testId5, fileId) {
+  await client.request("DELETE", `/v1/tests/${testId5}/files/${fileId}?tree=true`);
 }
 
 // ../packages/cli/src/core/assets.ts
@@ -88938,7 +88938,7 @@ function globBase(glob) {
 }
 async function discoverAssets(fs, doc) {
   const out2 = /* @__PURE__ */ new Map();
-  const add = async (path, role, from) => {
+  const add = async (path, role2, from) => {
     if (out2.has(path)) return;
     const filename = import_node_path6.posix.basename(path);
     let bytes2;
@@ -88947,7 +88947,7 @@ async function discoverAssets(fs, doc) {
     } catch (e) {
       throw new ConfigError(e instanceof ConfigError ? e.message : `${doc.path}: cannot read '${path}' (${from})`);
     }
-    out2.set(path, { filename, role, path, bytes: bytes2, sha: sha2564(bytes2) });
+    out2.set(path, { filename, role: role2, path, bytes: bytes2, sha: sha2564(bytes2) });
   };
   const resolveRef2 = async (ref2, fromFile) => {
     for (const c of candidates(ref2, fromFile)) if (await fs.exists(c)) return c;
@@ -89025,8 +89025,8 @@ var iso = (s) => {
   const d2 = new Date(s);
   return Number.isNaN(d2.getTime()) ? s : d2.toISOString();
 };
-async function loadAttachments(ctx, testId4, detail, workspaceId, withApm = false) {
-  const base7 = `/v1/tests/${testId4}`;
+async function loadAttachments(ctx, testId5, detail, workspaceId, withApm = false) {
+  const base7 = `/v1/tests/${testId5}`;
   const [s, r, d2, b] = await Promise.all([
     get(ctx, `${base7}/schedules`),
     get(ctx, `${base7}/notification-rules`),
@@ -89183,13 +89183,13 @@ function canonWant(spec, managed, live) {
 }
 var managedKeys = (spec) => ATT_KEYS.filter((k) => spec[k] !== void 0);
 var previouslyManaged = (state) => Array.isArray(state?.["attached"]) ? state["attached"] : [];
-async function applyAttachments(ctx, testId4, spec, live, managed, workspaceId) {
+async function applyAttachments(ctx, testId5, spec, live, managed, workspaceId) {
   const want = canonWant(spec, managed, live);
   if (!Object.keys(want).length) return;
   const raw = live ?? { schedules: [], rules: [], items: [], bindings: [], variants: /* @__PURE__ */ new Map(), revisions: /* @__PURE__ */ new Map() };
   const have = { ...EMPTY, ...canonLive(raw) };
   const differs = (k) => k in want && !deepEqual(fill(want[k], have[k]), have[k]);
-  const T = `/v1/tests/${testId4}`;
+  const T = `/v1/tests/${testId5}`;
   const call2 = (method, path, body9) => ctx.client.request(method, path, body9 ? { body: body9 } : {});
   if (want["schedules"]) checkSchedules(want["schedules"], raw.schedules);
   if (differs("schedules")) {
@@ -89253,7 +89253,7 @@ async function applyAttachments(ctx, testId4, spec, live, managed, workspaceId) 
     const haveVs = have["virtualServices"];
     for (const w of wanted) {
       const cur = haveVs.find((x2) => x2["virtualService"] === w["virtualService"]);
-      if (!cur || cur["envVarName"] !== w["envVarName"] || cur["autoStart"] !== w["autoStart"]) await call2("PUT", "/v1/virtual-services/bindings", { testId: testId4, virtualServiceId: w["virtualService"], envVarName: w["envVarName"], autoStart: w["autoStart"] });
+      if (!cur || cur["envVarName"] !== w["envVarName"] || cur["autoStart"] !== w["autoStart"]) await call2("PUT", "/v1/virtual-services/bindings", { testId: testId5, virtualServiceId: w["virtualService"], envVarName: w["envVarName"], autoStart: w["autoStart"] });
     }
   }
   if (differs("dataBindings")) {
@@ -89470,8 +89470,8 @@ function expectedVersion(flags2, name7) {
     throw new ConfigError(`--${name7} must be an AI-step version ID (asv-0123456789) or null`);
   return value3;
 }
-async function importBrowserStepVersion(client, testId4, snapshot, expected = {}) {
-  const path = `/v1/tests/${encodeURIComponent(testId4)}/ai-step-versions`;
+async function importBrowserStepVersion(client, testId5, snapshot, expected = {}) {
+  const path = `/v1/tests/${encodeURIComponent(testId5)}/ai-step-versions`;
   const { data: data3 } = await client.request("POST", path, { body: { ...snapshot, ...expected, activate: false } });
   if (!confirmsInactiveAiStepVersion(snapshot, data3)) throw new ApiError("The server did not confirm the inactive AI-step version and its execution modes", 0);
   return data3;
@@ -89908,22 +89908,22 @@ async function syncInner(ctx, doc, live, report, st) {
   }
   const declared = Array.isArray(spec["failureCriteria"]);
   const assets = spec["authoringMode"] === "interactive" ? [] : await localAssets(ctx.fs, doc);
-  let testId4 = live?.id;
-  if (!testId4) {
+  let testId5 = live?.id;
+  if (!testId5) {
     const created = await client.request("POST", "/v1/tests", {
       body: { projectId: doc.scope.projectId, name: spec["name"], type: "single", ...pick7({ ...spec, failureCriteria: storedIds(spec["failureCriteria"], []) }, CREATE_KEYS), ...location(spec), ...git2 ? { gitSource: git2 } : {} }
     });
-    testId4 = st.testId = created.data.testId;
+    testId5 = st.testId = created.data.testId;
     report.created = true;
   }
-  const detail = live?.detail ?? await get3(client, `/v1/tests/${testId4}`);
+  const detail = live?.detail ?? await get3(client, `/v1/tests/${testId5}`);
   const ws2 = live?.workspaceId ?? detail["workspaceId"] ?? doc.scope.workspaceId;
-  const imported = stepVersion ? live?.aiStepVersion ?? await importBrowserStepVersion(client, testId4, stepVersion) : void 0;
-  await client.request("PUT", `/v1/tests/${testId4}/config-bindings`, { body: { bindings: await bindings(ctx, ws2, "config", spec["config"]) } });
-  await client.request("PUT", `/v1/tests/${testId4}/secret-bindings`, { body: { bindings: await bindings(ctx, ws2, "secret", spec["secrets"]) } });
+  const imported = stepVersion ? live?.aiStepVersion ?? await importBrowserStepVersion(client, testId5, stepVersion) : void 0;
+  await client.request("PUT", `/v1/tests/${testId5}/config-bindings`, { body: { bindings: await bindings(ctx, ws2, "config", spec["config"]) } });
+  await client.request("PUT", `/v1/tests/${testId5}/secret-bindings`, { body: { bindings: await bindings(ctx, ws2, "secret", spec["secrets"]) } });
   const clearUserRows = !declared && !!detail.failureCriteria?.some((c) => c["source"] === "user");
-  if (clearUserRows) await client.request("PATCH", `/v1/tests/${testId4}`, { body: { failureCriteria: [] } });
-  const rows2 = live?.files ?? (await get3(client, `/v1/tests/${testId4}/files`)).files;
+  if (clearUserRows) await client.request("PATCH", `/v1/tests/${testId5}`, { body: { failureCriteria: [] } });
+  const rows2 = live?.files ?? (await get3(client, `/v1/tests/${testId5}/files`)).files;
   const kept = /* @__PURE__ */ new Set();
   const tree2 = rows2.some((f) => f.path?.includes("/")) || assets.some((f) => f.uploadPath?.includes("/"));
   let entryFileId;
@@ -89935,18 +89935,18 @@ async function syncInner(ctx, doc, live, report, st) {
       report.unchanged.push(d2.uploadPath ?? d2.filename);
       if (d2.role === "entrypoint") entryFileId = row2.fileId;
     } else {
-      await deleteFile(client, testId4, row2.fileId);
+      await deleteFile(client, testId5, row2.fileId);
       report.deleted.push(key);
     }
   }
   for (const d2 of assets) {
     if (kept.has(d2.uploadPath ?? d2.filename)) continue;
-    const id2 = await uploadFile(client, testId4, d2.bytes, d2.filename, d2.role, tree2 ? d2.uploadPath ?? d2.filename : void 0);
+    const id2 = await uploadFile(client, testId5, d2.bytes, d2.filename, d2.role, tree2 ? d2.uploadPath ?? d2.filename : void 0);
     report.uploaded.push(d2.uploadPath ?? d2.filename);
     if (d2.role === "entrypoint") entryFileId = id2;
   }
-  if (clearUserRows && entryFileId) await client.request("POST", `/v1/tests/${testId4}/files/${entryFileId}/revalidate`);
-  const cur = declared || isObj4(spec["failureCriteriaSettings"]) ? await get3(client, `/v1/tests/${testId4}`) : detail;
+  if (clearUserRows && entryFileId) await client.request("POST", `/v1/tests/${testId5}/files/${entryFileId}/revalidate`);
+  const cur = declared || isObj4(spec["failureCriteriaSettings"]) ? await get3(client, `/v1/tests/${testId5}`) : detail;
   const settings = settingsOf(spec, cur.failureCriteriaSettings);
   const load4 = spec["loadProfile"];
   const liveLoad = detail["loadProfile"];
@@ -89956,7 +89956,7 @@ async function syncInner(ctx, doc, live, report, st) {
   const lifetime = bootstrap?.["variablesLifetime"];
   const liveModel = isObj4(detail["browserSteps"]) ? detail["browserSteps"] : void 0;
   const lifetimePatch = stepVersion && live && lifetime !== void 0 && liveModel && !deepEqual(lifetime, liveModel["variablesLifetime"] ?? "iteration") ? { variablesLifetime: lifetime } : {};
-  await client.request("PATCH", `/v1/tests/${testId4}`, {
+  await client.request("PATCH", `/v1/tests/${testId5}`, {
     body: {
       ...revert(spec, detail),
       ...pick7({ ...spec, ...clearBrowserCount ? { loadProfile: { ...load4, browserVirtualUsers: 0 } } : {}, failureCriteria: withCopies(spec["failureCriteria"], cur.failureCriteria), ...settings ? { failureCriteriaSettings: settings } : {} }, patchKeys),
@@ -89966,10 +89966,10 @@ async function syncInner(ctx, doc, live, report, st) {
       ...git2 ? { gitSource: git2 } : {}
     }
   });
-  if (Object.keys(lifetimePatch).length) await client.request("PATCH", `/v1/tests/${testId4}`, { body: lifetimePatch });
+  if (Object.keys(lifetimePatch).length) await client.request("PATCH", `/v1/tests/${testId5}`, { body: lifetimePatch });
   const pendingBootstrap = !!(spec["browserSteps"] && imported && (!imported.active || imported.id !== detail["activeAiStepVersionId"]));
-  await syncAttachments(ctx, doc, live, testId4, ws2, pendingBootstrap);
-  const after = await get3(client, `/v1/tests/${testId4}`);
+  await syncAttachments(ctx, doc, live, testId5, ws2, pendingBootstrap);
+  const after = await get3(client, `/v1/tests/${testId5}`);
   const v = after.validation;
   if (v?.status === "fail" && v.reason?.code === "BROWSER_TEST_NO_STEPS") ctx.log(`warning: ${doc.path}: saved, but cannot run yet: ${v.reason.code}: ${v.reason.message ?? ""}`);
   else if (v?.status === "fail") throw new ConfigError(`${doc.path}: the platform rejected the test files: ${v.reason?.code ? `${v.reason.code}: ` : ""}${v.reason?.message ?? "validation failed"}`);
@@ -89997,7 +89997,7 @@ async function syncInner(ctx, doc, live, report, st) {
     ...imported ? { aiStepVersion: { id: imported.id } } : {},
     ...attached
   };
-  return { id: testId4, report, ...Object.keys(state).length ? { state } : {} };
+  return { id: testId5, report, ...Object.keys(state).length ? { state } : {} };
 }
 var testHandler = {
   kind: "test",
@@ -92906,10 +92906,10 @@ async function resolveSelectors(client, s) {
 // ../packages/cli/src/core/run.ts
 var SMOKE_START_REFUSALS = /* @__PURE__ */ new Set(["SMOKE_TEST_UNSUPPORTED", "SMOKE_PLACEMENT_UNSUPPORTED", "SMOKE_DEPENDENCIES_UNSUPPORTED"]);
 var fail = (r, kind, message) => void (r.error = message, r.errorKind = kind);
-var blankRow = (file3, name7, testId4) => ({
+var blankRow = (file3, name7, testId5) => ({
   file: file3,
   name: name7,
-  testId: testId4,
+  testId: testId5,
   created: false,
   uploaded: [],
   deleted: [],
@@ -93282,6 +93282,151 @@ async function manage(ctx) {
     if (error40 instanceof ApiError && error40.isConfigError && !ctx.flag("json")) return ctx.fail(2, error40.message);
     throw error40;
   }
+}
+
+// ../packages/cli/src/core/engine/render.ts
+var OUTPUT_SCHEMA_VERSION = "1.2";
+var val = (v) => v === void 0 ? "(unset)" : JSON.stringify(v);
+var diffLine = (d2) => d2.note ?? `${d2.path}: ${val(d2.from)} -> ${val(d2.to)}`;
+function mark(i) {
+  if (i.action === "error") return "!";
+  if (i.action === "create") return "+";
+  if (i.action === "unchanged" || i.action === "retarget") return "=";
+  return "~";
+}
+function orderedItems(plan2) {
+  const live = plan2.items.filter((i) => i.action !== "error");
+  const placed = waves(live);
+  const errs = plan2.items.filter((i) => i.action === "error");
+  return errs.length ? [...placed, errs] : placed;
+}
+function renderPlan(plan2, redact = (s) => s) {
+  const out2 = [];
+  for (const w of plan2.warnings) out2.push(`warning: ${w}`);
+  for (const f of plan2.fileErrors) out2.push(`! ${f.message}`);
+  orderedItems(plan2).forEach((wave, n) => {
+    out2.push(`step ${n + 1}:`);
+    for (const i of wave) {
+      const head = `  ${mark(i)} ${i.uri}`;
+      const binds = i.binds.length ? ` -> binds ${i.binds.join(", ")}` : "";
+      if (i.action === "error") out2.push(`${head}  ${i.error.message}`);
+      else if (i.action === "create") out2.push(`${head}${binds}${i.orphanOf ? `  (new resource; old ${i.orphanOf.resourceId} becomes an orphan)` : ""}`);
+      else if (i.action === "unchanged") out2.push(`${head}  no changes${i.retarget ? `  retarget ${i.retarget.target} -> ${plan2.target}` : ""}`);
+      else {
+        const tags2 = [
+          i.action === "adopt" ? "adopt (will be pruned by this repo if removed from git)" : i.action === "revive" ? `revive ${i.revive.orphan.resourceId}` : "",
+          i.retarget ? `retarget ${i.retarget.target} -> ${plan2.target}` : "",
+          i.willRestart ? "will restart (drains current run)" : ""
+        ].filter(Boolean).join(", ");
+        out2.push(`${head}${binds}${tags2 ? `  ${tags2}` : ""}`);
+        for (const d2 of i.diffs) out2.push(`      ${diffLine(d2)}`);
+      }
+      if (i.owner) out2.push(`      owner: ${i.owner}`);
+    }
+  });
+  for (const o of plan2.orphans) {
+    const uri = `maxoperf://${o.entry.kind}/${o.baseKey}`;
+    if (o.gone) out2.push(`  ledger entry dropped (resource gone) ${uri} (old ${o.entry.resourceId})`);
+    else {
+      out2.push(`  orphan ${uri} (old ${o.entry.resourceId}) ${o.successor ? "- removed by --prune" : `kept: no live successor under ${o.baseKey}`}`);
+    }
+  }
+  for (const p of plan2.prune.filter((x2) => !x2.orphan)) out2.push(`  - maxoperf://${p.entry.kind}/${p.entry.key} (${p.entry.resourceId})  delete (prune)${p.blockedBy ? ` REFUSED: ${p.blockedBy}` : ""}${p.handler.pruneWarning ? `
+      WARNING: ${p.handler.pruneWarning}` : ""}`);
+  const count4 = (a) => plan2.items.filter((i) => i.action === a).length;
+  out2.push(`Plan: ${count4("create")} to create, ${count4("update") + count4("revive")} to update, ${count4("adopt")} to adopt, ${count4("unchanged")} unchanged, ${plan2.prune.filter((p) => !p.orphan).length} to prune, ${count4("error")} errors`);
+  return redact(out2.join("\n"));
+}
+var ACTION = { unchanged: "no-change", error: "skip" };
+function reviewedRunBounds(item2) {
+  const load4 = item2.doc.spec["loadProfile"];
+  if (item2.doc.kind !== "test" || item2.error || !isObj4(load4)) return void 0;
+  const bounds = {};
+  for (const key of ["virtualUsers", "agentCount", "durationSeconds", "iterations"]) {
+    const value3 = load4[key];
+    if (typeof value3 === "number" && Number.isFinite(value3) && value3 > 0) bounds[key] = value3;
+  }
+  if (!Object.keys(bounds).length) return void 0;
+  const stop = load4["loadStopMode"];
+  if (stop === "duration" || stop === "iterations") bounds["loadStopMode"] = stop;
+  return bounds;
+}
+function planJson(plan2, exitCode, pending2, redact = (s) => s, review) {
+  const changes = [];
+  for (const w of orderedItems(plan2)) {
+    for (const i of w) {
+      const runBounds = review ? reviewedRunBounds(i) : void 0;
+      changes.push({
+        action: i.retarget && i.action === "unchanged" ? "retarget" : ACTION[i.action] ?? i.action,
+        uri: i.uri,
+        kind: i.doc.kind,
+        key: i.doc.key,
+        name: i.doc.name,
+        ...i.binds.length ? { binds: i.binds } : {},
+        ...i.error ? { error: redact(i.error.message) } : {},
+        ...i.owner ? { owner: i.owner } : {},
+        ...i.diffs.length ? { diffs: i.diffs.map((d2) => redact(diffLine(d2))) } : {},
+        ...review ? {
+          path: i.doc.path,
+          scope: i.doc.scope,
+          ...i.diffs.length ? { reviewDiffs: i.diffs.map((diff) => diff.note !== void 0 ? { path: redact(diff.path), note: redact(diff.note) } : { path: redact(diff.path), before: redact(val(diff.from)), after: redact(val(diff.to)) }) } : {}
+        } : {},
+        ...runBounds ? { runBounds } : {}
+      });
+    }
+  }
+  for (const o of plan2.orphans) changes.push({ action: o.gone ? "skip" : "orphan", uri: `maxoperf://${o.entry.kind}/${o.baseKey}`, kind: o.entry.kind, key: o.baseKey, name: o.entry.name, resourceId: o.entry.resourceId, deletePlanned: plan2.prune.some((p) => p.orphan && p.entry === o.entry) });
+  for (const p of plan2.prune.filter((x2) => !x2.orphan)) changes.push({ action: "delete", uri: `maxoperf://${p.entry.kind}/${p.entry.key}`, kind: p.entry.kind, key: p.entry.key, name: p.entry.name, resourceId: p.entry.resourceId });
+  for (const f of plan2.fileErrors) changes.push({ action: "skip", uri: f.file, error: redact(f.message) });
+  return { schemaVersion: "1.3", command: "plan", exitCode, changes, pending: pending2, ...plan2.warnings.length ? { warnings: plan2.warnings } : {}, ...review ? { review } : {} };
+}
+function pushJson(command, results, exitCode, redact = (s) => s) {
+  const clean2 = results.map((r) => JSON.parse(redact(JSON.stringify(r))));
+  return { schemaVersion: OUTPUT_SCHEMA_VERSION, command, tests: clean2, ...clean2.some((r) => r.kind && r.kind !== "test") ? { resources: clean2.filter((r) => r.kind && r.kind !== "test") } : {}, exitCode };
+}
+
+// ../packages/cli/src/core/resources/render.ts
+function omit2(o, paths) {
+  const out2 = { ...o };
+  for (const p of paths) {
+    const [head, ...rest] = p.split(".");
+    if (!(head in out2)) continue;
+    const v = out2[head];
+    if (!rest.length) delete out2[head];
+    else if (v && typeof v === "object" && !Array.isArray(v)) out2[head] = omit2(v, [rest.join(".")]);
+  }
+  return out2;
+}
+function uriFor(kind, item2) {
+  const id2 = typeof item2["id"] === "string" ? item2["id"] : void 0;
+  const name7 = typeof item2["name"] === "string" ? item2["name"] : void 0;
+  const ledger = entryFor(kind)?.ledgerId;
+  if (id2 && ledger && "prefix" in ledger && new RegExp(`^${ledger.prefix}-[0-9a-f]{10}$`).test(id2)) return formatUri({ kind, id: id2 });
+  if (name7 && entryFor(kind)?.naturalKey.join() === "name") return formatUri({ kind, name: name7 });
+  return formatUri({ kind, key: (name7 ?? id2 ?? "unknown").toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 63) || "unknown" });
+}
+var at2 = (o, path) => path.split(".").reduce((v, k) => v && typeof v === "object" ? v[k] : void 0, o);
+var cell2 = (v) => v === void 0 || v === null ? "" : typeof v === "object" ? JSON.stringify(v) : String(v);
+function table(rows2, columns) {
+  const cells = [columns.map((c) => c.toUpperCase()), ...rows2.map((r) => columns.map((c) => cell2(at2(r, c))))];
+  const widths = columns.map((_, i) => Math.max(...cells.map((r) => r[i].length)));
+  return `${cells.map((r) => r.map((c, i) => c.padEnd(widths[i])).join("  ").trimEnd()).join("\n")}
+`;
+}
+function listDoc(kind, items) {
+  return {
+    schemaVersion: OUTPUT_SCHEMA_VERSION,
+    kind,
+    exitCode: 0,
+    items: items.map((i) => ({ ...i, uri: uriFor(kind, i), resourceId: i["id"], ...typeof i["name"] === "string" ? { name: i["name"] } : {} }))
+  };
+}
+function describeDoc(kind, uri, resource, extra = {}) {
+  return { schemaVersion: OUTPUT_SCHEMA_VERSION, command: "describe", exitCode: 0, kind, uri, resource, ...extra };
+}
+function emit(format3, doc, human) {
+  return format3 === "json" ? `${JSON.stringify(doc, null, 2)}
+` : format3 === "yaml" ? dump(doc, { lineWidth: 120, noRefs: true }) : human();
 }
 
 // ../node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/external.js
@@ -97355,23 +97500,29 @@ var resourceRead = external_exports2.object({
   worker: external_exports2.number().int().positive().max(1e4),
   evidence: external_exports2.literal(0)
 }).strict();
+var placement4 = external_exports2.object({
+  region: external_exports2.string().regex(/^[a-z][a-z0-9-]{1,61}[a-z0-9]$/),
+  runnerSize: external_exports2.enum(["s", "m", "l"]),
+  count,
+  maxDurationMs: external_exports2.number().int().min(1e3).max(864e5),
+  syncStartSeconds: external_exports2.number().int().min(1).max(86400).optional(),
+  regions: regions.optional()
+}).strict();
+var testId = external_exports2.string().regex(/^tst-[a-f0-9]{10}$/);
+var projectId = external_exports2.string().regex(/^prj-[a-f0-9]{10}$/);
+function matchesPlacement(users, plan2) {
+  return users >= plan2.count && (plan2.count === 1 || !!plan2.syncStartSeconds) && (!plan2.regions || plan2.regions[0]?.region === plan2.region && plan2.regions.reduce((sum, row2) => sum + row2.count, 0) === plan2.count);
+}
 var miniPerfReview = external_exports2.object({
   name: name5,
   revision: revision2,
-  testId: external_exports2.string().regex(/^tst-[a-f0-9]{10}$/),
+  testId,
   proof: revision2,
   count,
   users: count,
   estimatedVuHours: external_exports2.number().finite().nonnegative(),
   browsers: external_exports2.array(external_exports2.enum(["chrome", "chromium", "firefox", "webkit", "edge"])).max(5).refine(unique),
-  placement: external_exports2.object({
-    region: external_exports2.string().regex(/^[a-z][a-z0-9-]{1,61}[a-z0-9]$/),
-    runnerSize: external_exports2.enum(["s", "m", "l"]),
-    count,
-    maxDurationMs: external_exports2.number().int().min(1e3).max(864e5),
-    syncStartSeconds: external_exports2.number().int().min(1).max(86400).optional(),
-    regions: regions.optional()
-  }).strict(),
+  placement: placement4,
   publicEnv: bindingMap(
     identifier,
     external_exports2.string().min(1).max(1024).regex(/^[^\p{Cc}]+$/u)
@@ -97400,7 +97551,7 @@ var miniPerfReview = external_exports2.object({
     shareEvidence: external_exports2.literal(true)
   }).strict().optional()
 }).strict().refine(
-  (r) => r.count === r.placement.count && r.users >= r.count && (!r.placement.regions || r.placement.regions[0]?.region === r.placement.region && r.placement.regions.reduce((sum, row2) => sum + row2.count, 0) === r.count && !r.browsers.length && !r.runtime && !r.publicEnv && !r.secretRefs && !r.tunnelRefs) && (r.count === 1 || !!r.placement.syncStartSeconds) && Math.abs(r.estimatedVuHours - r.users * r.placement.maxDurationMs / 36e5) < 1e-8 && (r.resourceSha256 === void 0 || !!r.tunnelRefs && r.count === 1 && !r.runtime && !r.secretRefs) && (!r.resourceReads || !!r.resourceSha256 && r.resourceReads.every((read2) => Object.hasOwn(r.tunnelRefs ?? {}, read2.tunnel))) && (!r.runtime || !r.secretRefs && r.count <= r.runtime.maxDecisions && r.browsers.length > 0 && r.placement.maxDurationMs <= 86398e3 && r.count > 1 === !!r.placement.syncStartSeconds)
+  (r) => r.count === r.placement.count && matchesPlacement(r.users, r.placement) && (!r.placement.regions || !r.browsers.length && !r.runtime && !r.publicEnv && !r.secretRefs && !r.tunnelRefs) && Math.abs(r.estimatedVuHours - r.users * r.placement.maxDurationMs / 36e5) < 1e-8 && (r.resourceSha256 === void 0 || !!r.tunnelRefs && r.count === 1 && !r.runtime && !r.secretRefs) && (!r.resourceReads || !!r.resourceSha256 && r.resourceReads.every((read2) => Object.hasOwn(r.tunnelRefs ?? {}, read2.tunnel))) && (!r.runtime || !r.secretRefs && r.count <= r.runtime.maxDecisions && r.browsers.length > 0 && r.placement.maxDurationMs <= 86398e3 && r.count > 1 === !!r.placement.syncStartSeconds)
 );
 var miniPerfReviewSummary = miniPerfReview.transform((r) => ({
   name: r.name,
@@ -97424,35 +97575,118 @@ var miniPerfReviewSummary = miniPerfReview.transform((r) => ({
     originCount: r.runtime.origins.length
   } : null
 }));
+var selection = external_exports2.object({
+  accountId: external_exports2.string().regex(/^acn-[a-f0-9]{10}$/),
+  masterProjectId: projectId,
+  masterTestId: testId,
+  projectId,
+  sourceTestId: testId,
+  revision: revision2,
+  users: count,
+  placement: placement4
+}).strict();
+var envelope = external_exports2.object({
+  version: external_exports2.literal(1),
+  launchable: external_exports2.literal(false),
+  digest: revision2
+}).strict();
+var member3 = selection.extend({ memberId: external_exports2.string().regex(/^vm-[a-f0-9]{10}$/) });
+var role = selection.extend({ role: external_exports2.enum(["load", "probe"]) });
+var summaryEnvelope = external_exports2.discriminatedUnion("kind", [
+  envelope.extend({ kind: external_exports2.literal("vario"), selections: external_exports2.array(member3).nonempty().max(20) }),
+  envelope.extend({ kind: external_exports2.literal("eux"), selections: external_exports2.array(role).nonempty().max(2) })
+]);
+function validSelections(review) {
+  const first = review.selections[0];
+  if (!review.selections.every(
+    (item2) => item2.accountId === first.accountId && item2.masterProjectId === first.masterProjectId && item2.masterTestId === first.masterTestId && matchesPlacement(item2.users, item2.placement)
+  ))
+    return false;
+  if (review.kind === "eux") {
+    return review.selections.every((item2, index) => {
+      if (item2.role === "load") {
+        return index === 0 && item2.sourceTestId === item2.masterTestId && item2.projectId === item2.masterProjectId;
+      }
+      return index === review.selections.length - 1 && item2.sourceTestId !== item2.masterTestId;
+    });
+  }
+  if (!unique(review.selections.map((item2) => item2.memberId))) return false;
+  const sources = /* @__PURE__ */ new Map();
+  for (const item2 of review.selections) {
+    if (item2.sourceTestId === item2.masterTestId || item2.projectId !== item2.masterProjectId)
+      return false;
+    const saved = JSON.stringify([item2.revision, item2.users, item2.placement]);
+    const prior = sources.get(item2.sourceTestId);
+    if (prior !== void 0 && prior !== saved) return false;
+    sources.set(item2.sourceTestId, saved);
+  }
+  return true;
+}
+var miniPerfCompositeReview = external_exports2.discriminatedUnion("kind", [
+  envelope.extend({
+    kind: external_exports2.literal("vario"),
+    selections: external_exports2.array(member3.extend({ proof: revision2 })).nonempty().max(20)
+  }),
+  envelope.extend({
+    kind: external_exports2.literal("eux"),
+    selections: external_exports2.array(role.extend({ proof: revision2 })).nonempty().max(2)
+  })
+]).refine(
+  (review) => validSelections(review) && unique(review.selections.map((item2) => item2.proof))
+);
+function parseMiniPerfCompositeReview(value3, projectId2, testId5, accountId, expectedDigest) {
+  const result = miniPerfCompositeReview.safeParse(value3);
+  if (!result.success) throw new Error("Invalid MiniPerf composite review.");
+  const review = result.data;
+  const first = review.selections[0];
+  if (first.masterProjectId !== projectId2 || first.masterTestId !== testId5 || accountId !== void 0 && first.accountId !== accountId || expectedDigest !== void 0 && review.digest !== expectedDigest)
+    throw new Error("MiniPerf composite review does not match the request.");
+  return review;
+}
+var miniPerfCompositeReviewSummarySchema = summaryEnvelope.refine(validSelections);
+function miniPerfCompositeReviewSummary(review) {
+  return miniPerfCompositeReviewSummarySchema.parse({
+    ...review,
+    selections: review.selections.map(({ proof, ...saved }) => {
+      void proof;
+      return saved;
+    })
+  });
+}
 
 // ../packages/cli/src/commands/miniperf-review.ts
-function reviewSummary(data3, testId4) {
+function reviewSummary(data3, testId5) {
   const result = miniPerfReviewSummary.safeParse(data3);
-  if (result.success && result.data.testId === testId4) return result.data;
+  if (result.success && result.data.testId === testId5) return result.data;
+}
+var amount = (n, unit) => n + " " + unit + (n === 1 ? "" : "s");
+function placementLines(placement5) {
+  const { count: count4, region, regions: regions2, runnerSize, maxDurationMs, syncStartSeconds } = placement5;
+  return [
+    (regions2 ? amount(regions2.length, "AWS region") : region) + " \xB7 " + amount(count4, runnerSize + " worker") + " \xB7 up to " + maxDurationMs / 1e3 + "s" + (syncStartSeconds ? " \xB7 synchronized start " + syncStartSeconds + "s" : ""),
+    ...(regions2 ?? []).map(
+      (row2) => row2.region + " \xB7 " + amount(row2.count, "worker") + " \xB7 weight " + row2.weight
+    )
+  ];
 }
 function formatReview(summary2) {
   const {
     name: name7,
-    testId: testId4,
+    testId: testId5,
     revision: revision3,
     resourceSha256,
     resourceReads,
     users,
     browsers: browsers2,
-    placement: placement4,
+    placement: placement5,
     estimatedVuHours,
     bindings: bindings3,
     runtime: runtime2
   } = summary2;
-  const { count: count4, region, regions: regions2, runnerSize, maxDurationMs, syncStartSeconds } = placement4;
-  const amount = (n, unit) => n + " " + unit + (n === 1 ? "" : "s");
   return [
-    name7 + " \xB7 " + testId4 + " \xB7 " + revision3,
+    name7 + " \xB7 " + testId5 + " \xB7 " + revision3,
     amount(users, "user") + " \xB7 " + (browsers2.join(", ") || "HTTP") + " \xB7 " + estimatedVuHours.toFixed(4) + " VU-hours estimated",
-    (regions2 ? amount(regions2.length, "AWS region") : region) + " \xB7 " + amount(count4, runnerSize + " worker") + " \xB7 up to " + maxDurationMs / 1e3 + "s" + (syncStartSeconds ? " \xB7 synchronized start " + syncStartSeconds + "s" : ""),
-    ...(regions2 ?? []).map(
-      (row2) => row2.region + " \xB7 " + amount(row2.count, "worker") + " \xB7 weight " + row2.weight
-    ),
+    ...placementLines(placement5),
     "Public environment \xB7 " + (bindings3.publicEnv.join(", ") || "none"),
     "Secret references \xB7 " + (bindings3.secretRefs.join(", ") || "none"),
     "Tunnels \xB7 " + (bindings3.tunnelRefs.join(", ") || "none"),
@@ -97463,6 +97697,68 @@ function formatReview(summary2) {
     runtime2 ? "Runtime AI \xB7 " + runtime2.modes.join(", ") + " \xB7 up to " + amount(runtime2.maxDecisions, "decision") + " \xB7 share redacted evidence for " + amount(runtime2.originCount, "approved origin") : "Runtime AI off",
     "Review only. No generation or load started."
   ].join("\n") + "\n";
+}
+async function compositeReview(ctx, projectId2, testId5, client) {
+  for (const flag2 of Object.keys(ctx.values)) {
+    if (!Object.hasOwn(BASE_OPTIONS, flag2) && !["account", "project", "test", "digest"].includes(flag2))
+      throw new ConfigError("Omit --" + flag2 + " to review registered composite sources.");
+  }
+  if (ctx.values.account !== void 0 && !ctx.str("account"))
+    throw new ConfigError("Supply the account ID with --account.");
+  const digest = ctx.str("digest");
+  if (ctx.values.digest !== void 0 && (!digest || !/^[a-f0-9]{64}$/.test(digest)))
+    throw new ConfigError("Supply the full lowercase SHA256 review digest with --digest.");
+  const path = "/v1/projects/" + projectId2 + "/miniperf/tests/" + testId5 + "/composite-review";
+  let summary2;
+  try {
+    const reply = await client.request("GET", path + (digest ? "?expectedDigest=" + digest : ""), {
+      signal: AbortSignal.timeout(9e4)
+    });
+    if (reply.status !== 200) throw Error();
+    const review = parseMiniPerfCompositeReview(
+      reply.data,
+      projectId2,
+      testId5,
+      ctx.str("account") ?? ctx.env.MAXOPERF_ACCOUNT_ID,
+      digest
+    );
+    summary2 = miniPerfCompositeReviewSummary(review);
+  } catch (error40) {
+    if (error40 instanceof ApiError && error40.status === 409)
+      return ctx.fail(
+        3,
+        "Composite review conflict (HTTP 409). Check saved sources and review again without --digest."
+      );
+    const http2 = error40 instanceof ApiError && error40.status ? " (HTTP " + error40.status + ")" : "";
+    return ctx.fail(
+      3,
+      "Could not verify the composite review" + http2 + ". Check access, project, test and digest."
+    );
+  }
+  ctx.out(
+    ctx.scrubbed(
+      emit(
+        ctx.flag("json") ? "json" : "table",
+        summary2,
+        () => [
+          (summary2.kind === "vario" ? "VarioTest" : "EUX") + " \xB7 " + testId5 + " \xB7 Registered MiniPerf sources",
+          "Review digest \xB7 " + summary2.digest,
+          ...summary2.selections.flatMap((s) => [
+            [
+              "memberId" in s ? s.memberId : s.role,
+              s.projectId,
+              s.sourceTestId,
+              s.revision,
+              amount(s.users, "user")
+            ].join(" \xB7 "),
+            ...placementLines(s.placement)
+          ]),
+          "Saved settings only. Overrides and costs are excluded. Launch remains blocked."
+        ].join("\n") + "\n"
+      )
+    )
+  );
+  return 0;
 }
 
 // ../packages/cli/src/commands/miniperf-monitor.ts
@@ -97737,151 +98033,6 @@ var import_node_os2 = require("node:os");
 var import_node_path12 = require("node:path");
 var import_promises6 = require("node:timers/promises");
 
-// ../packages/cli/src/core/engine/render.ts
-var OUTPUT_SCHEMA_VERSION = "1.2";
-var val = (v) => v === void 0 ? "(unset)" : JSON.stringify(v);
-var diffLine = (d2) => d2.note ?? `${d2.path}: ${val(d2.from)} -> ${val(d2.to)}`;
-function mark(i) {
-  if (i.action === "error") return "!";
-  if (i.action === "create") return "+";
-  if (i.action === "unchanged" || i.action === "retarget") return "=";
-  return "~";
-}
-function orderedItems(plan2) {
-  const live = plan2.items.filter((i) => i.action !== "error");
-  const placed = waves(live);
-  const errs = plan2.items.filter((i) => i.action === "error");
-  return errs.length ? [...placed, errs] : placed;
-}
-function renderPlan(plan2, redact = (s) => s) {
-  const out2 = [];
-  for (const w of plan2.warnings) out2.push(`warning: ${w}`);
-  for (const f of plan2.fileErrors) out2.push(`! ${f.message}`);
-  orderedItems(plan2).forEach((wave, n) => {
-    out2.push(`step ${n + 1}:`);
-    for (const i of wave) {
-      const head = `  ${mark(i)} ${i.uri}`;
-      const binds = i.binds.length ? ` -> binds ${i.binds.join(", ")}` : "";
-      if (i.action === "error") out2.push(`${head}  ${i.error.message}`);
-      else if (i.action === "create") out2.push(`${head}${binds}${i.orphanOf ? `  (new resource; old ${i.orphanOf.resourceId} becomes an orphan)` : ""}`);
-      else if (i.action === "unchanged") out2.push(`${head}  no changes${i.retarget ? `  retarget ${i.retarget.target} -> ${plan2.target}` : ""}`);
-      else {
-        const tags2 = [
-          i.action === "adopt" ? "adopt (will be pruned by this repo if removed from git)" : i.action === "revive" ? `revive ${i.revive.orphan.resourceId}` : "",
-          i.retarget ? `retarget ${i.retarget.target} -> ${plan2.target}` : "",
-          i.willRestart ? "will restart (drains current run)" : ""
-        ].filter(Boolean).join(", ");
-        out2.push(`${head}${binds}${tags2 ? `  ${tags2}` : ""}`);
-        for (const d2 of i.diffs) out2.push(`      ${diffLine(d2)}`);
-      }
-      if (i.owner) out2.push(`      owner: ${i.owner}`);
-    }
-  });
-  for (const o of plan2.orphans) {
-    const uri = `maxoperf://${o.entry.kind}/${o.baseKey}`;
-    if (o.gone) out2.push(`  ledger entry dropped (resource gone) ${uri} (old ${o.entry.resourceId})`);
-    else {
-      out2.push(`  orphan ${uri} (old ${o.entry.resourceId}) ${o.successor ? "- removed by --prune" : `kept: no live successor under ${o.baseKey}`}`);
-    }
-  }
-  for (const p of plan2.prune.filter((x2) => !x2.orphan)) out2.push(`  - maxoperf://${p.entry.kind}/${p.entry.key} (${p.entry.resourceId})  delete (prune)${p.blockedBy ? ` REFUSED: ${p.blockedBy}` : ""}${p.handler.pruneWarning ? `
-      WARNING: ${p.handler.pruneWarning}` : ""}`);
-  const count4 = (a) => plan2.items.filter((i) => i.action === a).length;
-  out2.push(`Plan: ${count4("create")} to create, ${count4("update") + count4("revive")} to update, ${count4("adopt")} to adopt, ${count4("unchanged")} unchanged, ${plan2.prune.filter((p) => !p.orphan).length} to prune, ${count4("error")} errors`);
-  return redact(out2.join("\n"));
-}
-var ACTION = { unchanged: "no-change", error: "skip" };
-function reviewedRunBounds(item2) {
-  const load4 = item2.doc.spec["loadProfile"];
-  if (item2.doc.kind !== "test" || item2.error || !isObj4(load4)) return void 0;
-  const bounds = {};
-  for (const key of ["virtualUsers", "agentCount", "durationSeconds", "iterations"]) {
-    const value3 = load4[key];
-    if (typeof value3 === "number" && Number.isFinite(value3) && value3 > 0) bounds[key] = value3;
-  }
-  if (!Object.keys(bounds).length) return void 0;
-  const stop = load4["loadStopMode"];
-  if (stop === "duration" || stop === "iterations") bounds["loadStopMode"] = stop;
-  return bounds;
-}
-function planJson(plan2, exitCode, pending2, redact = (s) => s, review) {
-  const changes = [];
-  for (const w of orderedItems(plan2)) {
-    for (const i of w) {
-      const runBounds = review ? reviewedRunBounds(i) : void 0;
-      changes.push({
-        action: i.retarget && i.action === "unchanged" ? "retarget" : ACTION[i.action] ?? i.action,
-        uri: i.uri,
-        kind: i.doc.kind,
-        key: i.doc.key,
-        name: i.doc.name,
-        ...i.binds.length ? { binds: i.binds } : {},
-        ...i.error ? { error: redact(i.error.message) } : {},
-        ...i.owner ? { owner: i.owner } : {},
-        ...i.diffs.length ? { diffs: i.diffs.map((d2) => redact(diffLine(d2))) } : {},
-        ...review ? {
-          path: i.doc.path,
-          scope: i.doc.scope,
-          ...i.diffs.length ? { reviewDiffs: i.diffs.map((diff) => diff.note !== void 0 ? { path: redact(diff.path), note: redact(diff.note) } : { path: redact(diff.path), before: redact(val(diff.from)), after: redact(val(diff.to)) }) } : {}
-        } : {},
-        ...runBounds ? { runBounds } : {}
-      });
-    }
-  }
-  for (const o of plan2.orphans) changes.push({ action: o.gone ? "skip" : "orphan", uri: `maxoperf://${o.entry.kind}/${o.baseKey}`, kind: o.entry.kind, key: o.baseKey, name: o.entry.name, resourceId: o.entry.resourceId, deletePlanned: plan2.prune.some((p) => p.orphan && p.entry === o.entry) });
-  for (const p of plan2.prune.filter((x2) => !x2.orphan)) changes.push({ action: "delete", uri: `maxoperf://${p.entry.kind}/${p.entry.key}`, kind: p.entry.kind, key: p.entry.key, name: p.entry.name, resourceId: p.entry.resourceId });
-  for (const f of plan2.fileErrors) changes.push({ action: "skip", uri: f.file, error: redact(f.message) });
-  return { schemaVersion: "1.3", command: "plan", exitCode, changes, pending: pending2, ...plan2.warnings.length ? { warnings: plan2.warnings } : {}, ...review ? { review } : {} };
-}
-function pushJson(command, results, exitCode, redact = (s) => s) {
-  const clean2 = results.map((r) => JSON.parse(redact(JSON.stringify(r))));
-  return { schemaVersion: OUTPUT_SCHEMA_VERSION, command, tests: clean2, ...clean2.some((r) => r.kind && r.kind !== "test") ? { resources: clean2.filter((r) => r.kind && r.kind !== "test") } : {}, exitCode };
-}
-
-// ../packages/cli/src/core/resources/render.ts
-function omit2(o, paths) {
-  const out2 = { ...o };
-  for (const p of paths) {
-    const [head, ...rest] = p.split(".");
-    if (!(head in out2)) continue;
-    const v = out2[head];
-    if (!rest.length) delete out2[head];
-    else if (v && typeof v === "object" && !Array.isArray(v)) out2[head] = omit2(v, [rest.join(".")]);
-  }
-  return out2;
-}
-function uriFor(kind, item2) {
-  const id2 = typeof item2["id"] === "string" ? item2["id"] : void 0;
-  const name7 = typeof item2["name"] === "string" ? item2["name"] : void 0;
-  const ledger = entryFor(kind)?.ledgerId;
-  if (id2 && ledger && "prefix" in ledger && new RegExp(`^${ledger.prefix}-[0-9a-f]{10}$`).test(id2)) return formatUri({ kind, id: id2 });
-  if (name7 && entryFor(kind)?.naturalKey.join() === "name") return formatUri({ kind, name: name7 });
-  return formatUri({ kind, key: (name7 ?? id2 ?? "unknown").toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 63) || "unknown" });
-}
-var at2 = (o, path) => path.split(".").reduce((v, k) => v && typeof v === "object" ? v[k] : void 0, o);
-var cell2 = (v) => v === void 0 || v === null ? "" : typeof v === "object" ? JSON.stringify(v) : String(v);
-function table(rows2, columns) {
-  const cells = [columns.map((c) => c.toUpperCase()), ...rows2.map((r) => columns.map((c) => cell2(at2(r, c))))];
-  const widths = columns.map((_, i) => Math.max(...cells.map((r) => r[i].length)));
-  return `${cells.map((r) => r.map((c, i) => c.padEnd(widths[i])).join("  ").trimEnd()).join("\n")}
-`;
-}
-function listDoc(kind, items) {
-  return {
-    schemaVersion: OUTPUT_SCHEMA_VERSION,
-    kind,
-    exitCode: 0,
-    items: items.map((i) => ({ ...i, uri: uriFor(kind, i), resourceId: i["id"], ...typeof i["name"] === "string" ? { name: i["name"] } : {} }))
-  };
-}
-function describeDoc(kind, uri, resource, extra = {}) {
-  return { schemaVersion: OUTPUT_SCHEMA_VERSION, command: "describe", exitCode: 0, kind, uri, resource, ...extra };
-}
-function emit(format3, doc, human) {
-  return format3 === "json" ? `${JSON.stringify(doc, null, 2)}
-` : format3 === "yaml" ? dump(doc, { lineWidth: 120, noRefs: true }) : human();
-}
-
 // ../packages/cli/src/commands/miniperf-batch.ts
 var import_promises4 = require("node:fs/promises");
 var import_node_path11 = require("node:path");
@@ -98021,8 +98172,8 @@ function checkVarioBindings(models) {
 var entry27 = "project/miniperf.yaml";
 var testIdPattern = /^tst-[a-z0-9]{10}$/;
 async function savedHttpProject(ctx, expectedWorkspaceId) {
-  const [testId4] = ctx.positionals;
-  if (!testId4 || !testIdPattern.test(testId4) || ctx.positionals.length !== 1 || ctx.str("workspace") !== void 0)
+  const [testId5] = ctx.positionals;
+  if (!testId5 || !testIdPattern.test(testId5) || ctx.positionals.length !== 1 || ctx.str("workspace") !== void 0)
     throw new ConfigError(
       "Provide one saved HTTP test ID with --http. Omit the browser version and --workspace."
     );
@@ -98031,7 +98182,7 @@ async function savedHttpProject(ctx, expectedWorkspaceId) {
   if (!options2.apiKey.trim() || !accountId.trim())
     throw new ConfigError("Provide an API key and account to read the saved HTTP test.");
   const client = createClient({ ...options2, accountId, singleAttempt: true });
-  const { status, data: data3 } = await client.request("GET", "/v1/tests/" + testId4).catch((err) => {
+  const { status, data: data3 } = await client.request("GET", "/v1/tests/" + testId5).catch((err) => {
     if (err instanceof ApiError)
       throw new ApiError(
         "Could not read the saved HTTP test. Check the test ID and account permissions.",
@@ -98039,7 +98190,7 @@ async function savedHttpProject(ctx, expectedWorkspaceId) {
       );
     throw new ConfigError("Could not read the saved HTTP test.");
   });
-  if (status !== 200 || !isObj4(data3) || data3.id !== testId4 || data3.authoringMode !== "interactive" || data3.interactiveKind !== "http" || data3.type !== "single" || typeof data3.workspaceId !== "string" || !/^ws-[a-f0-9]{10}$/.test(data3.workspaceId) || expectedWorkspaceId !== void 0 && data3.workspaceId !== expectedWorkspaceId || typeof data3.projectId !== "string" || !/^prj-[a-z0-9]{10}$/.test(data3.projectId))
+  if (status !== 200 || !isObj4(data3) || data3.id !== testId5 || data3.authoringMode !== "interactive" || data3.interactiveKind !== "http" || data3.type !== "single" || typeof data3.workspaceId !== "string" || !/^ws-[a-f0-9]{10}$/.test(data3.workspaceId) || expectedWorkspaceId !== void 0 && data3.workspaceId !== expectedWorkspaceId || typeof data3.projectId !== "string" || !/^prj-[a-z0-9]{10}$/.test(data3.projectId))
     throw new ConfigError("Expected a single interactive HTTP test in the selected account.");
   const result = projectHttpJourney(data3.httpRequests, { requestIds: true });
   if (!result.ok)
@@ -98063,7 +98214,7 @@ async function savedHttpProject(ctx, expectedWorkspaceId) {
       scope: scope3,
       baseline,
       requestIds,
-      testId: testId4,
+      testId: testId5,
       projectId: data3.projectId,
       locationPlan: data3.locationPlan,
       privateDatacenterId: data3.privateDatacenterId,
@@ -98090,7 +98241,7 @@ async function savedHttpProject(ctx, expectedWorkspaceId) {
   };
   return {
     client,
-    testId: testId4,
+    testId: testId5,
     projectId: data3.projectId,
     engine: data3.engine,
     member: {
@@ -98110,15 +98261,15 @@ async function savedHttpProject(ctx, expectedWorkspaceId) {
   };
 }
 function httpWorkload(saved, row2) {
-  const { member: member3, locationPlan: plan2, result } = saved;
+  const { member: member4, locationPlan: plan2, result } = saved;
   const {
     testKind,
     loadProfile: profile,
     runnerSize,
     captureErrorBodies,
     failureCriteria
-  } = member3;
-  if (row2.engine !== "taurus" || saved.engine !== row2.engine || row2.activeVersionId !== null || row2.versions.length || row2.draftCount || testKind !== "performance" && testKind !== "functional-api" || row2.hasEuxProbe || member3.euxProbeTestId != null || !Array.isArray(failureCriteria) || failureCriteria.length || runnerSize !== "s" && runnerSize !== "m" && runnerSize !== "l" || typeof captureErrorBodies !== "boolean")
+  } = member4;
+  if (row2.engine !== "taurus" || saved.engine !== row2.engine || row2.activeVersionId !== null || row2.versions.length || row2.draftCount || testKind !== "performance" && testKind !== "functional-api" || row2.hasEuxProbe || member4.euxProbeTestId != null || !Array.isArray(failureCriteria) || failureCriteria.length || runnerSize !== "s" && runnerSize !== "m" && runnerSize !== "l" || typeof captureErrorBodies !== "boolean")
     throw new HttpReview(
       "Review the HTTP test kind, versions, probe, runner settings and failure criteria before migration."
     );
@@ -98166,7 +98317,7 @@ function httpWorkload(saved, row2) {
       ...JSON.parse(saved.authoring),
       kind: "http-workload",
       baseline: sha2563(JSON.stringify(files)),
-      ...member3
+      ...member4
     },
     null,
     2
@@ -98228,7 +98379,7 @@ async function importHttpProject(ctx, root, local2) {
     JSON.stringify(["import-http-copy-v1", original.revision, sha2563(text4), body9])
   );
   const applied = ctx.flag("apply");
-  let testId4;
+  let testId5;
   if (applied) {
     if (ctx.str("revision") !== revision3)
       throw new ConfigError("HTTP import changed. Preview the edited project again.");
@@ -98249,7 +98400,7 @@ async function importHttpProject(ctx, root, local2) {
       throw new ConfigError(
         "Could not confirm a configured HTTP copy. Inspect project tests before retrying with the same revision."
       );
-    testId4 = data3.testId;
+    testId5 = data3.testId;
   }
   ctx.out(
     ctx.scrubbed(
@@ -98257,7 +98408,7 @@ async function importHttpProject(ctx, root, local2) {
         {
           revision: revision3,
           applied,
-          testId: testId4,
+          testId: testId5,
           sourceTestId: saved.testId,
           projectId: saved.projectId,
           operation: "create-functional-api-copy",
@@ -98553,7 +98704,7 @@ var exportMiniPerf = {
 var count2 = external_exports2.number().int().safe().nonnegative();
 var entity = (prefix) => external_exports2.string().regex(new RegExp("^" + prefix + "-[a-f0-9]{10}$"));
 var versionId = entity("asv");
-var testId = entity("tst");
+var testId2 = entity("tst");
 var inventoryPageSize = 100;
 var pin = external_exports2.object({ flowId: entity("flw"), flowVersionId: entity("flv") }).strict();
 var version3 = external_exports2.object({
@@ -98572,7 +98723,7 @@ var bindings2 = external_exports2.object({
   files: count2
 }).strict();
 var testFields = external_exports2.object({
-  testId,
+  testId: testId2,
   engine: external_exports2.string().min(1).max(128).regex(/^[^\p{Cc}]+$/u).nullable(),
   route: external_exports2.enum(["registered", "browser", "http", "upload", "vario", "unsupported"]),
   activeVersionId: versionId.nullable(),
@@ -98598,7 +98749,7 @@ var inventoryPageSchema = (test) => external_exports2.object({
   schemaVersion: external_exports2.literal("1.0.0"),
   projectId: entity("prj"),
   workspaceId: entity("ws"),
-  nextAfter: testId.nullable(),
+  nextAfter: testId2.nullable(),
   tests: external_exports2.array(test).max(inventoryPageSize)
 }).strict().refine(
   (page) => page.tests.every((row2, i) => !i || page.tests[i - 1].testId < row2.testId) && (page.nextAfter === null || page.tests.length === inventoryPageSize && page.tests.at(-1)?.testId === page.nextAfter),
@@ -98607,9 +98758,9 @@ var inventoryPageSchema = (test) => external_exports2.object({
 var miniPerfInventory = inventoryPageSchema(inventoryTest);
 var pinnedMiniPerfInventory = inventoryPageSchema(pinnedTest);
 var dependencyPinnedMiniPerfInventory = inventoryPageSchema(dependencyPinnedTest);
-function inventoryPage(data3, projectId, after) {
+function inventoryPage(data3, projectId2, after) {
   const result = dependencyPinnedMiniPerfInventory.safeParse(data3);
-  if (!result.success || result.data.projectId !== projectId || result.data.tests.some(
+  if (!result.success || result.data.projectId !== projectId2 || result.data.tests.some(
     ({ engine, route }) => engine === "miniperf" ? route !== "registered" && route !== "unsupported" : route === "registered"
   ) || !validInventoryOwnership(result.data.tests) || after && result.data.tests.length && result.data.tests[0].testId <= after)
     return;
@@ -98623,10 +98774,10 @@ function validInventoryOwnership(tests) {
     owners.set(id2, owner);
     return true;
   }
-  for (const { testId: testId4, activeVersionId, versions } of tests) {
-    if (activeVersionId && !claim(activeVersionId, testId4)) return false;
+  for (const { testId: testId5, activeVersionId, versions } of tests) {
+    if (activeVersionId && !claim(activeVersionId, testId5)) return false;
     for (const { id: id2, flowPins } of versions) {
-      if (!claim(id2, testId4)) return false;
+      if (!claim(id2, testId5)) return false;
       for (const { flowVersionId, flowId } of flowPins)
         if (!claim(flowVersionId, flowId)) return false;
     }
@@ -98662,8 +98813,8 @@ function formatInventory(page) {
   ]) + "Schedules show enabled/total. Use --json for schedule and dependency digests, individual flow pins, Vario and EUX dependencies.\n" : "No tests on this page.\n";
   return header2 + details + (page.nextAfter ? "For the next page, repeat with --after " + page.nextAfter + "\n" : "");
 }
-function showInventory(ctx, projectId, after, data3) {
-  const page = inventoryPage(data3, projectId, after);
+function showInventory(ctx, projectId2, after, data3) {
+  const page = inventoryPage(data3, projectId2, after);
   if (!page)
     return ctx.fail(
       3,
@@ -98709,18 +98860,18 @@ async function readExact(response, size) {
     await reader.cancel();
   }
 }
-async function downloadText(client, testId4, file3) {
+async function downloadText(client, testId5, file3) {
   const { fileId, filename, sizeBytes, sha256Hex } = file3;
   if (!Number.isSafeInteger(sizeBytes) || sizeBytes < 0 || sizeBytes > 16 * 1024 * 1024)
     throw new ConfigError("MiniPerf supports uploaded text files up to 16 MiB.");
   let bytes2;
   try {
-    if (!/^tst-[0-9a-f]{10}$/.test(testId4) || !/^tf-[0-9a-f]{10}$/.test(fileId) || !/^[0-9a-f]{64}$/.test(sha256Hex))
+    if (!/^tst-[0-9a-f]{10}$/.test(testId5) || !/^tf-[0-9a-f]{10}$/.test(fileId) || !/^[0-9a-f]{64}$/.test(sha256Hex))
       throw Error();
     const signal = AbortSignal.timeout(3e4);
     const { status, data: data3 } = await client.request(
       "GET",
-      `/v1/tests/${testId4}/files/${fileId}/download`,
+      `/v1/tests/${testId5}/files/${fileId}/download`,
       { signal }
     );
     if (status !== 200 || !isObj4(data3) || data3.fileId !== fileId || data3.filename !== filename || typeof data3.url !== "string" || typeof data3.expiresInSeconds !== "number" || !Number.isSafeInteger(data3.expiresInSeconds) || data3.expiresInSeconds < 1)
@@ -98839,13 +98990,13 @@ function uploadPlacement(profile, plan2, users, privateDatacenterId) {
   const workerUsers = allocation.slots.map(({ virtualUsers }) => virtualUsers);
   return { workers, groups, byoc, uneven, regions: regions2, workerUsers };
 }
-async function savedUploadProject(client, projectId, workspaceId, row2, staging) {
-  const { testId: testId4, bindings: bindings3, engine } = row2;
+async function savedUploadProject(client, projectId2, workspaceId, row2, staging) {
+  const { testId: testId5, bindings: bindings3, engine } = row2;
   if (engine !== "k6" && engine !== "jmeter" || row2.activeVersionId !== null || row2.versions.length || row2.draftCount || !bindings3.files)
     throw new UploadReview("Select a validated JMeter .jmx or k6 .js with optional CSV files.");
   if (row2.hasEuxProbe || Object.entries(bindings3).some(([kind, count4]) => kind !== "files" && count4))
     throw new UploadReview("Review the probe and external bindings before copying this upload.");
-  const path = "/v1/tests/" + testId4;
+  const path = "/v1/tests/" + testId5;
   async function get6(suffix) {
     const reply = await client.request("GET", path + suffix, {
       signal: AbortSignal.timeout(3e4)
@@ -98854,7 +99005,7 @@ async function savedUploadProject(client, projectId, workspaceId, row2, staging)
     return reply.data;
   }
   const data3 = await get6("");
-  if (data3.id !== testId4 || data3.workspaceId !== workspaceId || data3.projectId !== projectId || data3.engine !== row2.engine)
+  if (data3.id !== testId5 || data3.workspaceId !== workspaceId || data3.projectId !== projectId2 || data3.engine !== row2.engine)
     throw Error("Upload ownership changed");
   const {
     validation,
@@ -98933,11 +99084,11 @@ async function savedUploadProject(client, projectId, workspaceId, row2, staging)
   if (engine === "jmeter") {
     if (entrypoint.sizeBytes > 1024 * 1024)
       throw new UploadReview("JMeter migration accepts a JMX up to 1 MiB.");
-    jmx = await downloadText(client, testId4, entrypoint);
+    jmx = await downloadText(client, testId5, entrypoint);
     const datasets = {};
     for (const asset of files) {
       if (asset.fileRole === "test_asset")
-        datasets[asset.filename] = await downloadText(client, testId4, asset);
+        datasets[asset.filename] = await downloadText(client, testId5, asset);
     }
     let main2;
     try {
@@ -98981,7 +99132,7 @@ async function savedUploadProject(client, projectId, workspaceId, row2, staging)
     if (files.reduce((sum, f) => sum + f.sizeBytes, Buffer.byteLength(wrapper)) > 16 * 1024 * 1024)
       throw new UploadReview("Reduce the script and CSV files to fit a 16 MiB project.");
     project["miniperf.yaml"] = wrapper;
-    for (const file3 of files) project[file3.filename] = await downloadText(client, testId4, file3);
+    for (const file3 of files) project[file3.filename] = await downloadText(client, testId5, file3);
     if (data3.testKind === "browser" || Object.values(project).some((text4) => /['"]k6\/(?:experimental\/)?browser['"]/.test(text4)))
       warnings2.push(
         "MiniPerf records no browser video, HAR, console log or step timeline. Keep the source test if you need them."
@@ -99011,8 +99162,8 @@ async function savedUploadProject(client, projectId, workspaceId, row2, staging)
       kind: "upload",
       engine,
       ...jmx !== void 0 && { jmx, makeJmxControllable: data3.makeJmxControllable },
-      testId: testId4,
-      projectId,
+      testId: testId5,
+      projectId: projectId2,
       workspaceId,
       files,
       loadProfile,
@@ -99114,7 +99265,7 @@ function destination(plan2) {
   if (!location2) unsupported2();
   return { rows: [location2] };
 }
-async function savedVarioProject(ctx, projectId, workspaceId, row2, inventory2) {
+async function savedVarioProject(ctx, projectId2, workspaceId, row2, inventory2) {
   if (Object.values(row2.bindings).some(Boolean))
     throw new VarioReview("Review master-level bindings. They can override the member settings.");
   if (row2.hasEuxProbe) unsupported2();
@@ -99124,7 +99275,7 @@ async function savedVarioProject(ctx, projectId, workspaceId, row2, inventory2) 
   const { status, data: data3 } = await client.request("GET", "/v1/tests/" + row2.testId, {
     signal: AbortSignal.timeout(3e4)
   });
-  if (status !== 200 || !isObj4(data3) || data3.id !== row2.testId || data3.type !== "vario" || data3.projectId !== projectId || data3.workspaceId !== workspaceId)
+  if (status !== 200 || !isObj4(data3) || data3.id !== row2.testId || data3.type !== "vario" || data3.projectId !== projectId2 || data3.workspaceId !== workspaceId)
     throw Error("Vario ownership changed");
   if (data3.varioIntent !== "perf_mix" && data3.varioIntent !== "generic" && data3.varioIntent !== "func_api_suite" && data3.varioIntent !== null || data3.euxProbeTestId != null || !empty3(data3.failureCriteria) || !Array.isArray(data3.members) || !data3.members.length || data3.members.length !== row2.varioMemberCount)
     unsupported2();
@@ -99132,7 +99283,7 @@ async function savedVarioProject(ctx, projectId, workspaceId, row2, inventory2) 
   const sources = /* @__PURE__ */ new Map();
   const slots = /* @__PURE__ */ new Set();
   const members = [];
-  let placement4;
+  let placement5;
   let users = 0;
   let workerCount = 0;
   const warnings2 = /* @__PURE__ */ new Set();
@@ -99149,7 +99300,7 @@ async function savedVarioProject(ctx, projectId, workspaceId, row2, inventory2) 
     let source3 = sources.get(ref2.testId);
     if (!source3) {
       source3 = await savedHttpProject({ ...ctx, positionals: [ref2.testId] }, workspaceId);
-      if (source3.projectId !== projectId) throw Error("Vario source ownership changed");
+      if (source3.projectId !== projectId2) throw Error("Vario source ownership changed");
       sources.set(ref2.testId, source3);
     }
     const model = source3.member;
@@ -99161,8 +99312,8 @@ async function savedVarioProject(ctx, projectId, workspaceId, row2, inventory2) 
       runnerSize: model.runnerSize,
       capture: model.captureErrorBodies
     };
-    placement4 ??= effective;
-    if (!deepEqual(placement4, effective))
+    placement5 ??= effective;
+    if (!deepEqual(placement5, effective))
       throw new VarioReview(
         "Compare member placement, runner size and error capture settings. They must match."
       );
@@ -99190,10 +99341,10 @@ async function savedVarioProject(ctx, projectId, workspaceId, row2, inventory2) 
       version: 1,
       kind: "vario",
       testId: row2.testId,
-      projectId,
+      projectId: projectId2,
       scope: sha2563(JSON.stringify([options2.apiBase, accountId, workspaceId])),
       intent: data3.varioIntent,
-      placement: placement4,
+      placement: placement5,
       members: data3.members,
       sources: [...sources.values()].map((s) => ({
         testId: s.testId,
@@ -99264,13 +99415,13 @@ async function exportFiles(dir, files) {
   for (const name7 of await (0, import_promises4.readdir)(dir))
     if (!children2.has(name7) && !Object.hasOwn(files, name7)) throw unsafe();
 }
-async function inventory(client, projectId) {
+async function inventory(client, projectId2) {
   const tests = [];
   let after = null, workspaceId = "";
   do {
-    const path = "/v1/projects/" + projectId + "/miniperf/" + inventoryRoute(after);
+    const path = "/v1/projects/" + projectId2 + "/miniperf/" + inventoryRoute(after);
     const reply = await client.request("GET", path, { signal: AbortSignal.timeout(3e4) });
-    const page = inventoryPage(reply.data, projectId, after);
+    const page = inventoryPage(reply.data, projectId2, after);
     if (reply.status !== 200 || !page || workspaceId && page.workspaceId !== workspaceId)
       throw new ConfigError("Invalid migration page. Review the project and try again.");
     workspaceId = page.workspaceId;
@@ -99297,24 +99448,24 @@ function reviewReason(error40, route) {
   if (route === "browser") return "Inspect the saved model, source lines and pinned flows.";
   return "Inspect request fields and JSONPath expressions.";
 }
-async function savedBatchProject(client, ctx, { projectId, workspaceId, tests }, row2, staging, versionId3) {
-  const { testId: testId4 } = row2;
+async function savedBatchProject(client, ctx, { projectId: projectId2, workspaceId, tests }, row2, staging, versionId3) {
+  const { testId: testId5 } = row2;
   if (row2.route === "upload")
-    return savedUploadProject(client, projectId, workspaceId, row2, staging);
-  if (row2.route === "vario") return savedVarioProject(ctx, projectId, workspaceId, row2, tests);
+    return savedUploadProject(client, projectId2, workspaceId, row2, staging);
+  if (row2.route === "vario") return savedVarioProject(ctx, projectId2, workspaceId, row2, tests);
   if (versionId3)
     return savedProject({
       ...ctx,
-      positionals: [testId4, versionId3],
+      positionals: [testId5, versionId3],
       str: (key) => key === "workspace" ? workspaceId : ctx.str(key)
     });
-  const saved = await savedHttpProject({ ...ctx, positionals: [testId4] }, workspaceId);
-  if (saved.projectId !== projectId) throw new Error("Project changed");
+  const saved = await savedHttpProject({ ...ctx, positionals: [testId5] }, workspaceId);
+  if (saved.projectId !== projectId2) throw new Error("Project changed");
   return httpWorkload(saved, row2);
 }
 async function writeRecord(dir, record4, saved) {
-  const { testId: testId4, versionId: versionId3 } = record4;
-  const base7 = (0, import_node_path11.join)(dir, testId4);
+  const { testId: testId5, versionId: versionId3 } = record4;
+  const base7 = (0, import_node_path11.join)(dir, testId5);
   if (versionId3) await folder(base7);
   const files = {
     ".gitignore": saved.regions ? "/authoring.json\n/regions.json\n" : "/authoring.json\n",
@@ -99324,25 +99475,25 @@ async function writeRecord(dir, record4, saved) {
   for (const [key, value3] of Object.entries(saved.files)) files["project/" + key] = value3;
   await exportFiles(versionId3 ? (0, import_node_path11.join)(base7, versionId3) : base7, files);
 }
-async function planBatch(ctx, projectId, client, inspect) {
+async function planBatch(ctx, projectId2, client, inspect) {
   const records = [];
   let ramps;
-  const { workspaceId, tests } = await inventory(client, projectId).catch(() => {
+  const { workspaceId, tests } = await inventory(client, projectId2).catch(() => {
     throw new ConfigError(
       "Cannot read the complete migration inventory. Check project access and support for schedule and dependency digests."
     );
   });
-  const scope2 = { projectId, workspaceId, tests };
+  const scope2 = { projectId: projectId2, workspaceId, tests };
   for (const row2 of tests) {
-    const { testId: testId4, route } = row2;
+    const { testId: testId5, route } = row2;
     if (route === "registered") {
-      records.push({ testId: testId4, state: "registered" });
+      records.push({ testId: testId5, state: "registered" });
       continue;
     }
     const vario = route === "vario" && row2.varioMemberCount > 0 && !row2.versions.length && row2.activeVersionId === null;
     if (route !== "http" && route !== "browser" && route !== "upload" && !vario) {
       records.push({
-        testId: testId4,
+        testId: testId5,
         state: "quarantined",
         reason: route === "vario" ? varioReview : "Review the authoring mode and active saved version."
       });
@@ -99358,9 +99509,9 @@ async function planBatch(ctx, projectId, client, inspect) {
           );
       } catch (error40) {
         if (!(error40 instanceof ConfigError))
-          throw new ConfigError("Cannot read " + testId4 + ". Check access and retry the preview.");
+          throw new ConfigError("Cannot read " + testId5 + ". Check access and retry the preview.");
         records.push({
-          testId: testId4,
+          testId: testId5,
           versionId: versionId3,
           state: "quarantined",
           reason: reviewReason(error40, route)
@@ -99371,11 +99522,11 @@ async function planBatch(ctx, projectId, client, inspect) {
         await inspect?.(saved.files, saved.workerGroups, saved.workerUsers);
       } catch (error40) {
         if (!(error40 instanceof InspectionFailed)) throw error40;
-        records.push({ testId: testId4, versionId: versionId3, state: "quarantined", reason: error40.message });
+        records.push({ testId: testId5, versionId: versionId3, state: "quarantined", reason: error40.message });
         continue;
       }
       records.push({
-        testId: testId4,
+        testId: testId5,
         versionId: versionId3,
         state: "ready",
         revision: saved.revision,
@@ -99389,7 +99540,7 @@ async function planBatch(ctx, projectId, client, inspect) {
   const options2 = ctx.engine();
   const plan2 = {
     schemaVersion: "1.0.0",
-    projectId,
+    projectId: projectId2,
     workspaceId,
     scope: sha2563(JSON.stringify([options2.apiBase, options2.accountFlag ?? options2.accountId])),
     tests,
@@ -99417,13 +99568,13 @@ async function planBatch(ctx, projectId, client, inspect) {
 async function checkBatchLayout(dir, records) {
   const versions = /* @__PURE__ */ new Map();
   const allowed = /* @__PURE__ */ new Set(["inventory.json", ".gitignore", "complete.sha256"]);
-  for (const { testId: testId4, versionId: versionId3, state } of records) {
+  for (const { testId: testId5, versionId: versionId3, state } of records) {
     if (state !== "ready") continue;
-    allowed.add(testId4);
+    allowed.add(testId5);
     if (versionId3) {
-      const ids = versions.get(testId4) ?? /* @__PURE__ */ new Set();
+      const ids = versions.get(testId5) ?? /* @__PURE__ */ new Set();
       ids.add(versionId3);
-      versions.set(testId4, ids);
+      versions.set(testId5, ids);
     }
   }
   for (const name7 of await (0, import_promises4.readdir)(dir)) {
@@ -99435,7 +99586,7 @@ async function checkBatchLayout(dir, records) {
     for (const child of await (0, import_promises4.readdir)(base7)) if (!ids.has(child)) throw unsafe();
   }
 }
-async function exportBatch(ctx, projectId, client) {
+async function exportBatch(ctx, projectId2, client) {
   for (const flag2 of ["apply", "authorize-generation", "key", "test", "name", "max-calls"])
     if (ctx.values[flag2] !== void 0)
       throw new ConfigError("Omit --" + flag2 + " for local batch export.");
@@ -99444,7 +99595,7 @@ async function exportBatch(ctx, projectId, client) {
     throw new ConfigError(
       "Preview first, then supply both --output DIRECTORY and --revision SHA256."
     );
-  const { plan: plan2, revision: revision3, reread } = await planBatch(ctx, projectId, client);
+  const { plan: plan2, revision: revision3, reread } = await planBatch(ctx, projectId2, client);
   const { records, workspaceId } = plan2;
   if (review && review !== revision3)
     throw new ConfigError("Batch changed. Preview the project again.");
@@ -99470,7 +99621,7 @@ async function exportBatch(ctx, projectId, client) {
       );
     }
   }
-  const report = { projectId, workspaceId, revision: revision3, written: !!dest, records };
+  const report = { projectId: projectId2, workspaceId, revision: revision3, written: !!dest, records };
   ctx.out(
     ctx.scrubbed(
       emit(
@@ -99656,7 +99807,7 @@ async function verifyHead(client, path, name7, sequence, manifest) {
     );
   }
 }
-async function stageBatch(ctx, projectId, client, parseHistory) {
+async function stageBatch(ctx, projectId2, client, parseHistory) {
   for (const flag2 of ["output", "authorize-generation", "key", "test", "name", "max-calls"])
     if (ctx.values[flag2] !== void 0)
       throw new ConfigError("Omit --" + flag2 + " for source staging.");
@@ -99667,14 +99818,14 @@ async function stageBatch(ctx, projectId, client, parseHistory) {
   const destination2 = {
     origin: new URL(options2.apiBase).origin,
     accountId: options2.accountFlag ?? options2.accountId,
-    projectId
+    projectId: projectId2
   };
   const manifests = [];
   const {
     plan: plan2,
     revision: exportRevision,
     reread
-  } = await planBatch(ctx, projectId, client, async (files, groups, workerUsers) => {
+  } = await planBatch(ctx, projectId2, client, async (files, groups, workerUsers) => {
     manifests.push(await inspectStageProject(ctx, files, groups, workerUsers));
   });
   const names4 = plan2.records.filter((r) => r.state === "ready").map(
@@ -99685,7 +99836,7 @@ async function stageBatch(ctx, projectId, client, parseHistory) {
   );
   if (apply2 && revision3 !== approval)
     throw new ConfigError("Staging review changed. Preview stage-batch again.");
-  const path = "/v1/projects/" + projectId + "/miniperf/";
+  const path = "/v1/projects/" + projectId2 + "/miniperf/";
   const history = await client.request("GET", path + "sources/revisions", { signal: AbortSignal.timeout(3e4) }).then(({ status, data: data3 }) => status === 200 ? parseHistory(data3) : void 0).catch(() => void 0);
   if (!history)
     throw new ConfigError("Cannot verify project source history. Check access and retry.");
@@ -99779,7 +99930,7 @@ async function stageBatch(ctx, projectId, client, parseHistory) {
         ctx.flag("json") ? "json" : "table",
         report,
         () => [
-          destination2.origin + " \xB7 " + destination2.accountId + " \xB7 " + projectId + " \xB7 source staging " + revision3,
+          destination2.origin + " \xB7 " + destination2.accountId + " \xB7 " + projectId2 + " \xB7 source staging " + revision3,
           ...records.map(
             (row2) => [
               row2.testId,
@@ -99825,12 +99976,12 @@ function fail2(ctx, action, error40) {
   const http2 = error40 instanceof ApiError && error40.status ? " (HTTP " + error40.status + ")" : "";
   return ctx.fail(3, "Could not " + action + http2 + ". Check the project, report and account permissions.");
 }
-async function localResults(ctx, projectId, client, action) {
+async function localResults(ctx, projectId2, client, action) {
   const source3 = ctx.str("name");
   const file3 = ctx.str("report");
   const revision3 = ctx.str("revision");
   const digest = ctx.str("digest");
-  const base7 = "/v1/projects/" + projectId + "/miniperf";
+  const base7 = "/v1/projects/" + projectId2 + "/miniperf";
   for (const flag2 of ["test", "output", "max-calls", "key", "apply", "authorize-generation", "scenario", "step", "until", "changed"]) {
     if (ctx.values[flag2] !== void 0) throw new ConfigError("Omit --" + flag2 + " with miniperf " + action + ".");
   }
@@ -100056,9 +100207,9 @@ function runCompare(ctx) {
 }
 
 // ../packages/resource-schemas/src/miniperf-switch.ts
-var testId2 = external_exports2.string().regex(/^tst-[a-f0-9]{10}$/);
+var testId3 = external_exports2.string().regex(/^tst-[a-f0-9]{10}$/);
 var switchRequest = external_exports2.object({
-  nativeTestId: testId2,
+  nativeTestId: testId3,
   readerVersion: external_exports2.number().int().min(1).max(1e3),
   reason: external_exports2.string().trim().min(1).max(200).optional()
 }).strict();
@@ -100066,7 +100217,7 @@ var rollbackRequest = external_exports2.object({ reason: external_exports2.strin
 var event = external_exports2.object({
   id: external_exports2.string().min(1),
   action: external_exports2.enum(["switch", "rollback"]),
-  nativeTestId: testId2,
+  nativeTestId: testId3,
   readerVersion: external_exports2.number().int().min(1),
   actorUserId: external_exports2.string().min(1),
   reason: external_exports2.string().nullable(),
@@ -100074,8 +100225,8 @@ var event = external_exports2.object({
 }).strict();
 var switchState = external_exports2.object({
   schemaVersion: external_exports2.literal("1.0.0"),
-  legacyTestId: testId2,
-  nativeTestId: testId2.nullable(),
+  legacyTestId: testId3,
+  nativeTestId: testId3.nullable(),
   /** The engine new writes and compilations use now. Native needs a stored reader version at or above `requiredReaderVersion`. */
   state: external_exports2.enum(["legacy", "native"]),
   effective: external_exports2.enum(["legacy", "native"]),
@@ -100094,9 +100245,9 @@ function format2(state) {
     ["at", "action", "native", "reader", "by", "reason"]
   ) : "No switch history.\n");
 }
-async function runSwitch(ctx, projectId, action, client) {
-  const testId4 = ctx.str("test");
-  if (!testId4 || !testPattern.test(testId4)) throw new ConfigError("Supply a test ID with --test.");
+async function runSwitch(ctx, projectId2, action, client) {
+  const testId5 = ctx.str("test");
+  if (!testId5 || !testPattern.test(testId5)) throw new ConfigError("Supply a test ID with --test.");
   const nativeTestId = ctx.str("native-test");
   const version4 = ctx.str("reader-version");
   const reason = ctx.str("reason");
@@ -100114,7 +100265,7 @@ async function runSwitch(ctx, projectId, action, client) {
       throw new ConfigError("Supply the newest native reader version you support with --reader-version (1\u20131000).");
     body9 = { nativeTestId, readerVersion: Number(version4), ...reason && { reason } };
   } else if (action === "rollback") body9 = { ...reason && { reason } };
-  const path = "/v1/projects/" + projectId + "/miniperf/migration/tests/" + testId4 + "/" + (action === "engine" ? "switch" : action);
+  const path = "/v1/projects/" + projectId2 + "/miniperf/migration/tests/" + testId5 + "/" + (action === "engine" ? "switch" : action);
   let reply;
   try {
     reply = await client.request(action === "engine" ? "GET" : "POST", path, {
@@ -100128,7 +100279,7 @@ async function runSwitch(ctx, projectId, action, client) {
     return ctx.fail(3, "Could not " + (action === "engine" ? "read" : "change") + " the test engine" + http2 + ". Read the engine before retrying.");
   }
   const parsed = reply.status === 200 ? switchState.safeParse(reply.data) : void 0;
-  if (!parsed?.success || parsed.data.legacyTestId !== testId4)
+  if (!parsed?.success || parsed.data.legacyTestId !== testId5)
     return ctx.fail(3, "Unrecognized engine switch state. Verify the project and test.");
   ctx.out(ctx.scrubbed(emit(ctx.flag("json") ? "json" : "table", parsed.data, () => format2(parsed.data))));
   return 0;
@@ -100136,7 +100287,7 @@ async function runSwitch(ctx, projectId, action, client) {
 
 // ../packages/cli/src/commands/miniperf.ts
 var inputs = "--project ID --name SOURCE --revision SHA256 --test ID --output NAME --max-calls N --key REQUEST_ID";
-var usage = "maxoperf miniperf sources --project ID [--account A] [--json]  List uploaded and restored revisions, newest first.\n  maxoperf miniperf results --project ID [--json]  List imported local results, newest first.\n  maxoperf miniperf import-results --project ID --name NAME --report FILE [--revision SHA256] [--json]  Import the portable report JSON from miniperf.\n  maxoperf miniperf export-results --project ID --name NAME --digest SHA256 --report NEWFILE [--revision SHA256] [--json]  Save a stored report for miniperf import --format miniperf-report.\n  maxoperf miniperf monitor --project ID --test ID -f checks.yml [--apply --revision HEX] [--json]  Preview or save criteria for attached APM queries.\n  maxoperf miniperf stage-batch --project ID [--apply --revision SHA256] [--json]  Store separate MiniPerf sources without launching tests.\n  maxoperf miniperf export-batch --project ID [--output DIRECTORY --revision SHA256] [--json]  Preview or resume local copies of saved versions.\n    Both batches copy validated k6 and JMeter uploads without executing code. Other uploads stay quarantined.\n    JMeter accepts one .jmx up to 1 MiB with one classic thread group, HTTP requests and either a duration or fixed iterations. Review the generated YAML. Only private authoring.json retains the JMX.\n    For JMeter, rampUp precedes holdFor. With iterations, use zero ramp.\n    Use GET, HEAD, DELETE or OPTIONS without bodies and POST, PUT or PATCH with raw JSON. Keep public headers scoped to one sampler.\n    Attach matching CSV files beside the JMX. Keep CSV references in paths, query values or JSON strings. Each worker reads its own copy.\n    Use one .js and optional adjacent CSVs. Only a default function export and supported static k6 imports qualify.\n    Match agentCount to the sum of runnerCount across locations. Allow at least one VU per worker and respect the per-worker cap.\n    No custom settings, bindings, EUX probes or failure criteria. YAML keeps total VUs. Local k6 uses one process.\n    For multiple locations, review workerGroups and workerUsers. Staging requires supported AWS regions. Export writes private regions.json for separate registration.\n    Review workerCount, warning and private authoring.json. Private network placement cannot transfer.\n    For k6, choose duration or shared iterations (VUs \xD7 iterations). Migrated scripts start at full concurrency.\n    Check the warning field for ramps MiniPerf ignored. CSV data and k6 IDs are local to each process.\n    For a new timed k6 script use loadSource: yaml and whole seconds. holdFor: 4s includes rampUp: 1s. Omit iterations.\n    For Locust or Gatling, author HTTP requests directly in MiniPerf YAML. Batch migration cannot convert their scripts.\n    Use executor: locust without loadSource or executor: gatling with loadSource: yaml. Set concurrency and omit iterations for timed runs.\n    As with JMeter, rampUp: 1s followed by holdFor: 4s takes 5s. To read a CSV, set dataSources: [books.csv] on the scenario and use ?q=${csv.title} in the URL.\n    Staging lists filenames. Review private scripts and data before miniperf -n miniperf.yaml.\n    Independent HTTP ramps require MiniPerf project schema 1.16+ with rampWorkers. For managed replay, use the saved worker count.\n    Both batches can copy VarioTests with saved interactive HTTP members in this project.\n    Only must-pass members sharing one location plan qualify. Failure criteria and EUX are unsupported.\n    Each inclusion keeps its effective load. An unsupported member quarantines the group.\n    Neither command runs tests, deploys placement or imports changes back into VarioTest.\n  maxoperf miniperf inventory --project ID [--after TEST_ID] [--account A] [--json]  Inspect one page of migration routes and dependencies.\n  maxoperf miniperf compare -f legacy.json -f native.json [--json]  Compare two normalized plans offline. Exit 1 when they differ. Starts nothing.\n  maxoperf miniperf engine --project ID --test ID [--account A] [--json]  Read which engine a saved test uses, with its audit trail.\n  maxoperf miniperf switch --project ID --test ID --native-test ID --reader-version N [--reason TEXT] [--account A] [--json]  Move a saved test to its registered native twin.\n  maxoperf miniperf rollback --project ID --test ID [--reason TEXT] [--account A] [--json]  Return a switched test to the legacy engine. Both are idempotent and audited.\n  maxoperf miniperf review --project ID --test ID [--account A] [--json]  Inspect placement, load and binding names without launching the test.\n  maxoperf miniperf compile " + inputs + " [--scenario NAME] [--step ID | --until ID | --changed] [--apply --authorize-generation] [--account A] [--json]\n  maxoperf miniperf compile-status " + inputs + " [--scenario NAME] [--step ID | --until ID | --changed] [--account A] [--json]\n  Preview offline. Applying may make up to N AI calls (0\u2013100) and saves a separate frozen copy without starting a test.";
+var usage = "maxoperf miniperf sources --project ID [--account A] [--json]  List uploaded and restored revisions, newest first.\n  maxoperf miniperf results --project ID [--json]  List imported local results, newest first.\n  maxoperf miniperf import-results --project ID --name NAME --report FILE [--revision SHA256] [--json]  Import the portable report JSON from miniperf.\n  maxoperf miniperf export-results --project ID --name NAME --digest SHA256 --report NEWFILE [--revision SHA256] [--json]  Save a stored report for miniperf import --format miniperf-report.\n  maxoperf miniperf monitor --project ID --test ID -f checks.yml [--apply --revision HEX] [--json]  Preview or save criteria for attached APM queries.\n  maxoperf miniperf stage-batch --project ID [--apply --revision SHA256] [--json]  Store separate MiniPerf sources without launching tests.\n  maxoperf miniperf export-batch --project ID [--output DIRECTORY --revision SHA256] [--json]  Preview or resume local copies of saved versions.\n    Both batches copy validated k6 and JMeter uploads without executing code. Other uploads stay quarantined.\n    JMeter accepts one .jmx up to 1 MiB with one classic thread group, HTTP requests and either a duration or fixed iterations. Review the generated YAML. Only private authoring.json retains the JMX.\n    For JMeter, rampUp precedes holdFor. With iterations, use zero ramp.\n    Use GET, HEAD, DELETE or OPTIONS without bodies and POST, PUT or PATCH with raw JSON. Keep public headers scoped to one sampler.\n    Attach matching CSV files beside the JMX. Keep CSV references in paths, query values or JSON strings. Each worker reads its own copy.\n    Use one .js and optional adjacent CSVs. Only a default function export and supported static k6 imports qualify.\n    Match agentCount to the sum of runnerCount across locations. Allow at least one VU per worker and respect the per-worker cap.\n    No custom settings, bindings, EUX probes or failure criteria. YAML keeps total VUs. Local k6 uses one process.\n    For multiple locations, review workerGroups and workerUsers. Staging requires supported AWS regions. Export writes private regions.json for separate registration.\n    Review workerCount, warning and private authoring.json. Private network placement cannot transfer.\n    For k6, choose duration or shared iterations (VUs \xD7 iterations). Migrated scripts start at full concurrency.\n    Check the warning field for ramps MiniPerf ignored. CSV data and k6 IDs are local to each process.\n    For a new timed k6 script use loadSource: yaml and whole seconds. holdFor: 4s includes rampUp: 1s. Omit iterations.\n    For Locust or Gatling, author HTTP requests directly in MiniPerf YAML. Batch migration cannot convert their scripts.\n    Use executor: locust without loadSource or executor: gatling with loadSource: yaml. Set concurrency and omit iterations for timed runs.\n    As with JMeter, rampUp: 1s followed by holdFor: 4s takes 5s. To read a CSV, set dataSources: [books.csv] on the scenario and use ?q=${csv.title} in the URL.\n    Staging lists filenames. Review private scripts and data before miniperf -n miniperf.yaml.\n    Independent HTTP ramps require MiniPerf project schema 1.16+ with rampWorkers. For managed replay, use the saved worker count.\n    Both batches can copy VarioTests with saved interactive HTTP members in this project.\n    Only must-pass members sharing one location plan qualify. Failure criteria and EUX are unsupported.\n    Each inclusion keeps its effective load. An unsupported member quarantines the group.\n    Neither command runs tests, deploys placement or imports changes back into VarioTest.\n  maxoperf miniperf inventory --project ID [--after TEST_ID] [--account A] [--json]  Inspect one page of migration routes and dependencies.\n  maxoperf miniperf compare -f legacy.json -f native.json [--json]  Compare two normalized plans offline. Exit 1 when they differ. Starts nothing.\n  maxoperf miniperf engine --project ID --test ID [--account A] [--json]  Read which engine a saved test uses, with its audit trail.\n  maxoperf miniperf switch --project ID --test ID --native-test ID --reader-version N [--reason TEXT] [--account A] [--json]  Move a saved test to its registered native twin.\n  maxoperf miniperf rollback --project ID --test ID [--reason TEXT] [--account A] [--json]  Return a switched test to the legacy engine. Both are idempotent and audited.\n  maxoperf miniperf review --project ID --test ID [--account A] [--json]  Inspect placement, load and binding names without launching the test.\n  maxoperf miniperf composite-review --project ID --test ID [--digest SHA256] [--account A] [--json]  Inspect registered MiniPerf sources in EUX or VarioTest. Supply a previous digest to check for changes. Launch remains blocked.\n  maxoperf miniperf compile " + inputs + " [--scenario NAME] [--step ID | --until ID | --changed] [--apply --authorize-generation] [--account A] [--json]\n  maxoperf miniperf compile-status " + inputs + " [--scenario NAME] [--step ID | --until ID | --changed] [--account A] [--json]\n  Preview offline. Applying may make up to N AI calls (0\u2013100) and saves a separate frozen copy without starting a test.";
 var checkStatus = "Use maxoperf miniperf compile-status with the same inputs and key, omitting --apply and --authorize-generation.";
 var fileName = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/;
 var sha3 = /^[a-f0-9]{64}$/;
@@ -100183,15 +100334,15 @@ function sourceHistory(data3) {
   }
   return rows2;
 }
-async function inspectProject(ctx, projectId, action) {
+async function inspectProject(ctx, projectId2, action) {
   const operation = {
     inventory: "read the migration inventory",
     review: "review the test",
     sources: "list source revisions"
   }[action];
-  const testId4 = ctx.str("test");
+  const testId5 = ctx.str("test");
   const [after] = ctx.list("after");
-  if (action === "review" && (!testId4 || !/^tst-[a-f0-9]{10}$/.test(testId4)))
+  if (action === "review" && (!testId5 || !/^tst-[a-f0-9]{10}$/.test(testId5)))
     throw new ConfigError("Supply a test ID with --test.");
   for (const flag2 of [
     "name",
@@ -100211,10 +100362,10 @@ async function inspectProject(ctx, projectId, action) {
   try {
     const route = {
       inventory: inventoryRoute(after),
-      review: "tests/" + testId4 + "/review",
+      review: "tests/" + testId5 + "/review",
       sources: "sources/revisions"
     }[action];
-    reply = await client.request("GET", "/v1/projects/" + projectId + "/miniperf/" + route, {
+    reply = await client.request("GET", "/v1/projects/" + projectId2 + "/miniperf/" + route, {
       signal: AbortSignal.timeout(3e4)
     });
   } catch (error40) {
@@ -100225,9 +100376,9 @@ async function inspectProject(ctx, projectId, action) {
     );
   }
   if (action === "inventory")
-    return showInventory(ctx, projectId, after, reply.status === 200 && reply.data);
-  if (testId4) {
-    const summary2 = reply.status === 200 && reviewSummary(reply.data, testId4);
+    return showInventory(ctx, projectId2, after, reply.status === 200 && reply.data);
+  if (testId5) {
+    const summary2 = reply.status === 200 && reviewSummary(reply.data, testId5);
     if (!summary2)
       return ctx.fail(
         3,
@@ -100282,29 +100433,31 @@ var miniPerf = {
   async run(ctx) {
     const [action] = ctx.positionals;
     const statusOnly = action === "compile-status";
-    if (ctx.positionals.length !== 1 || !statusOnly && action !== "monitor" && action !== "compile" && action !== "sources" && action !== "review" && action !== "stage-batch" && action !== "export-batch" && action !== "results" && action !== "import-results" && action !== "export-results" && action !== "inventory" && action !== "compare" && action !== "engine" && action !== "switch" && action !== "rollback")
+    if (ctx.positionals.length !== 1 || !statusOnly && action !== "monitor" && action !== "compile" && action !== "sources" && action !== "review" && action !== "composite-review" && action !== "stage-batch" && action !== "export-batch" && action !== "results" && action !== "import-results" && action !== "export-results" && action !== "inventory" && action !== "compare" && action !== "engine" && action !== "switch" && action !== "rollback")
       throw new ConfigError(usage);
     if (action === "compare") return runCompare(ctx);
-    const projectId = ctx.str("project");
-    if (!projectId || !/^prj-[a-f0-9]{10}$/.test(projectId))
+    const projectId2 = ctx.str("project");
+    if (!projectId2 || !/^prj-[a-f0-9]{10}$/.test(projectId2))
       throw new ConfigError("Supply a project ID with --project.");
     if (action !== "monitor" && ctx.list("file").length) throw new ConfigError("Use -f only with miniperf monitor.");
     const cursors = ctx.list("after");
     if (cursors.length && (action !== "inventory" || cursors.length !== 1 || !/^tst-[a-f0-9]{10}$/.test(cursors[0])))
       throw new ConfigError("Use --after once with a test ID on miniperf inventory only.");
     if (action === "engine" || action === "switch" || action === "rollback")
-      return runSwitch(ctx, projectId, action, projectClient(ctx));
+      return runSwitch(ctx, projectId2, action, projectClient(ctx));
     if (action === "stage-batch")
-      return stageBatch(ctx, projectId, projectClient(ctx), sourceHistory);
-    if (action === "export-batch") return exportBatch(ctx, projectId, projectClient(ctx));
+      return stageBatch(ctx, projectId2, projectClient(ctx), sourceHistory);
+    if (action === "export-batch") return exportBatch(ctx, projectId2, projectClient(ctx));
     if (action === "results" || action === "import-results" || action === "export-results")
-      return localResults(ctx, projectId, projectClient(ctx), action);
+      return localResults(ctx, projectId2, projectClient(ctx), action);
     if (action === "inventory" || action === "review" || action === "sources")
-      return inspectProject(ctx, projectId, action);
-    const testId4 = ctx.str("test");
-    if (!testId4 || !/^tst-[a-f0-9]{10}$/.test(testId4))
+      return inspectProject(ctx, projectId2, action);
+    const testId5 = ctx.str("test");
+    if (!testId5 || !/^tst-[a-f0-9]{10}$/.test(testId5))
       throw new ConfigError("Supply a test ID with --test.");
-    if (action === "monitor") return monitor(ctx, projectId, testId4, projectClient(ctx));
+    if (action === "composite-review")
+      return compositeReview(ctx, projectId2, testId5, projectClient(ctx));
+    if (action === "monitor") return monitor(ctx, projectId2, testId5, projectClient(ctx));
     const apply2 = ctx.flag("apply");
     const authorized = ctx.flag("authorize-generation");
     if (statusOnly && (apply2 || authorized))
@@ -100337,10 +100490,10 @@ var miniPerf = {
     if (ctx.flag("changed")) partial2["changed"] = true;
     if (["step", "until", "changed"].filter((flag2) => flag2 in partial2).length > 1)
       throw new ConfigError("Select only one of --step, --until and --changed.");
-    const body9 = { name: name7, revision: revision3, testId: testId4, output, maxCalls: Number(limit2), ...partial2 };
+    const body9 = { name: name7, revision: revision3, testId: testId5, output, maxCalls: Number(limit2), ...partial2 };
     const print = (value3) => ctx.out(ctx.scrubbed(JSON.stringify(value3, null, 2) + "\n"));
     if (!apply2 && !statusOnly) {
-      print({ state: "preview", projectId, ...body9 });
+      print({ state: "preview", projectId: projectId2, ...body9 });
       if (!ctx.flag("json"))
         ctx.out(
           "To generate a separate frozen copy without starting a test, repeat with --apply --authorize-generation. AI calls may incur charges.\n"
@@ -100348,7 +100501,7 @@ var miniPerf = {
       return 0;
     }
     const client = projectClient(ctx);
-    const path = "/v1/projects/" + projectId + "/miniperf/" + (statusOnly ? "compilation-receipts" : "compilations");
+    const path = "/v1/projects/" + projectId2 + "/miniperf/" + (statusOnly ? "compilation-receipts" : "compilations");
     let reply;
     try {
       reply = await client.request("POST", path, {
@@ -102099,9 +102252,9 @@ async function readRunComparison(client, runId) {
     }
   };
   const detail = object2(await get6(`/v1/runs/${encodeURIComponent(runId)}`));
-  const testId4 = text3(detail.testId);
-  if (!testId4 || text3(detail.runId) !== runId) throw new Error("Run identity is unavailable");
-  const history = object2(await get6(`/v1/runs?testId=${encodeURIComponent(testId4)}&page=1&pageSize=10`));
+  const testId5 = text3(detail.testId);
+  if (!testId5 || text3(detail.runId) !== runId) throw new Error("Run identity is unavailable");
+  const history = object2(await get6(`/v1/runs?testId=${encodeURIComponent(testId5)}&page=1&pageSize=10`));
   if (!Array.isArray(history.runs)) throw new Error("Run history is unavailable");
   const ids = [...new Set(history.runs.slice(0, 10).map(object2).filter((r) => ["passed", "failed"].includes(String(r.status))).map((r) => text3(r.runId)).filter((id2) => !!id2 && id2 !== runId))].slice(0, 10);
   const candidates2 = await Promise.all(ids.map(async (id2) => {
@@ -102113,7 +102266,7 @@ async function readRunComparison(client, runId) {
       if (!(error40 instanceof ApiError)) throw error40;
       return unavailable([401, 403].includes(error40.status) ? "candidate_denied" : "candidate_unavailable");
     }
-    if (text3(candidate.runId) !== id2 || text3(candidate.testId) !== testId4) return unavailable("candidate_identity_unavailable");
+    if (text3(candidate.runId) !== id2 || text3(candidate.testId) !== testId5) return unavailable("candidate_identity_unavailable");
     const reasons = reasonsFor(detail, candidate);
     const startedAt = text3(candidate.startedAt) ?? null;
     const currentStarted = text3(detail.startedAt);
@@ -102159,8 +102312,8 @@ var testFlakiness = {
   usage: "maxoperf test-flakiness <test-id> [--window N] [--json]",
   options: { window: { type: "string" } },
   async run(ctx) {
-    const [testId4] = ctx.positionals;
-    if (ctx.positionals.length !== 1 || !testId4) throw new ConfigError("Provide one test ID.");
+    const [testId5] = ctx.positionals;
+    if (ctx.positionals.length !== 1 || !testId5) throw new ConfigError("Provide one test ID.");
     const window2 = ctx.str("window") ?? "20";
     if (!/^\d+$/.test(window2) || Number(window2) < 2 || Number(window2) > 50)
       throw new ConfigError("Choose between 2 and 50 runs.");
@@ -102177,7 +102330,7 @@ var testFlakiness = {
     try {
       const result = await client.request(
         "GET",
-        "/v1/tests/" + encodeURIComponent(testId4) + "/insights/flakiness?window=" + window2
+        "/v1/tests/" + encodeURIComponent(testId5) + "/insights/flakiness?window=" + window2
       );
       ctx.out(ctx.scrubbed(JSON.stringify(result.data, null, ctx.flag("json") ? void 0 : 2) + "\n"));
       return 0;
@@ -102358,7 +102511,7 @@ ${file3 ? `  file: ${file3}
 var import_node_fs9 = require("node:fs");
 var import_node_path18 = require("node:path");
 var FILE_KINDS = ["test-file", "test-files", "file", "files"];
-async function testId3(ctx, ref2) {
+async function testId4(ctx, ref2) {
   if (!ref2) throw new ConfigError("a test name or id is needed");
   return ID_RE.test(ref2) ? ref2 : (await locate(ctx.engine(), "test", ref2)).id;
 }
@@ -102373,8 +102526,8 @@ var upload = {
   async run(ctx) {
     const [kind, ref2, path] = ctx.positionals;
     if (!kind || !FILE_KINDS.includes(kind) || !path) throw new ConfigError("usage: maxoperf upload test-file <test name|id> <path> --role entrypoint|test_asset");
-    const role = ctx.str("role");
-    if (role !== "entrypoint" && role !== "test_asset") throw new ConfigError("--role must be entrypoint or test_asset");
+    const role2 = ctx.str("role");
+    if (role2 !== "entrypoint" && role2 !== "test_asset") throw new ConfigError("--role must be entrypoint or test_asset");
     let bytes2;
     try {
       bytes2 = (0, import_node_fs9.readFileSync)((0, import_node_path18.resolve)(rootOf(ctx), path));
@@ -102386,11 +102539,11 @@ var upload = {
     if (normalized && !normalized.ok) throw new ConfigError(`invalid path: ${normalized.reason}`);
     const uploadPath = normalized?.ok ? normalized.path : void 0;
     const filename = uploadPath ? (0, import_node_path18.basename)(uploadPath) : ctx.str("name") ?? (0, import_node_path18.basename)(path);
-    if (role === "entrypoint") checkClassicEntrypoint(filename, bytes2);
-    const id2 = await testId3(ctx, ref2);
+    if (role2 === "entrypoint") checkClassicEntrypoint(filename, bytes2);
+    const id2 = await testId4(ctx, ref2);
     const o = ctx.engine();
     const client = createClient({ apiBase: o.apiBase, apiKey: o.apiKey, accountId: o.accountFlag ?? o.accountId, fetchImpl: o.fetchImpl, sleep: o.sleep });
-    const fileId = await uploadFile(client, id2, bytes2, filename, role, uploadPath);
+    const fileId = await uploadFile(client, id2, bytes2, filename, role2, uploadPath);
     emitDoc(ctx, "upload", { kind: "test-file", testId: id2, fileId, filename, bytes: bytes2.length }, `uploaded ${filename} (${bytes2.length} bytes) as ${fileId}`);
     return 0;
   }
@@ -102402,7 +102555,7 @@ var download = {
   async run(ctx) {
     const [kind, ref2, fileId] = ctx.positionals;
     if (!kind || !FILE_KINDS.includes(kind) || !fileId) throw new ConfigError("usage: maxoperf download test-file <test name|id> <file id> [--out DIR] [--force]");
-    const id2 = await testId3(ctx, ref2);
+    const id2 = await testId4(ctx, ref2);
     const c = await prepare({ ...ctx.engine(), useLedger: false });
     const presign = (await c.client.request("GET", `/v1/tests/${encodeURIComponent(id2)}/files/${encodeURIComponent(fileId)}/download`)).data ?? {};
     if (!presign.url) throw new ApiError("the download route returned no url", 502);
@@ -102599,15 +102752,15 @@ var inspectDependencies = {
       target: outcome.plan.target,
       ...test.doc.scope
     };
-    const testId4 = test.live?.id;
+    const testId5 = test.live?.id;
     const warnings2 = [];
     const cloud = [];
     let access = "unavailable";
-    if (!testId4) warnings2.push("No authorized cloud test could be matched to the selected source.");
+    if (!testId5) warnings2.push("No authorized cloud test could be matched to the selected source.");
     else {
       try {
-        const { data: data3 } = await outcome.ctx.client.request("GET", `/v1/tests/${encodeURIComponent(testId4)}/dependencies`);
-        if (!isObj4(data3) || data3.testId !== testId4 || !Array.isArray(data3.items)) throw new Error("Invalid dependency response");
+        const { data: data3 } = await outcome.ctx.client.request("GET", `/v1/tests/${encodeURIComponent(testId5)}/dependencies`);
+        if (!isObj4(data3) || data3.testId !== testId5 || !Array.isArray(data3.items)) throw new Error("Invalid dependency response");
         const rows2 = [...data3.items, ...Array.isArray(data3.configItems) ? data3.configItems : []];
         for (const candidate of rows2) {
           const dependency = fromCloud(candidate);
@@ -102626,7 +102779,7 @@ var inspectDependencies = {
       return declaration?.path ? { ...entry28, path: declaration.path } : entry28;
     });
     const dependencies = [...observed, ...local2.filter((entry28) => !observed.some((row2) => matches(row2, entry28)))];
-    const result = { destination: destination2, testId: testId4, source: source3, dependencies, warnings: warnings2 };
+    const result = { destination: destination2, testId: testId5, source: source3, dependencies, warnings: warnings2 };
     ctx.out(ctx.scrubbed(`${JSON.stringify(result, null, ctx.flag("json") ? void 0 : 2)}
 `));
     return 0;
@@ -102770,8 +102923,8 @@ async function bytesAt(c, url2, what) {
   return Buffer.from(await res.arrayBuffer());
 }
 async function testFile(c, a) {
-  const [testId4, fileId] = a.fileId.split("/");
-  const r = await c.client.request("GET", `/v1/tests/${testId4}/files/${fileId}/download`);
+  const [testId5, fileId] = a.fileId.split("/");
+  const r = await c.client.request("GET", `/v1/tests/${testId5}/files/${fileId}/download`);
   return bytesAt(c, r.data.url, a.suggestedPath);
 }
 var FETCHERS = {
@@ -102820,7 +102973,7 @@ function tooOld(e, what) {
   if (e instanceof ApiError && e.status === 404) throw new ServerTooOld(what);
   throw e;
 }
-async function writeTargets(fs, target, placement4, adopt) {
+async function writeTargets(fs, target, placement5, adopt) {
   let file3;
   for (const f of TARGETS_FILES) if (!file3 && await fs.exists(f)) file3 = f;
   const cur = file3 ? load((await fs.read(file3)).toString("utf8")) ?? {} : {};
@@ -102828,8 +102981,8 @@ async function writeTargets(fs, target, placement4, adopt) {
   const next = JSON.parse(JSON.stringify(cur));
   next["version"] = 1;
   const set3 = (o) => {
-    if (placement4.workspace) o["workspace"] = placement4.workspace;
-    if (placement4.project) o["project"] = placement4.project;
+    if (placement5.workspace) o["workspace"] = placement5.workspace;
+    if (placement5.project) o["project"] = placement5.project;
   };
   if (target) {
     next.targets ??= {};
@@ -102881,12 +103034,12 @@ var pull = {
     if (personal && (ctx.str("workspace") || ctx.str("project"))) throw new ConfigError("Personal export cannot be combined with --workspace or --project");
     const scope2 = personal ? {} : await c.scopeR.resolve({ kind: "config", key: "-", keyExplicit: false, name: "", scope: {}, spec: {}, path: "", sha: "" }).catch(() => ({}));
     const prj = personal ? void 0 : ctx.str("project") ?? c.targetCfg?.project ?? c.targets?.defaults.project;
-    const projectId = prj ? (await c.scopeR.project(prj, scope2.workspaceId)).id : void 0;
+    const projectId2 = prj ? (await c.scopeR.project(prj, scope2.workspaceId)).id : void 0;
     const kinds2 = ctx.list("kind").map((k) => resolveKind(k)?.kind ?? (() => {
       throw new ConfigError(`unknown resource kind '${k}'`);
     })());
     if (personal && (!kinds2.length || kinds2.some((kind) => !["loadrigo-mcp-server", "loadrigo-skill", "loadrigo-automation"].includes(kind)))) throw new ConfigError("Personal export requires --kind for a Loadrigo configuration kind");
-    const base7 = { ...personal ? { scope: "personal" } : {}, ...scope2.workspaceId ? { workspaceId: scope2.workspaceId } : {}, ...projectId ? { projectId } : {} };
+    const base7 = { ...personal ? { scope: "personal" } : {}, ...scope2.workspaceId ? { workspaceId: scope2.workspaceId } : {}, ...projectId2 ? { projectId: projectId2 } : {} };
     const docs2 = [];
     const skipped = [];
     const files = [];
@@ -103488,11 +103641,11 @@ var vercel = {
   async run(ctx) {
     const [action] = ctx.positionals;
     if (ctx.positionals.length !== 1 || !["projects", "preview", "run"].includes(action ?? "")) throw new ConfigError("Choose vercel projects, preview, or run");
-    const projectId = ctx.str("project-id"), repository = ctx.str("repository"), sha4 = ctx.str("sha");
-    if (action !== "projects" && (!projectId || !/^prj_[A-Za-z0-9]+$/.test(projectId) || !repository || !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repository) || !sha4 || !/^[a-f0-9]{40}$/.test(sha4))) throw new ConfigError("A Vercel project ID, owner/repository, and full lowercase commit SHA are required");
+    const projectId2 = ctx.str("project-id"), repository = ctx.str("repository"), sha4 = ctx.str("sha");
+    if (action !== "projects" && (!projectId2 || !/^prj_[A-Za-z0-9]+$/.test(projectId2) || !repository || !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repository) || !sha4 || !/^[a-f0-9]{40}$/.test(sha4))) throw new ConfigError("A Vercel project ID, owner/repository, and full lowercase commit SHA are required");
     const cursor = ctx.str("cursor");
     if (cursor && (!/^[1-9][0-9]*$/.test(cursor) || !Number.isSafeInteger(Number(cursor)))) throw new ConfigError("Invalid Vercel project cursor");
-    const deploymentId = ctx.str("deployment-id"), reviewedUrl = ctx.str("url"), testId4 = ctx.str("test-id"), key = ctx.str("idempotency-key");
+    const deploymentId = ctx.str("deployment-id"), reviewedUrl = ctx.str("url"), testId5 = ctx.str("test-id"), key = ctx.str("idempotency-key");
     if (action === "run") {
       let url2;
       try {
@@ -103500,7 +103653,7 @@ var vercel = {
       } catch {
         throw new ConfigError("A reviewed HTTPS Vercel deployment URL is required");
       }
-      if (url2.protocol !== "https:" || !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.vercel\.app$/i.test(url2.hostname) || url2.username || url2.password || url2.port || url2.search || url2.hash || url2.pathname !== "/" || !deploymentId || !/^dpl_[A-Za-z0-9]+$/.test(deploymentId) || !testId4 || !/^tst-[a-z0-9]{10}$/.test(testId4) || !key || !idempotency.test(key)) throw new ConfigError("A reviewed Vercel deployment, test ID and idempotency UUID are required");
+      if (url2.protocol !== "https:" || !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.vercel\.app$/i.test(url2.hostname) || url2.username || url2.password || url2.port || url2.search || url2.hash || url2.pathname !== "/" || !deploymentId || !/^dpl_[A-Za-z0-9]+$/.test(deploymentId) || !testId5 || !/^tst-[a-z0-9]{10}$/.test(testId5) || !key || !idempotency.test(key)) throw new ConfigError("A reviewed Vercel deployment, test ID and idempotency UUID are required");
     }
     try {
       const c = await prepare({ ...ctx.engine(), useLedger: false });
@@ -103521,11 +103674,11 @@ var vercel = {
         result = { items, ...data3.next === null ? {} : { nextCursor: data3.next } };
       } else if (action === "preview") {
         const q = new URLSearchParams({ repository, sha: sha4 });
-        result = (await c.client.request("GET", `${base7}/${encodeURIComponent(projectId)}/preview?${q}`)).data;
+        result = (await c.client.request("GET", `${base7}/${encodeURIComponent(projectId2)}/preview?${q}`)).data;
       } else {
         const projectValue = c.o.project ?? c.targetCfg?.project ?? c.targets?.defaults.project ?? c.o.env.MAXOPERF_PROJECT_ID;
         const project = await c.scopeR.project(projectValue, workspace.id);
-        result = (await c.client.request("POST", `${base7}/${encodeURIComponent(projectId)}/preview/run`, { headers: { "Idempotency-Key": key }, body: { repository, sha: sha4, deploymentId, url: reviewedUrl, testId: testId4, projectId: project.id } })).data;
+        result = (await c.client.request("POST", `${base7}/${encodeURIComponent(projectId2)}/preview/run`, { headers: { "Idempotency-Key": key }, body: { repository, sha: sha4, deploymentId, url: reviewedUrl, testId: testId5, projectId: project.id } })).data;
       }
       ctx.out(ctx.scrubbed(`${JSON.stringify(result)}
 `));
@@ -103616,9 +103769,9 @@ var updateTest = {
     "expected-updated-at": { type: "string" }
   },
   async run(ctx) {
-    const testId4 = ctx.positionals[0];
+    const testId5 = ctx.positionals[0];
     const file3 = ctx.str("file");
-    if (ctx.positionals.length !== 1 || !testId4 || !file3)
+    if (ctx.positionals.length !== 1 || !testId5 || !file3)
       throw new ConfigError("update-test requires one test id and --file <changes.json>");
     let changes;
     try {
@@ -103643,7 +103796,7 @@ var updateTest = {
       fetchImpl: options2.fetchImpl,
       sleep: options2.sleep
     });
-    const path = `/v1/tests/${encodeURIComponent(testId4)}`;
+    const path = `/v1/tests/${encodeURIComponent(testId5)}`;
     try {
       if (ctx.flag("dry-run")) {
         const detail = (await client.request("GET", path)).data;
