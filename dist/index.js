@@ -29080,7 +29080,7 @@ var require_public_api = __commonJS({
         return docs2;
       return Object.assign([], { empty: true }, composer$1.streamInfo());
     }
-    function parseDocument4(source3, options2 = {}) {
+    function parseDocument5(source3, options2 = {}) {
       const { lineCounter: lineCounter2, prettyErrors } = parseOptions(options2);
       const parser$1 = new parser.Parser(lineCounter2?.addNewLine);
       const composer$1 = new composer.Composer(options2);
@@ -29106,7 +29106,7 @@ var require_public_api = __commonJS({
       } else if (options2 === void 0 && reviver && typeof reviver === "object") {
         options2 = reviver;
       }
-      const doc = parseDocument4(src, options2);
+      const doc = parseDocument5(src, options2);
       if (!doc)
         return null;
       doc.warnings.forEach((warning2) => log.warn(doc.options.logLevel, warning2));
@@ -29142,7 +29142,7 @@ var require_public_api = __commonJS({
     }
     exports2.parse = parse6;
     exports2.parseAllDocuments = parseAllDocuments;
-    exports2.parseDocument = parseDocument4;
+    exports2.parseDocument = parseDocument5;
     exports2.stringify = stringify2;
   }
 });
@@ -73910,6 +73910,9 @@ function checkMiniPerfContent(path, text4, secrets2) {
       invalid7();
   }
 }
+
+// ../packages/test-config/src/miniperf-flow-snapshots.ts
+var import_yaml4 = __toESM(require_dist());
 
 // ../packages/cli/src/core/discover.ts
 var DEFAULT_GLOB = ".maxoperf/tests/*.{yml,yaml}";
