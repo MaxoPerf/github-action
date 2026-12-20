@@ -1,0 +1,8 @@
+version: 1
+kind: loadrigo-skill
+skillKind: memory
+name: release-conventions
+title: Release conventions
+description: How the team verifies a release.
+body: Check the release notes and compare the latest run with the baseline.
+enabled: true

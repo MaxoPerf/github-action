@@ -1,0 +1,9 @@
+version: 1
+kind: loadrigo-mcp-server
+name: Documentation tools
+url: https://tools.example.com/mcp
+authType: none
+secretRefs: []
+readOnly: true
+toolAllowlist: []
+enabled: true

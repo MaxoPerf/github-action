@@ -280,8 +280,8 @@ var require_proxy = __commonJS({
       return hostLower === "localhost" || hostLower.startsWith("127.") || hostLower.startsWith("[::1]") || hostLower.startsWith("[0:0:0:0:0:0:0:1]");
     }
     var DecodedURL = class extends URL {
-      constructor(url2, base6) {
-        super(url2, base6);
+      constructor(url2, base7) {
+        super(url2, base7);
         this._decodedUsername = decodeURIComponent(super.username);
         this._decodedPassword = decodeURIComponent(super.password);
       }
@@ -4023,8 +4023,8 @@ var require_util2 = __commonJS({
     function createDeferredPromise() {
       let res;
       let rej;
-      const promise2 = new Promise((resolve14, reject2) => {
-        res = resolve14;
+      const promise2 = new Promise((resolve16, reject2) => {
+        res = resolve16;
         rej = reject2;
       });
       return { promise: promise2, resolve: res, reject: rej };
@@ -5125,20 +5125,20 @@ var require_formdata = __commonJS({
         name7 = webidl.converters.USVString(name7);
         value3 = isBlobLike(value3) ? webidl.converters.Blob(value3, { strict: false }) : webidl.converters.USVString(value3);
         filename = arguments.length === 3 ? webidl.converters.USVString(filename) : void 0;
-        const entry25 = makeEntry(name7, value3, filename);
-        this[kState].push(entry25);
+        const entry28 = makeEntry(name7, value3, filename);
+        this[kState].push(entry28);
       }
       delete(name7) {
         webidl.brandCheck(this, _FormData);
         webidl.argumentLengthCheck(arguments, 1, { header: "FormData.delete" });
         name7 = webidl.converters.USVString(name7);
-        this[kState] = this[kState].filter((entry25) => entry25.name !== name7);
+        this[kState] = this[kState].filter((entry28) => entry28.name !== name7);
       }
       get(name7) {
         webidl.brandCheck(this, _FormData);
         webidl.argumentLengthCheck(arguments, 1, { header: "FormData.get" });
         name7 = webidl.converters.USVString(name7);
-        const idx = this[kState].findIndex((entry25) => entry25.name === name7);
+        const idx = this[kState].findIndex((entry28) => entry28.name === name7);
         if (idx === -1) {
           return null;
         }
@@ -5148,13 +5148,13 @@ var require_formdata = __commonJS({
         webidl.brandCheck(this, _FormData);
         webidl.argumentLengthCheck(arguments, 1, { header: "FormData.getAll" });
         name7 = webidl.converters.USVString(name7);
-        return this[kState].filter((entry25) => entry25.name === name7).map((entry25) => entry25.value);
+        return this[kState].filter((entry28) => entry28.name === name7).map((entry28) => entry28.value);
       }
       has(name7) {
         webidl.brandCheck(this, _FormData);
         webidl.argumentLengthCheck(arguments, 1, { header: "FormData.has" });
         name7 = webidl.converters.USVString(name7);
-        return this[kState].findIndex((entry25) => entry25.name === name7) !== -1;
+        return this[kState].findIndex((entry28) => entry28.name === name7) !== -1;
       }
       set(name7, value3, filename = void 0) {
         webidl.brandCheck(this, _FormData);
@@ -5167,16 +5167,16 @@ var require_formdata = __commonJS({
         name7 = webidl.converters.USVString(name7);
         value3 = isBlobLike(value3) ? webidl.converters.Blob(value3, { strict: false }) : webidl.converters.USVString(value3);
         filename = arguments.length === 3 ? toUSVString(filename) : void 0;
-        const entry25 = makeEntry(name7, value3, filename);
-        const idx = this[kState].findIndex((entry26) => entry26.name === name7);
+        const entry28 = makeEntry(name7, value3, filename);
+        const idx = this[kState].findIndex((entry29) => entry29.name === name7);
         if (idx !== -1) {
           this[kState] = [
             ...this[kState].slice(0, idx),
-            entry25,
-            ...this[kState].slice(idx + 1).filter((entry26) => entry26.name !== name7)
+            entry28,
+            ...this[kState].slice(idx + 1).filter((entry29) => entry29.name !== name7)
           ];
         } else {
-          this[kState].push(entry25);
+          this[kState].push(entry28);
         }
       }
       entries() {
@@ -5528,8 +5528,8 @@ Content-Type: ${value3.type || "application/octet-stream"}\r
                 });
               }
             });
-            const busboyResolve = new Promise((resolve14, reject2) => {
-              busboy.on("finish", resolve14);
+            const busboyResolve = new Promise((resolve16, reject2) => {
+              busboy.on("finish", resolve16);
               busboy.on("error", (err) => reject2(new TypeError(err)));
             });
             if (this.body !== null) for await (const chunk of consumeBody(this[kState].body)) busboy.write(chunk);
@@ -6063,9 +6063,9 @@ var require_dispatcher_base = __commonJS({
       }
       close(callback) {
         if (callback === void 0) {
-          return new Promise((resolve14, reject2) => {
+          return new Promise((resolve16, reject2) => {
             this.close((err, data3) => {
-              return err ? reject2(err) : resolve14(data3);
+              return err ? reject2(err) : resolve16(data3);
             });
           });
         }
@@ -6103,12 +6103,12 @@ var require_dispatcher_base = __commonJS({
           err = null;
         }
         if (callback === void 0) {
-          return new Promise((resolve14, reject2) => {
+          return new Promise((resolve16, reject2) => {
             this.destroy(err, (err2, data3) => {
               return err2 ? (
                 /* istanbul ignore next: should never error */
                 reject2(err2)
-              ) : resolve14(data3);
+              ) : resolve16(data3);
             });
           });
         }
@@ -7168,16 +7168,16 @@ var require_client = __commonJS({
         return this[kNeedDrain] < 2;
       }
       async [kClose]() {
-        return new Promise((resolve14) => {
+        return new Promise((resolve16) => {
           if (!this[kSize]) {
-            resolve14(null);
+            resolve16(null);
           } else {
-            this[kClosedResolve] = resolve14;
+            this[kClosedResolve] = resolve16;
           }
         });
       }
       async [kDestroy](err) {
-        return new Promise((resolve14) => {
+        return new Promise((resolve16) => {
           const requests = this[kQueue].splice(this[kPendingIdx]);
           for (let i = 0; i < requests.length; i++) {
             const request2 = requests[i];
@@ -7188,7 +7188,7 @@ var require_client = __commonJS({
               this[kClosedResolve]();
               this[kClosedResolve] = null;
             }
-            resolve14();
+            resolve16();
           };
           if (this[kHTTP2Session] != null) {
             util2.destroy(this[kHTTP2Session], err);
@@ -7768,7 +7768,7 @@ var require_client = __commonJS({
         });
       }
       try {
-        const socket = await new Promise((resolve14, reject2) => {
+        const socket = await new Promise((resolve16, reject2) => {
           client[kConnector]({
             host,
             hostname: hostname2,
@@ -7780,7 +7780,7 @@ var require_client = __commonJS({
             if (err) {
               reject2(err);
             } else {
-              resolve14(socket2);
+              resolve16(socket2);
             }
           });
         });
@@ -8404,12 +8404,12 @@ upgrade: ${upgrade}\r
           cb();
         }
       }
-      const waitForDrain = () => new Promise((resolve14, reject2) => {
+      const waitForDrain = () => new Promise((resolve16, reject2) => {
         assert2(callback === null);
         if (socket[kError]) {
           reject2(socket[kError]);
         } else {
-          callback = resolve14;
+          callback = resolve16;
         }
       });
       if (client[kHTTPConnVersion] === "h2") {
@@ -8754,8 +8754,8 @@ var require_pool_base = __commonJS({
         if (this[kQueue].isEmpty()) {
           return Promise.all(this[kClients].map((c) => c.close()));
         } else {
-          return new Promise((resolve14) => {
-            this[kClosedResolve] = resolve14;
+          return new Promise((resolve16) => {
+            this[kClosedResolve] = resolve16;
           });
         }
       }
@@ -9333,7 +9333,7 @@ var require_readable = __commonJS({
         if (this.closed) {
           return Promise.resolve(null);
         }
-        return new Promise((resolve14, reject2) => {
+        return new Promise((resolve16, reject2) => {
           const signalListenerCleanup = signal ? util2.addAbortListener(signal, () => {
             this.destroy();
           }) : noop;
@@ -9342,7 +9342,7 @@ var require_readable = __commonJS({
             if (signal && signal.aborted) {
               reject2(signal.reason || Object.assign(new Error("The operation was aborted"), { name: "AbortError" }));
             } else {
-              resolve14(null);
+              resolve16(null);
             }
           }).on("error", noop).on("data", function(chunk) {
             limit2 -= chunk.length;
@@ -9364,11 +9364,11 @@ var require_readable = __commonJS({
         throw new TypeError("unusable");
       }
       assert2(!stream[kConsume]);
-      return new Promise((resolve14, reject2) => {
+      return new Promise((resolve16, reject2) => {
         stream[kConsume] = {
           type: type2,
           stream,
-          resolve: resolve14,
+          resolve: resolve16,
           reject: reject2,
           length: 0,
           body: []
@@ -9403,12 +9403,12 @@ var require_readable = __commonJS({
       }
     }
     function consumeEnd(consume2) {
-      const { type: type2, body: body9, resolve: resolve14, stream, length } = consume2;
+      const { type: type2, body: body9, resolve: resolve16, stream, length } = consume2;
       try {
         if (type2 === "text") {
-          resolve14(toUSVString(Buffer.concat(body9)));
+          resolve16(toUSVString(Buffer.concat(body9)));
         } else if (type2 === "json") {
-          resolve14(JSON.parse(Buffer.concat(body9)));
+          resolve16(JSON.parse(Buffer.concat(body9)));
         } else if (type2 === "arrayBuffer") {
           const dst = new Uint8Array(length);
           let pos = 0;
@@ -9416,12 +9416,12 @@ var require_readable = __commonJS({
             dst.set(buf, pos);
             pos += buf.byteLength;
           }
-          resolve14(dst.buffer);
+          resolve16(dst.buffer);
         } else if (type2 === "blob") {
           if (!Blob2) {
             Blob2 = require("buffer").Blob;
           }
-          resolve14(new Blob2(body9, { type: stream[kContentType] }));
+          resolve16(new Blob2(body9, { type: stream[kContentType] }));
         }
         consumeFinish(consume2);
       } catch (err) {
@@ -9676,9 +9676,9 @@ var require_api_request = __commonJS({
     };
     function request2(opts, callback) {
       if (callback === void 0) {
-        return new Promise((resolve14, reject2) => {
+        return new Promise((resolve16, reject2) => {
           request2.call(this, opts, (err, data3) => {
-            return err ? reject2(err) : resolve14(data3);
+            return err ? reject2(err) : resolve16(data3);
           });
         });
       }
@@ -9851,9 +9851,9 @@ var require_api_stream = __commonJS({
     };
     function stream(opts, factory, callback) {
       if (callback === void 0) {
-        return new Promise((resolve14, reject2) => {
+        return new Promise((resolve16, reject2) => {
           stream.call(this, opts, factory, (err, data3) => {
-            return err ? reject2(err) : resolve14(data3);
+            return err ? reject2(err) : resolve16(data3);
           });
         });
       }
@@ -10134,9 +10134,9 @@ var require_api_upgrade = __commonJS({
     };
     function upgrade(opts, callback) {
       if (callback === void 0) {
-        return new Promise((resolve14, reject2) => {
+        return new Promise((resolve16, reject2) => {
           upgrade.call(this, opts, (err, data3) => {
-            return err ? reject2(err) : resolve14(data3);
+            return err ? reject2(err) : resolve16(data3);
           });
         });
       }
@@ -10225,9 +10225,9 @@ var require_api_connect = __commonJS({
     };
     function connect2(opts, callback) {
       if (callback === void 0) {
-        return new Promise((resolve14, reject2) => {
+        return new Promise((resolve16, reject2) => {
           connect2.call(this, opts, (err, data3) => {
-            return err ? reject2(err) : resolve14(data3);
+            return err ? reject2(err) : resolve16(data3);
           });
         });
       }
@@ -13849,7 +13849,7 @@ var require_fetch = __commonJS({
       async function dispatch({ body: body9 }) {
         const url2 = requestCurrentURL(request2);
         const agent = fetchParams.controller.dispatcher;
-        return new Promise((resolve14, reject2) => agent.dispatch(
+        return new Promise((resolve16, reject2) => agent.dispatch(
           {
             path: url2.pathname + url2.search,
             origin: url2.origin,
@@ -13925,7 +13925,7 @@ var require_fetch = __commonJS({
                   }
                 }
               }
-              resolve14({
+              resolve16({
                 status,
                 statusText,
                 headersList: headers[kHeadersList],
@@ -13968,7 +13968,7 @@ var require_fetch = __commonJS({
                 const val2 = headersList[n + 1].toString("latin1");
                 headers[kHeadersList].append(key, val2);
               }
-              resolve14({
+              resolve16({
                 status,
                 statusText: STATUS_CODES[status],
                 headersList: headers[kHeadersList],
@@ -17322,11 +17322,11 @@ var require_lib = __commonJS({
     };
     var __awaiter = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
       function adopt(value3) {
-        return value3 instanceof P ? value3 : new P(function(resolve14) {
-          resolve14(value3);
+        return value3 instanceof P ? value3 : new P(function(resolve16) {
+          resolve16(value3);
         });
       }
-      return new (P || (P = Promise))(function(resolve14, reject2) {
+      return new (P || (P = Promise))(function(resolve16, reject2) {
         function fulfilled(value3) {
           try {
             step(generator.next(value3));
@@ -17342,7 +17342,7 @@ var require_lib = __commonJS({
           }
         }
         function step(result) {
-          result.done ? resolve14(result.value) : adopt(result.value).then(fulfilled, rejected);
+          result.done ? resolve16(result.value) : adopt(result.value).then(fulfilled, rejected);
         }
         step((generator = generator.apply(thisArg, _arguments || [])).next());
       });
@@ -17428,26 +17428,26 @@ var require_lib = __commonJS({
       }
       readBody() {
         return __awaiter(this, void 0, void 0, function* () {
-          return new Promise((resolve14) => __awaiter(this, void 0, void 0, function* () {
+          return new Promise((resolve16) => __awaiter(this, void 0, void 0, function* () {
             let output = Buffer.alloc(0);
             this.message.on("data", (chunk) => {
               output = Buffer.concat([output, chunk]);
             });
             this.message.on("end", () => {
-              resolve14(output.toString());
+              resolve16(output.toString());
             });
           }));
         });
       }
       readBodyBuffer() {
         return __awaiter(this, void 0, void 0, function* () {
-          return new Promise((resolve14) => __awaiter(this, void 0, void 0, function* () {
+          return new Promise((resolve16) => __awaiter(this, void 0, void 0, function* () {
             const chunks = [];
             this.message.on("data", (chunk) => {
               chunks.push(chunk);
             });
             this.message.on("end", () => {
-              resolve14(Buffer.concat(chunks));
+              resolve16(Buffer.concat(chunks));
             });
           }));
         });
@@ -17656,14 +17656,14 @@ var require_lib = __commonJS({
        */
       requestRaw(info3, data3) {
         return __awaiter(this, void 0, void 0, function* () {
-          return new Promise((resolve14, reject2) => {
+          return new Promise((resolve16, reject2) => {
             function callbackForResult(err, res) {
               if (err) {
                 reject2(err);
               } else if (!res) {
                 reject2(new Error("Unknown error"));
               } else {
-                resolve14(res);
+                resolve16(res);
               }
             }
             this.requestRawWithCallback(info3, data3, callbackForResult);
@@ -17845,12 +17845,12 @@ var require_lib = __commonJS({
         return __awaiter(this, void 0, void 0, function* () {
           retryNumber = Math.min(ExponentialBackoffCeiling, retryNumber);
           const ms = ExponentialBackoffTimeSlice * Math.pow(2, retryNumber);
-          return new Promise((resolve14) => setTimeout(() => resolve14(), ms));
+          return new Promise((resolve16) => setTimeout(() => resolve16(), ms));
         });
       }
       _processResponse(res, options2) {
         return __awaiter(this, void 0, void 0, function* () {
-          return new Promise((resolve14, reject2) => __awaiter(this, void 0, void 0, function* () {
+          return new Promise((resolve16, reject2) => __awaiter(this, void 0, void 0, function* () {
             const statusCode = res.message.statusCode || 0;
             const response = {
               statusCode,
@@ -17858,7 +17858,7 @@ var require_lib = __commonJS({
               headers: {}
             };
             if (statusCode === HttpCodes.NotFound) {
-              resolve14(response);
+              resolve16(response);
             }
             function dateTimeDeserializer(key, value3) {
               if (typeof value3 === "string") {
@@ -17897,7 +17897,7 @@ var require_lib = __commonJS({
               err.result = response.result;
               reject2(err);
             } else {
-              resolve14(response);
+              resolve16(response);
             }
           }));
         });
@@ -17914,11 +17914,11 @@ var require_auth = __commonJS({
     "use strict";
     var __awaiter = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
       function adopt(value3) {
-        return value3 instanceof P ? value3 : new P(function(resolve14) {
-          resolve14(value3);
+        return value3 instanceof P ? value3 : new P(function(resolve16) {
+          resolve16(value3);
         });
       }
-      return new (P || (P = Promise))(function(resolve14, reject2) {
+      return new (P || (P = Promise))(function(resolve16, reject2) {
         function fulfilled(value3) {
           try {
             step(generator.next(value3));
@@ -17934,7 +17934,7 @@ var require_auth = __commonJS({
           }
         }
         function step(result) {
-          result.done ? resolve14(result.value) : adopt(result.value).then(fulfilled, rejected);
+          result.done ? resolve16(result.value) : adopt(result.value).then(fulfilled, rejected);
         }
         step((generator = generator.apply(thisArg, _arguments || [])).next());
       });
@@ -18018,11 +18018,11 @@ var require_oidc_utils = __commonJS({
     "use strict";
     var __awaiter = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
       function adopt(value3) {
-        return value3 instanceof P ? value3 : new P(function(resolve14) {
-          resolve14(value3);
+        return value3 instanceof P ? value3 : new P(function(resolve16) {
+          resolve16(value3);
         });
       }
-      return new (P || (P = Promise))(function(resolve14, reject2) {
+      return new (P || (P = Promise))(function(resolve16, reject2) {
         function fulfilled(value3) {
           try {
             step(generator.next(value3));
@@ -18038,7 +18038,7 @@ var require_oidc_utils = __commonJS({
           }
         }
         function step(result) {
-          result.done ? resolve14(result.value) : adopt(result.value).then(fulfilled, rejected);
+          result.done ? resolve16(result.value) : adopt(result.value).then(fulfilled, rejected);
         }
         step((generator = generator.apply(thisArg, _arguments || [])).next());
       });
@@ -18116,11 +18116,11 @@ var require_summary = __commonJS({
     "use strict";
     var __awaiter = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
       function adopt(value3) {
-        return value3 instanceof P ? value3 : new P(function(resolve14) {
-          resolve14(value3);
+        return value3 instanceof P ? value3 : new P(function(resolve16) {
+          resolve16(value3);
         });
       }
-      return new (P || (P = Promise))(function(resolve14, reject2) {
+      return new (P || (P = Promise))(function(resolve16, reject2) {
         function fulfilled(value3) {
           try {
             step(generator.next(value3));
@@ -18136,7 +18136,7 @@ var require_summary = __commonJS({
           }
         }
         function step(result) {
-          result.done ? resolve14(result.value) : adopt(result.value).then(fulfilled, rejected);
+          result.done ? resolve16(result.value) : adopt(result.value).then(fulfilled, rejected);
         }
         step((generator = generator.apply(thisArg, _arguments || [])).next());
       });
@@ -18482,11 +18482,11 @@ var require_io_util = __commonJS({
     };
     var __awaiter = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
       function adopt(value3) {
-        return value3 instanceof P ? value3 : new P(function(resolve14) {
-          resolve14(value3);
+        return value3 instanceof P ? value3 : new P(function(resolve16) {
+          resolve16(value3);
         });
       }
-      return new (P || (P = Promise))(function(resolve14, reject2) {
+      return new (P || (P = Promise))(function(resolve16, reject2) {
         function fulfilled(value3) {
           try {
             step(generator.next(value3));
@@ -18502,7 +18502,7 @@ var require_io_util = __commonJS({
           }
         }
         function step(result) {
-          result.done ? resolve14(result.value) : adopt(result.value).then(fulfilled, rejected);
+          result.done ? resolve16(result.value) : adopt(result.value).then(fulfilled, rejected);
         }
         step((generator = generator.apply(thisArg, _arguments || [])).next());
       });
@@ -18655,11 +18655,11 @@ var require_io = __commonJS({
     };
     var __awaiter = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
       function adopt(value3) {
-        return value3 instanceof P ? value3 : new P(function(resolve14) {
-          resolve14(value3);
+        return value3 instanceof P ? value3 : new P(function(resolve16) {
+          resolve16(value3);
         });
       }
-      return new (P || (P = Promise))(function(resolve14, reject2) {
+      return new (P || (P = Promise))(function(resolve16, reject2) {
         function fulfilled(value3) {
           try {
             step(generator.next(value3));
@@ -18675,7 +18675,7 @@ var require_io = __commonJS({
           }
         }
         function step(result) {
-          result.done ? resolve14(result.value) : adopt(result.value).then(fulfilled, rejected);
+          result.done ? resolve16(result.value) : adopt(result.value).then(fulfilled, rejected);
         }
         step((generator = generator.apply(thisArg, _arguments || [])).next());
       });
@@ -18903,11 +18903,11 @@ var require_toolrunner = __commonJS({
     };
     var __awaiter = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
       function adopt(value3) {
-        return value3 instanceof P ? value3 : new P(function(resolve14) {
-          resolve14(value3);
+        return value3 instanceof P ? value3 : new P(function(resolve16) {
+          resolve16(value3);
         });
       }
-      return new (P || (P = Promise))(function(resolve14, reject2) {
+      return new (P || (P = Promise))(function(resolve16, reject2) {
         function fulfilled(value3) {
           try {
             step(generator.next(value3));
@@ -18923,7 +18923,7 @@ var require_toolrunner = __commonJS({
           }
         }
         function step(result) {
-          result.done ? resolve14(result.value) : adopt(result.value).then(fulfilled, rejected);
+          result.done ? resolve16(result.value) : adopt(result.value).then(fulfilled, rejected);
         }
         step((generator = generator.apply(thisArg, _arguments || [])).next());
       });
@@ -19151,7 +19151,7 @@ var require_toolrunner = __commonJS({
             this.toolPath = path.resolve(process.cwd(), this.options.cwd || process.cwd(), this.toolPath);
           }
           this.toolPath = yield io.which(this.toolPath, true);
-          return new Promise((resolve14, reject2) => __awaiter(this, void 0, void 0, function* () {
+          return new Promise((resolve16, reject2) => __awaiter(this, void 0, void 0, function* () {
             this._debug(`exec tool: ${this.toolPath}`);
             this._debug("arguments:");
             for (const arg of this.args) {
@@ -19234,7 +19234,7 @@ var require_toolrunner = __commonJS({
               if (error40) {
                 reject2(error40);
               } else {
-                resolve14(exitCode);
+                resolve16(exitCode);
               }
             });
             if (this.options.input) {
@@ -19387,11 +19387,11 @@ var require_exec = __commonJS({
     };
     var __awaiter = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
       function adopt(value3) {
-        return value3 instanceof P ? value3 : new P(function(resolve14) {
-          resolve14(value3);
+        return value3 instanceof P ? value3 : new P(function(resolve16) {
+          resolve16(value3);
         });
       }
-      return new (P || (P = Promise))(function(resolve14, reject2) {
+      return new (P || (P = Promise))(function(resolve16, reject2) {
         function fulfilled(value3) {
           try {
             step(generator.next(value3));
@@ -19407,7 +19407,7 @@ var require_exec = __commonJS({
           }
         }
         function step(result) {
-          result.done ? resolve14(result.value) : adopt(result.value).then(fulfilled, rejected);
+          result.done ? resolve16(result.value) : adopt(result.value).then(fulfilled, rejected);
         }
         step((generator = generator.apply(thisArg, _arguments || [])).next());
       });
@@ -19498,11 +19498,11 @@ var require_platform = __commonJS({
     };
     var __awaiter = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
       function adopt(value3) {
-        return value3 instanceof P ? value3 : new P(function(resolve14) {
-          resolve14(value3);
+        return value3 instanceof P ? value3 : new P(function(resolve16) {
+          resolve16(value3);
         });
       }
-      return new (P || (P = Promise))(function(resolve14, reject2) {
+      return new (P || (P = Promise))(function(resolve16, reject2) {
         function fulfilled(value3) {
           try {
             step(generator.next(value3));
@@ -19518,7 +19518,7 @@ var require_platform = __commonJS({
           }
         }
         function step(result) {
-          result.done ? resolve14(result.value) : adopt(result.value).then(fulfilled, rejected);
+          result.done ? resolve16(result.value) : adopt(result.value).then(fulfilled, rejected);
         }
         step((generator = generator.apply(thisArg, _arguments || [])).next());
       });
@@ -19617,11 +19617,11 @@ var require_core = __commonJS({
     };
     var __awaiter = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
       function adopt(value3) {
-        return value3 instanceof P ? value3 : new P(function(resolve14) {
-          resolve14(value3);
+        return value3 instanceof P ? value3 : new P(function(resolve16) {
+          resolve16(value3);
         });
       }
-      return new (P || (P = Promise))(function(resolve14, reject2) {
+      return new (P || (P = Promise))(function(resolve16, reject2) {
         function fulfilled(value3) {
           try {
             step(generator.next(value3));
@@ -19637,7 +19637,7 @@ var require_core = __commonJS({
           }
         }
         function step(result) {
-          result.done ? resolve14(result.value) : adopt(result.value).then(fulfilled, rejected);
+          result.done ? resolve16(result.value) : adopt(result.value).then(fulfilled, rejected);
         }
         step((generator = generator.apply(thisArg, _arguments || [])).next());
       });
@@ -20718,10 +20718,10 @@ var require_strnum = __commonJS({
       }
       return numStr;
     }
-    function parse_int(numStr, base6) {
-      if (parseInt) return parseInt(numStr, base6);
-      else if (Number.parseInt) return Number.parseInt(numStr, base6);
-      else if (window && window.parseInt) return window.parseInt(numStr, base6);
+    function parse_int(numStr, base7) {
+      if (parseInt) return parseInt(numStr, base7);
+      else if (Number.parseInt) return Number.parseInt(numStr, base7);
+      else if (window && window.parseInt) return window.parseInt(numStr, base7);
       else throw new Error("parseInt, Number.parseInt, window.parseInt are not supported");
     }
     module2.exports = toNumber;
@@ -21338,8 +21338,8 @@ var require_OrderedObjParser = __commonJS({
         }
       }
     }
-    function fromCodePoint(str8, base6, prefix) {
-      const codePoint = Number.parseInt(str8, base6);
+    function fromCodePoint(str8, base7, prefix) {
+      const codePoint = Number.parseInt(str8, base7);
       if (codePoint >= 0 && codePoint <= 1114111) {
         return String.fromCodePoint(codePoint);
       } else {
@@ -22362,38 +22362,38 @@ var require_applyReviver = __commonJS({
         if (Array.isArray(val2)) {
           for (let i = 0, len = val2.length; i < len; ++i) {
             const v0 = val2[i];
-            const v124 = applyReviver(reviver, val2, String(i), v0);
-            if (v124 === void 0)
+            const v127 = applyReviver(reviver, val2, String(i), v0);
+            if (v127 === void 0)
               delete val2[i];
-            else if (v124 !== v0)
-              val2[i] = v124;
+            else if (v127 !== v0)
+              val2[i] = v127;
           }
         } else if (val2 instanceof Map) {
           for (const k of Array.from(val2.keys())) {
             const v0 = val2.get(k);
-            const v124 = applyReviver(reviver, val2, k, v0);
-            if (v124 === void 0)
+            const v127 = applyReviver(reviver, val2, k, v0);
+            if (v127 === void 0)
               val2.delete(k);
-            else if (v124 !== v0)
-              val2.set(k, v124);
+            else if (v127 !== v0)
+              val2.set(k, v127);
           }
         } else if (val2 instanceof Set) {
           for (const v0 of Array.from(val2)) {
-            const v124 = applyReviver(reviver, val2, v0, v0);
-            if (v124 === void 0)
+            const v127 = applyReviver(reviver, val2, v0, v0);
+            if (v127 === void 0)
               val2.delete(v0);
-            else if (v124 !== v0) {
+            else if (v127 !== v0) {
               val2.delete(v0);
-              val2.add(v124);
+              val2.add(v127);
             }
           }
         } else {
           for (const [k, v0] of Object.entries(val2)) {
-            const v124 = applyReviver(reviver, val2, k, v0);
-            if (v124 === void 0)
+            const v127 = applyReviver(reviver, val2, k, v0);
+            if (v127 === void 0)
               delete val2[k];
-            else if (v124 !== v0)
-              val2[k] = v124;
+            else if (v127 !== v0)
+              val2[k] = v127;
           }
         }
       }
@@ -22649,7 +22649,7 @@ var require_createNode = __commonJS({
       if (value3 instanceof String || value3 instanceof Number || value3 instanceof Boolean || typeof BigInt !== "undefined" && value3 instanceof BigInt) {
         value3 = value3.valueOf();
       }
-      const { aliasDuplicateObjects, onAnchor, onTagObj, schema: schema18, sourceObjects } = ctx;
+      const { aliasDuplicateObjects, onAnchor, onTagObj, schema: schema21, sourceObjects } = ctx;
       let ref2 = void 0;
       if (aliasDuplicateObjects && value3 && typeof value3 === "object") {
         ref2 = sourceObjects.get(value3);
@@ -22663,7 +22663,7 @@ var require_createNode = __commonJS({
       }
       if (tagName?.startsWith("!!"))
         tagName = defaultTagPrefix + tagName.slice(2);
-      let tagObj = findTagObject(value3, tagName, schema18.tags);
+      let tagObj = findTagObject(value3, tagName, schema21.tags);
       if (!tagObj) {
         if (value3 && typeof value3.toJSON === "function") {
           value3 = value3.toJSON();
@@ -22674,7 +22674,7 @@ var require_createNode = __commonJS({
             ref2.node = node2;
           return node2;
         }
-        tagObj = value3 instanceof Map ? schema18[identity2.MAP] : Symbol.iterator in Object(value3) ? schema18[identity2.SEQ] : schema18[identity2.MAP];
+        tagObj = value3 instanceof Map ? schema21[identity2.MAP] : Symbol.iterator in Object(value3) ? schema21[identity2.SEQ] : schema21[identity2.MAP];
       }
       if (onTagObj) {
         onTagObj(tagObj);
@@ -22700,7 +22700,7 @@ var require_Collection = __commonJS({
     var createNode = require_createNode();
     var identity2 = require_identity();
     var Node3 = require_Node();
-    function collectionFromPath(schema18, path, value3) {
+    function collectionFromPath(schema21, path, value3) {
       let v = value3;
       for (let i = path.length - 1; i >= 0; --i) {
         const k = path[i];
@@ -22718,16 +22718,16 @@ var require_Collection = __commonJS({
         onAnchor: () => {
           throw new Error("This should not happen, please report a bug.");
         },
-        schema: schema18,
+        schema: schema21,
         sourceObjects: /* @__PURE__ */ new Map()
       });
     }
     var isEmptyPath = (path) => path == null || typeof path === "object" && !!path[Symbol.iterator]().next().done;
     var Collection = class extends Node3.NodeBase {
-      constructor(type2, schema18) {
+      constructor(type2, schema21) {
         super(type2);
         Object.defineProperty(this, "schema", {
-          value: schema18,
+          value: schema21,
           configurable: true,
           enumerable: false,
           writable: true
@@ -22738,11 +22738,11 @@ var require_Collection = __commonJS({
        *
        * @param schema - If defined, overwrites the original's schema
        */
-      clone(schema18) {
+      clone(schema21) {
         const copy = Object.create(Object.getPrototypeOf(this), Object.getOwnPropertyDescriptors(this));
-        if (schema18)
-          copy.schema = schema18;
-        copy.items = copy.items.map((it) => identity2.isNode(it) || identity2.isPair(it) ? it.clone(schema18) : it);
+        if (schema21)
+          copy.schema = schema21;
+        copy.items = copy.items.map((it) => identity2.isNode(it) || identity2.isPair(it) ? it.clone(schema21) : it);
         if (this.range)
           copy.range = this.range.slice();
         return copy;
@@ -23691,12 +23691,12 @@ var require_Pair = __commonJS({
         this.key = key;
         this.value = value3;
       }
-      clone(schema18) {
+      clone(schema21) {
         let { key, value: value3 } = this;
         if (identity2.isNode(key))
-          key = key.clone(schema18);
+          key = key.clone(schema21);
         if (identity2.isNode(value3))
-          value3 = value3.clone(schema18);
+          value3 = value3.clone(schema21);
         return new _Pair(key, value3);
       }
       toJSON(_, ctx) {
@@ -23889,17 +23889,17 @@ var require_YAMLMap = __commonJS({
       static get tagName() {
         return "tag:yaml.org,2002:map";
       }
-      constructor(schema18) {
-        super(identity2.MAP, schema18);
+      constructor(schema21) {
+        super(identity2.MAP, schema21);
         this.items = [];
       }
       /**
        * A generic collection parsing method that can be extended
        * to other node classes that inherit from YAMLMap
        */
-      static from(schema18, obj2, ctx) {
+      static from(schema21, obj2, ctx) {
         const { keepUndefined, replacer } = ctx;
-        const map3 = new this(schema18);
+        const map3 = new this(schema21);
         const add = (key, value3) => {
           if (typeof replacer === "function")
             value3 = replacer.call(obj2, key, value3);
@@ -23915,8 +23915,8 @@ var require_YAMLMap = __commonJS({
           for (const key of Object.keys(obj2))
             add(key, obj2[key]);
         }
-        if (typeof schema18.sortMapEntries === "function") {
-          map3.items.sort(schema18.sortMapEntries);
+        if (typeof schema21.sortMapEntries === "function") {
+          map3.items.sort(schema21.sortMapEntries);
         }
         return map3;
       }
@@ -24023,7 +24023,7 @@ var require_map = __commonJS({
           onError("Expected a mapping for this tag");
         return map4;
       },
-      createNode: (schema18, obj2, ctx) => YAMLMap.YAMLMap.from(schema18, obj2, ctx)
+      createNode: (schema21, obj2, ctx) => YAMLMap.YAMLMap.from(schema21, obj2, ctx)
     };
     exports2.map = map3;
   }
@@ -24043,8 +24043,8 @@ var require_YAMLSeq = __commonJS({
       static get tagName() {
         return "tag:yaml.org,2002:seq";
       }
-      constructor(schema18) {
-        super(identity2.SEQ, schema18);
+      constructor(schema21) {
+        super(identity2.SEQ, schema21);
         this.items = [];
       }
       add(value3) {
@@ -24119,9 +24119,9 @@ var require_YAMLSeq = __commonJS({
           onComment
         });
       }
-      static from(schema18, obj2, ctx) {
+      static from(schema21, obj2, ctx) {
         const { replacer } = ctx;
-        const seq2 = new this(schema18);
+        const seq2 = new this(schema21);
         if (obj2 && Symbol.iterator in Object(obj2)) {
           let i = 0;
           for (let it of obj2) {
@@ -24161,7 +24161,7 @@ var require_seq = __commonJS({
           onError("Expected a sequence for this tag");
         return seq3;
       },
-      createNode: (schema18, obj2, ctx) => YAMLSeq.YAMLSeq.from(schema18, obj2, ctx)
+      createNode: (schema21, obj2, ctx) => YAMLSeq.YAMLSeq.from(schema21, obj2, ctx)
     };
     exports2.seq = seq2;
   }
@@ -24357,7 +24357,7 @@ var require_schema = __commonJS({
     var bool3 = require_bool();
     var float2 = require_float();
     var int4 = require_int();
-    var schema18 = [
+    var schema21 = [
       map3.map,
       seq2.seq,
       string4.string,
@@ -24370,7 +24370,7 @@ var require_schema = __commonJS({
       float2.floatExp,
       float2.float
     ];
-    exports2.schema = schema18;
+    exports2.schema = schema21;
   }
 });
 
@@ -24436,8 +24436,8 @@ var require_schema2 = __commonJS({
         return str8;
       }
     };
-    var schema18 = [map3.map, seq2.seq].concat(jsonScalars, jsonError);
-    exports2.schema = schema18;
+    var schema21 = [map3.map, seq2.seq].concat(jsonScalars, jsonError);
+    exports2.schema = schema21;
   }
 });
 
@@ -24541,9 +24541,9 @@ ${cn.comment}` : item2.comment;
         onError("Expected a sequence for this tag");
       return seq2;
     }
-    function createPairs(schema18, iterable, ctx) {
+    function createPairs(schema21, iterable, ctx) {
       const { replacer } = ctx;
-      const pairs3 = new YAMLSeq.YAMLSeq(schema18);
+      const pairs3 = new YAMLSeq.YAMLSeq(schema21);
       pairs3.tag = "tag:yaml.org,2002:pairs";
       let i = 0;
       if (iterable && Symbol.iterator in Object(iterable))
@@ -24628,8 +24628,8 @@ var require_omap = __commonJS({
         }
         return map3;
       }
-      static from(schema18, iterable, ctx) {
-        const pairs$1 = pairs2.createPairs(schema18, iterable, ctx);
+      static from(schema21, iterable, ctx) {
+        const pairs$1 = pairs2.createPairs(schema21, iterable, ctx);
         const omap3 = new this();
         omap3.items = pairs$1.items;
         return omap3;
@@ -24656,7 +24656,7 @@ var require_omap = __commonJS({
         }
         return Object.assign(new YAMLOMap(), pairs$1);
       },
-      createNode: (schema18, iterable, ctx) => YAMLOMap.from(schema18, iterable, ctx)
+      createNode: (schema21, iterable, ctx) => YAMLOMap.from(schema21, iterable, ctx)
     };
     exports2.YAMLOMap = YAMLOMap;
     exports2.omap = omap2;
@@ -24831,8 +24831,8 @@ var require_set = __commonJS({
     var Pair = require_Pair();
     var YAMLMap = require_YAMLMap();
     var YAMLSet = class _YAMLSet extends YAMLMap.YAMLMap {
-      constructor(schema18) {
-        super(schema18);
+      constructor(schema21) {
+        super(schema21);
         this.tag = _YAMLSet.tag;
       }
       add(key) {
@@ -24876,9 +24876,9 @@ var require_set = __commonJS({
         else
           throw new Error("Set items must all have null values");
       }
-      static from(schema18, iterable, ctx) {
+      static from(schema21, iterable, ctx) {
         const { replacer } = ctx;
-        const set4 = new this(schema18);
+        const set4 = new this(schema21);
         if (iterable && Symbol.iterator in Object(iterable))
           for (let value3 of iterable) {
             if (typeof replacer === "function")
@@ -24895,7 +24895,7 @@ var require_set = __commonJS({
       nodeClass: YAMLSet,
       default: false,
       tag: "tag:yaml.org,2002:set",
-      createNode: (schema18, iterable, ctx) => YAMLSet.from(schema18, iterable, ctx),
+      createNode: (schema21, iterable, ctx) => YAMLSet.from(schema21, iterable, ctx),
       resolve(map3, onError) {
         if (identity2.isMap(map3)) {
           if (map3.hasAllNullValues(true))
@@ -25017,7 +25017,7 @@ var require_schema3 = __commonJS({
     var pairs2 = require_pairs();
     var set3 = require_set();
     var timestamp3 = require_timestamp();
-    var schema18 = [
+    var schema21 = [
       map3.map,
       seq2.seq,
       string4.string,
@@ -25040,7 +25040,7 @@ var require_schema3 = __commonJS({
       timestamp3.floatTime,
       timestamp3.timestamp
     ];
-    exports2.schema = schema18;
+    exports2.schema = schema21;
   }
 });
 
@@ -25055,7 +25055,7 @@ var require_tags = __commonJS({
     var bool3 = require_bool();
     var float2 = require_float();
     var int4 = require_int();
-    var schema18 = require_schema();
+    var schema21 = require_schema();
     var schema$1 = require_schema2();
     var binary2 = require_binary();
     var merge4 = require_merge();
@@ -25065,7 +25065,7 @@ var require_tags = __commonJS({
     var set3 = require_set();
     var timestamp3 = require_timestamp();
     var schemas = /* @__PURE__ */ new Map([
-      ["core", schema18.schema],
+      ["core", schema21.schema],
       ["failsafe", [map3.map, seq2.seq, string4.string]],
       ["json", schema$1.schema],
       ["yaml11", schema$2.schema],
@@ -25149,9 +25149,9 @@ var require_Schema = __commonJS({
     var tags2 = require_tags();
     var sortMapEntriesByKey = (a, b) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0;
     var Schema2 = class _Schema {
-      constructor({ compat, customTags, merge: merge4, resolveKnownTags, schema: schema18, sortMapEntries, toStringDefaults }) {
+      constructor({ compat, customTags, merge: merge4, resolveKnownTags, schema: schema21, sortMapEntries, toStringDefaults }) {
         this.compat = Array.isArray(compat) ? tags2.getTags(compat, "compat") : compat ? tags2.getTags(null, compat) : null;
-        this.name = typeof schema18 === "string" && schema18 || "core";
+        this.name = typeof schema21 === "string" && schema21 || "core";
         this.knownTags = resolveKnownTags ? tags2.coreKnownTags : {};
         this.tags = tags2.getTags(customTags, this.name, merge4);
         this.toStringOptions = toStringDefaults ?? null;
@@ -26738,11 +26738,11 @@ var require_compose_scalar = __commonJS({
         scalar.comment = comment;
       return scalar;
     }
-    function findScalarTagByName(schema18, value3, tagName, tagToken, onError) {
+    function findScalarTagByName(schema21, value3, tagName, tagToken, onError) {
       if (tagName === "!")
-        return schema18[identity2.SCALAR];
+        return schema21[identity2.SCALAR];
       const matchWithTest = [];
-      for (const tag2 of schema18.tags) {
+      for (const tag2 of schema21.tags) {
         if (!tag2.collection && tag2.tag === tagName) {
           if (tag2.default && tag2.test)
             matchWithTest.push(tag2);
@@ -26753,18 +26753,18 @@ var require_compose_scalar = __commonJS({
       for (const tag2 of matchWithTest)
         if (tag2.test?.test(value3))
           return tag2;
-      const kt = schema18.knownTags[tagName];
+      const kt = schema21.knownTags[tagName];
       if (kt && !kt.collection) {
-        schema18.tags.push(Object.assign({}, kt, { default: false, test: void 0 }));
+        schema21.tags.push(Object.assign({}, kt, { default: false, test: void 0 }));
         return kt;
       }
       onError(tagToken, "TAG_RESOLVE_FAILED", `Unresolved tag: ${tagName}`, tagName !== "tag:yaml.org,2002:str");
-      return schema18[identity2.SCALAR];
+      return schema21[identity2.SCALAR];
     }
-    function findScalarTagByTest({ atKey, directives, schema: schema18 }, value3, token, onError) {
-      const tag2 = schema18.tags.find((tag3) => (tag3.default === true || atKey && tag3.default === "key") && tag3.test?.test(value3)) || schema18[identity2.SCALAR];
-      if (schema18.compat) {
-        const compat = schema18.compat.find((tag3) => tag3.default && tag3.test?.test(value3)) ?? schema18[identity2.SCALAR];
+    function findScalarTagByTest({ atKey, directives, schema: schema21 }, value3, token, onError) {
+      const tag2 = schema21.tags.find((tag3) => (tag3.default === true || atKey && tag3.default === "key") && tag3.test?.test(value3)) || schema21[identity2.SCALAR];
+      if (schema21.compat) {
+        const compat = schema21.compat.find((tag3) => tag3.default && tag3.test?.test(value3)) ?? schema21[identity2.SCALAR];
         if (tag2.tag !== compat.tag) {
           const ts = directives.tagString(tag2.tag);
           const cs = directives.tagString(compat.tag);
@@ -57203,7 +57203,7 @@ __export(index_exports, {
   run: () => run2
 });
 module.exports = __toCommonJS(index_exports);
-var import_node_fs10 = require("node:fs");
+var import_node_fs12 = require("node:fs");
 var core2 = __toESM(require_core());
 
 // ../packages/cli/src/core/ci-context.ts
@@ -57823,11 +57823,11 @@ var githubCall = (f, token) => (url2, method, body9) => f(url2, {
   ...body9 ? { body: JSON.stringify(body9) } : {}
 });
 async function upsertStickyComment(a) {
-  const base6 = `${a.apiUrl ?? process.env.GITHUB_API_URL ?? "https://api.github.com"}/repos/${a.repo}/issues`;
+  const base7 = `${a.apiUrl ?? process.env.GITHUB_API_URL ?? "https://api.github.com"}/repos/${a.repo}/issues`;
   return upsert({
     call: githubCall(a.fetchImpl ?? fetch, a.token),
-    list: `${base6}/${a.prNumber}/comments`,
-    item: (id2) => `${base6}/comments/${id2}`,
+    list: `${base7}/${a.prNumber}/comments`,
+    item: (id2) => `${base7}/comments/${id2}`,
     updateMethod: "PATCH",
     marker: a.marker,
     body: a.body,
@@ -58449,9 +58449,9 @@ function Type$1(tag2, options2) {
   }
 }
 var type = Type$1;
-function compileList(schema18, name7) {
+function compileList(schema21, name7) {
   var result = [];
-  schema18[name7].forEach(function(currentType) {
+  schema21[name7].forEach(function(currentType) {
     var newIndex = result.length;
     result.forEach(function(previousType, previousIndex) {
       if (previousType.tag === currentType.tag && previousType.kind === currentType.kind && previousType.multi === currentType.multi) {
@@ -60258,7 +60258,7 @@ var DEPRECATED_BOOLEANS_SYNTAX = [
   "OFF"
 ];
 var DEPRECATED_BASE60_SYNTAX = /^[-+]?[0-9_]+(?::[0-9_]+)+(?:\.[0-9_]*)?$/;
-function compileStyleMap(schema18, map3) {
+function compileStyleMap(schema21, map3) {
   var result, keys, index, length, tag2, style, type2;
   if (map3 === null) return {};
   result = {};
@@ -60269,7 +60269,7 @@ function compileStyleMap(schema18, map3) {
     if (tag2.slice(0, 2) === "!!") {
       tag2 = "tag:yaml.org,2002:" + tag2.slice(2);
     }
-    type2 = schema18.compiledTypeMap["fallback"][tag2];
+    type2 = schema21.compiledTypeMap["fallback"][tag2];
     if (type2 && _hasOwnProperty.call(type2.styleAliases, style)) {
       style = type2.styleAliases[style];
     }
@@ -60953,11 +60953,11 @@ function executorFromEngineYaml(yamlText) {
       pushReference(references, s["script"]);
       const ds = s["data-sources"];
       if (Array.isArray(ds)) {
-        for (const entry25 of ds) {
-          if (typeof entry25 === "string") {
-            pushReference(references, entry25);
-          } else if (entry25 && typeof entry25 === "object") {
-            const obj2 = entry25;
+        for (const entry28 of ds) {
+          if (typeof entry28 === "string") {
+            pushReference(references, entry28);
+          } else if (entry28 && typeof entry28 === "object") {
+            const obj2 = entry28;
             pushReference(references, obj2["path"]);
           }
         }
@@ -60966,8 +60966,8 @@ function executorFromEngineYaml(yamlText) {
   }
   const includes = root["included-configs"];
   if (Array.isArray(includes)) {
-    for (const entry25 of includes) {
-      pushReference(references, entry25);
+    for (const entry28 of includes) {
+      pushReference(references, entry28);
     }
   } else if (typeof includes === "string") {
     pushReference(references, includes);
@@ -63790,15 +63790,15 @@ pp$5.parseExprSubscripts = function(refDestructuringErrors, forInit) {
   }
   return result;
 };
-pp$5.parseSubscripts = function(base6, startPos, startLoc, noCalls, forInit) {
-  var maybeAsyncArrow = this.options.ecmaVersion >= 8 && base6.type === "Identifier" && base6.name === "async" && this.lastTokEnd === base6.end && !this.canInsertSemicolon() && base6.end - base6.start === 5 && this.potentialArrowAt === base6.start;
+pp$5.parseSubscripts = function(base7, startPos, startLoc, noCalls, forInit) {
+  var maybeAsyncArrow = this.options.ecmaVersion >= 8 && base7.type === "Identifier" && base7.name === "async" && this.lastTokEnd === base7.end && !this.canInsertSemicolon() && base7.end - base7.start === 5 && this.potentialArrowAt === base7.start;
   var optionalChained = false;
   while (true) {
-    var element2 = this.parseSubscript(base6, startPos, startLoc, noCalls, maybeAsyncArrow, optionalChained, forInit);
+    var element2 = this.parseSubscript(base7, startPos, startLoc, noCalls, maybeAsyncArrow, optionalChained, forInit);
     if (element2.optional) {
       optionalChained = true;
     }
-    if (element2 === base6 || element2.type === "ArrowFunctionExpression") {
+    if (element2 === base7 || element2.type === "ArrowFunctionExpression") {
       if (optionalChained) {
         var chainNode = this.startNodeAt(startPos, startLoc);
         chainNode.expression = element2;
@@ -63806,7 +63806,7 @@ pp$5.parseSubscripts = function(base6, startPos, startLoc, noCalls, forInit) {
       }
       return element2;
     }
-    base6 = element2;
+    base7 = element2;
   }
 };
 pp$5.shouldParseAsyncArrow = function() {
@@ -63815,7 +63815,7 @@ pp$5.shouldParseAsyncArrow = function() {
 pp$5.parseSubscriptAsyncArrow = function(startPos, startLoc, exprList, forInit) {
   return this.parseArrowExpression(this.startNodeAt(startPos, startLoc), exprList, true, forInit);
 };
-pp$5.parseSubscript = function(base6, startPos, startLoc, noCalls, maybeAsyncArrow, optionalChained, forInit) {
+pp$5.parseSubscript = function(base7, startPos, startLoc, noCalls, maybeAsyncArrow, optionalChained, forInit) {
   var optionalSupported = this.options.ecmaVersion >= 11;
   var optional2 = optionalSupported && this.eat(types$1.questionDot);
   if (noCalls && optional2) {
@@ -63824,11 +63824,11 @@ pp$5.parseSubscript = function(base6, startPos, startLoc, noCalls, maybeAsyncArr
   var computed = this.eat(types$1.bracketL);
   if (computed || optional2 && this.type !== types$1.parenL && this.type !== types$1.backQuote || this.eat(types$1.dot)) {
     var node = this.startNodeAt(startPos, startLoc);
-    node.object = base6;
+    node.object = base7;
     if (computed) {
       node.property = this.parseExpression();
       this.expect(types$1.bracketR);
-    } else if (this.type === types$1.privateId && base6.type !== "Super") {
+    } else if (this.type === types$1.privateId && base7.type !== "Super") {
       node.property = this.parsePrivateIdent();
     } else {
       node.property = this.parseIdent(this.options.allowReserved !== "never");
@@ -63837,7 +63837,7 @@ pp$5.parseSubscript = function(base6, startPos, startLoc, noCalls, maybeAsyncArr
     if (optionalSupported) {
       node.optional = optional2;
     }
-    base6 = this.finishNode(node, "MemberExpression");
+    base7 = this.finishNode(node, "MemberExpression");
   } else if (!noCalls && this.eat(types$1.parenL)) {
     var refDestructuringErrors = new DestructuringErrors(), oldYieldPos = this.yieldPos, oldAwaitPos = this.awaitPos, oldAwaitIdentPos = this.awaitIdentPos;
     this.yieldPos = 0;
@@ -63860,22 +63860,22 @@ pp$5.parseSubscript = function(base6, startPos, startLoc, noCalls, maybeAsyncArr
     this.awaitPos = oldAwaitPos || this.awaitPos;
     this.awaitIdentPos = oldAwaitIdentPos || this.awaitIdentPos;
     var node$1 = this.startNodeAt(startPos, startLoc);
-    node$1.callee = base6;
+    node$1.callee = base7;
     node$1.arguments = exprList;
     if (optionalSupported) {
       node$1.optional = optional2;
     }
-    base6 = this.finishNode(node$1, "CallExpression");
+    base7 = this.finishNode(node$1, "CallExpression");
   } else if (this.type === types$1.backQuote) {
     if (optional2 || optionalChained) {
       this.raise(this.start, "Optional chaining cannot appear in the tag of tagged template expressions");
     }
     var node$2 = this.startNodeAt(startPos, startLoc);
-    node$2.tag = base6;
+    node$2.tag = base7;
     node$2.quasi = this.parseTemplate({ isTagged: true });
-    base6 = this.finishNode(node$2, "TaggedTemplateExpression");
+    base7 = this.finishNode(node$2, "TaggedTemplateExpression");
   }
-  return base6;
+  return base7;
 };
 pp$5.parseExprAtom = function(refDestructuringErrors, forInit, forNew) {
   if (this.type === types$1.slash) {
@@ -64771,9 +64771,9 @@ var ecmaVersion;
 var i;
 var list6;
 var pp$1 = Parser.prototype;
-var BranchID = function BranchID2(parent, base6) {
+var BranchID = function BranchID2(parent, base7) {
   this.parent = parent;
-  this.base = base6 || this;
+  this.base = base7 || this;
 };
 BranchID.prototype.separatedFrom = function separatedFrom(alt) {
   for (var self = this; self; self = self.parent) {
@@ -67118,9 +67118,9 @@ if (BROWSER_MATRIX_E2E.length !== BROWSER_MATRIX_FORMS.length * BROWSER_MATRIX_B
 }
 
 // ../packages/test-config/src/file-index.ts
-function engineAllowedForFile(entry25, engine) {
+function engineAllowedForFile(entry28, engine) {
   const eng = engine.toLowerCase();
-  const kinds2 = entry25.allowedEngineKinds ?? [];
+  const kinds2 = entry28.allowedEngineKinds ?? [];
   if (kinds2.length === 0) {
     return true;
   }
@@ -67360,8 +67360,8 @@ function samplerHeaders(subtree) {
   const headers = {};
   const seen = /* @__PURE__ */ new Set();
   let remaining = 32768;
-  for (const entry25 of entries) {
-    const { name: name7, value: value3 } = header(entry25);
+  for (const entry28 of entries) {
+    const { name: name7, value: value3 } = header(entry28);
     const key = name7.toLowerCase();
     remaining -= name7.length + value3.length;
     if (!/^[a-zA-Z][a-zA-Z0-9_-]{0,127}$/.test(name7) || Object.hasOwn(Object.prototype, name7) || key === "constructor" || key === "prototype" || transport.test(key.replaceAll("_", "-")) || seen.has(key) || remaining < 0 || !value3 || value3.trim() !== value3 || /[^\x20-\x7e]|[$#]\{/.test(value3))
@@ -68072,9 +68072,9 @@ function splitIntegerEvenly(total2, parts) {
   if (!Number.isSafeInteger(parts) || parts <= 0) {
     throw new RangeError("The number of parts must be a positive safe integer");
   }
-  const base6 = Math.floor(total2 / parts);
+  const base7 = Math.floor(total2 / parts);
   const remainder = total2 % parts;
-  return Array.from({ length: parts }, (_, index) => base6 + Number(index < remainder));
+  return Array.from({ length: parts }, (_, index) => base7 + Number(index < remainder));
 }
 function splitIntegerByWeight(total2, weights) {
   assertIntegerTotal(total2);
@@ -68991,9 +68991,9 @@ var runtimeModeFor = (action) => action === "click" ? "act" : action === "type" 
 function toRuntimeStep(step, choice) {
   const source3 = step.source;
   const instruction = choice.instruction ?? source3.runtimeInstruction ?? (choice.lineStepCount === 1 ? source3.text : "");
-  const base6 = { ...source3 };
-  delete base6.modeReason;
-  delete base6.runtimeInstruction;
+  const base7 = { ...source3 };
+  delete base7.modeReason;
+  delete base7.runtimeInstruction;
   return {
     id: step.id,
     action: "runtimeAi",
@@ -69001,7 +69001,7 @@ function toRuntimeStep(step, choice) {
     instruction,
     ...step.action === "type" && step.text.kind === "literal" ? { input: step.text.text } : {},
     ...step.action === "storeText" || step.action === "storeValue" ? { variable: step.variable } : {},
-    source: { ...base6, modeBy: choice.by, ...choice.why ? { modeReason: choice.why.slice(0, 300) } : {} },
+    source: { ...base7, modeBy: choice.by, ...choice.why ? { modeReason: choice.why.slice(0, 300) } : {} },
     compiled: step
   };
 }
@@ -69503,10 +69503,10 @@ function slugifyScenarioLabel(label3) {
 function scenarioYamlKeys(scenarios) {
   const seenCounts = /* @__PURE__ */ new Map();
   return scenarios.map((scenario) => {
-    const base6 = slugifyScenarioLabel(scenario.label);
-    const count4 = seenCounts.get(base6) ?? 0;
-    seenCounts.set(base6, count4 + 1);
-    return count4 === 0 ? base6 : `${base6}-${count4 + 1}`;
+    const base7 = slugifyScenarioLabel(scenario.label);
+    const count4 = seenCounts.get(base7) ?? 0;
+    seenCounts.set(base7, count4 + 1);
+    return count4 === 0 ? base7 : `${base7}-${count4 + 1}`;
   });
 }
 function isPlainObject2(value3) {
@@ -72065,7 +72065,7 @@ function plainLiteral(value3) {
 function stepDirectives(value3) {
   const limits = BROWSER_STEP_SOURCE_LIMITS;
   if (!Array.isArray(value3) || !value3.length || value3.length > limits.guidanceMax || !value3.every(
-    (entry25) => plainLiteral(entry25) && entry25.trim() && entry25.length <= limits.guidanceTextMax
+    (entry28) => plainLiteral(entry28) && entry28.trim() && entry28.length <= limits.guidanceTextMax
   ))
     invalid3();
   return value3;
@@ -72355,7 +72355,7 @@ function queryLayout(previous, next) {
   next.comment = previous.comment;
   next.commentBefore = previous.commentBefore;
   rows2.forEach(({ name: name7, key, value: value3, row: row2 }, i) => {
-    const old = matched[i] ?? remaining.find((entry25) => entry25.name === name7);
+    const old = matched[i] ?? remaining.find((entry28) => entry28.name === name7);
     if (!old) return;
     if (!matched[i]) remaining.splice(remaining.indexOf(old), 1);
     if (row2 && old.row && (0, import_yaml.isSeq)(next)) {
@@ -72541,11 +72541,11 @@ function restoreParams(original, input, path) {
     remaining.set(name7, queue);
   }
   const result = [];
-  for (const entry25 of entries) {
-    if (!Array.isArray(entry25) || entry25.length !== 2 || typeof entry25[0] !== "string")
+  for (const entry28 of entries) {
+    if (!Array.isArray(entry28) || entry28.length !== 2 || typeof entry28[0] !== "string")
       throw new ImportError(path, "Use a list of [name, value] pairs for ordered parameters");
-    const name7 = ordered ? literal4(entry25[0], path) : entry25[0];
-    result.push({ name: name7, value: restoreValue(remaining.get(name7)?.shift(), entry25[1], path) });
+    const name7 = ordered ? literal4(entry28[0], path) : entry28[0];
+    result.push({ name: name7, value: restoreValue(remaining.get(name7)?.shift(), entry28[1], path) });
   }
   for (const queue of remaining.values())
     if (queue.some((value3) => value3.kind !== "literal"))
@@ -72879,10 +72879,10 @@ function activeStores(steps) {
   visit2(steps);
   return values;
 }
-function invalidateWrites(row2, secrets) {
-  if (!secrets.size) return;
+function invalidateWrites(row2, secrets2) {
+  if (!secrets2.size) return;
   const forget = (name7) => {
-    if (typeof name7 === "string") secrets.delete(name7);
+    if (typeof name7 === "string") secrets2.delete(name7);
   };
   forget(row2["save"]);
   forget(row2["as"]);
@@ -72898,17 +72898,17 @@ function invalidateWrites(row2, secrets) {
   }
   for (const key of ["steps", "then", "else"]) {
     const nested = row2[key];
-    if (Array.isArray(nested)) for (const child of nested) invalidateWrites(child, secrets);
+    if (Array.isArray(nested)) for (const child of nested) invalidateWrites(child, secrets2);
   }
 }
 function projectBrowserWithFlows(input, versions, options2 = {}) {
-  const base6 = projectBrowserJourney(input, options2, true);
-  if (!base6.ok) return base6;
-  const originalYaml = base6.yaml;
-  const omitted = new Set(base6.compileOnRunGroups?.flatMap((ids) => ids.slice(1)));
+  const base7 = projectBrowserJourney(input, options2, true);
+  if (!base7.ok) return base7;
+  const originalYaml = base7.yaml;
+  const omitted = new Set(base7.compileOnRunGroups?.flatMap((ids) => ids.slice(1)));
   const visible = (steps) => steps.filter((step) => !omitted.has(String(step["id"])));
   const byId = new Map(versions.map((v) => [v.id, v]));
-  const files = { ...base6.files };
+  const files = { ...base7.files };
   const pins = {};
   const flowCalls = [];
   const flowCompileOnRunGroups = [];
@@ -72960,7 +72960,7 @@ function projectBrowserWithFlows(input, versions, options2 = {}) {
       const args = {};
       const parameters = {};
       const assignments = [];
-      const secrets = /* @__PURE__ */ new Map();
+      const secrets2 = /* @__PURE__ */ new Map();
       for (const [j, p] of v.params.entries()) {
         const step = group4[j];
         const row2 = rows2[i + j];
@@ -72986,7 +72986,7 @@ function projectBrowserWithFlows(input, versions, options2 = {}) {
             if (!alias) throw Error("Invalid forwarded flow secret");
             args[key] = "${" + alias + "}";
           }
-          secrets.set(p.name, key);
+          secrets2.set(p.name, key);
         } else {
           if (value3.kind === "secret" || /\$\{secret\./.test(val2) || [...val2.matchAll(/\$\{([A-Za-z_]\w*)[.}]/g)].some((m2) => sensitive().has(m2[1])))
             throw Error("Cannot pass a secret to a literal flow parameter");
@@ -73015,7 +73015,7 @@ function projectBrowserWithFlows(input, versions, options2 = {}) {
         [...stack, v.flowId],
         active,
         sensitive,
-        secrets
+        secrets2
       );
       const materialized = [...assignments, ...steps];
       const localSteps = materialized.map((step, index) => ({
@@ -73048,10 +73048,10 @@ function projectBrowserWithFlows(input, versions, options2 = {}) {
   try {
     if (byId.size !== versions.length) throw Error("Duplicate flow version");
     const document = jsYaml.load(originalYaml);
-    const keys = scenarioYamlKeys(base6.authoring.scenarios);
-    base6.authoring.scenarios.forEach((s, i) => {
+    const keys = scenarioYamlKeys(base7.authoring.scenarios);
+    base7.authoring.scenarios.forEach((s, i) => {
       let sensitive;
-      const sensitiveNames = () => sensitive ??= sensitiveVariables(variableScope(base6.authoring, i));
+      const sensitiveNames = () => sensitive ??= sensitiveVariables(variableScope(base7.authoring, i));
       s.transactions.forEach((tx, j) => {
         const target = document.scenarios[keys[i]].steps[j];
         const tail = target.steps.length === visible(tx.steps).length + 1 && target.steps.at(-1)?.["pauseFor"] !== void 0 ? target.steps.splice(-1) : [];
@@ -73061,11 +73061,11 @@ function projectBrowserWithFlows(input, versions, options2 = {}) {
         ];
       });
     });
-    restoreSequences(base6.authoring, document.scenarios);
-    if (flowCompileOnRunGroups.length && !base6.warnings.includes(freshWarning))
-      base6.warnings.push(freshWarning);
+    restoreSequences(base7.authoring, document.scenarios);
+    if (flowCompileOnRunGroups.length && !base7.warnings.includes(freshWarning))
+      base7.warnings.push(freshWarning);
     return {
-      ...base6,
+      ...base7,
       ...flowCompileOnRunGroups.length && { flowCompileOnRunGroups },
       yaml: dump2(document),
       files,
@@ -73292,11 +73292,11 @@ function prepareStructure(saved, main2) {
     }
     const each = row2["for-each"];
     if (isObj(each)) {
-      const base6 = { id: key, variable: row2["as"], do: children2(row2["steps"]) };
+      const base7 = { id: key, variable: row2["as"], do: children2(row2["steps"]) };
       if (Array.isArray(each["elements"]))
-        return { ...base6, action: "foreach", locators: locatorList(each["elements"], invalid5) };
+        return { ...base7, action: "foreach", locators: locatorList(each["elements"], invalid5) };
       return {
-        ...base6,
+        ...base7,
         action: "loopOverData",
         dataFile: each["file"],
         ...each["from"] !== void 0 && { from: each["from"] },
@@ -73748,7 +73748,7 @@ function checkUploadSource(source3, csvNames = [], entryFilename = "") {
   } catch {
     reject();
   }
-  let entry25 = false;
+  let entry28 = false;
   const initializers = /* @__PURE__ */ new WeakSet();
   const stack = [[program, true]];
   while (stack.length) {
@@ -73770,7 +73770,7 @@ function checkUploadSource(source3, csvNames = [], entryFilename = "") {
         const fn2 = node.declaration;
         if (fn2.type !== "FunctionDeclaration" && fn2.type !== "FunctionExpression" && fn2.type !== "ArrowFunctionExpression" || fn2.generator)
           reject();
-        entry25 = true;
+        entry28 = true;
         break;
       }
       // Only a default function may be exported. This also covers options
@@ -73803,7 +73803,7 @@ function checkUploadSource(source3, csvNames = [], entryFilename = "") {
       } else if (value3?.type) stack.push([value3, childInit]);
     }
   }
-  if (!entry25) reject();
+  if (!entry28) reject();
 }
 
 // ../packages/test-config/src/miniperf-content.ts
@@ -73889,7 +73889,7 @@ function checkQueryCredentials(text4, yaml) {
     }
   }
 }
-function checkMiniPerfContent(path, text4, secrets) {
+function checkMiniPerfContent(path, text4, secrets2) {
   if (credential2.test(text4)) invalid7();
   if (/\.(csv|tsv)$/i.test(path)) {
     const end = text4.indexOf("\n");
@@ -73900,7 +73900,7 @@ function checkMiniPerfContent(path, text4, secrets) {
   }
   const yaml = /\.ya?ml$/i.test(path) || path.startsWith("flow-snapshots/");
   checkQueryCredentials(text4, yaml);
-  const scan = yaml ? scanUseBindings(text4, (name7) => secrets.has(name7)) : text4;
+  const scan = yaml ? scanUseBindings(text4, (name7) => secrets2.has(name7)) : text4;
   for (const match of scan.matchAll(assignment)) {
     const value3 = match[1];
     if (!/^(?:[\w.-]+=)?\$$/.test(value3) && !value3.startsWith("$.") && value3 !== "secret")
@@ -74790,9 +74790,9 @@ var BIGINT_FORMAT_RANGES = {
   int64: [/* @__PURE__ */ BigInt("-9223372036854775808"), /* @__PURE__ */ BigInt("9223372036854775807")],
   uint64: [/* @__PURE__ */ BigInt(0), /* @__PURE__ */ BigInt("18446744073709551615")]
 };
-function pick(schema18, mask) {
+function pick(schema21, mask) {
   const newShape = {};
-  const currDef = schema18._zod.def;
+  const currDef = schema21._zod.def;
   for (const key in mask) {
     if (!(key in currDef.shape)) {
       throw new Error(`Unrecognized key: "${key}"`);
@@ -74801,15 +74801,15 @@ function pick(schema18, mask) {
       continue;
     newShape[key] = currDef.shape[key];
   }
-  return clone(schema18, {
-    ...schema18._zod.def,
+  return clone(schema21, {
+    ...schema21._zod.def,
     shape: newShape,
     checks: []
   });
 }
-function omit(schema18, mask) {
-  const newShape = { ...schema18._zod.def.shape };
-  const currDef = schema18._zod.def;
+function omit(schema21, mask) {
+  const newShape = { ...schema21._zod.def.shape };
+  const currDef = schema21._zod.def;
   for (const key in mask) {
     if (!(key in currDef.shape)) {
       throw new Error(`Unrecognized key: "${key}"`);
@@ -74818,27 +74818,27 @@ function omit(schema18, mask) {
       continue;
     delete newShape[key];
   }
-  return clone(schema18, {
-    ...schema18._zod.def,
+  return clone(schema21, {
+    ...schema21._zod.def,
     shape: newShape,
     checks: []
   });
 }
-function extend4(schema18, shape10) {
+function extend4(schema21, shape10) {
   if (!isPlainObject3(shape10)) {
     throw new Error("Invalid input to extend: expected a plain object");
   }
   const def = {
-    ...schema18._zod.def,
+    ...schema21._zod.def,
     get shape() {
-      const _shape = { ...schema18._zod.def.shape, ...shape10 };
+      const _shape = { ...schema21._zod.def.shape, ...shape10 };
       assignProp(this, "shape", _shape);
       return _shape;
     },
     checks: []
     // delete existing checks
   };
-  return clone(schema18, def);
+  return clone(schema21, def);
 }
 function merge2(a, b) {
   return clone(a, {
@@ -74853,8 +74853,8 @@ function merge2(a, b) {
     // delete existing checks
   });
 }
-function partial(Class2, schema18, mask) {
-  const oldShape = schema18._zod.def.shape;
+function partial(Class2, schema21, mask) {
+  const oldShape = schema21._zod.def.shape;
   const shape10 = { ...oldShape };
   if (mask) {
     for (const key in mask) {
@@ -74876,14 +74876,14 @@ function partial(Class2, schema18, mask) {
       }) : oldShape[key];
     }
   }
-  return clone(schema18, {
-    ...schema18._zod.def,
+  return clone(schema21, {
+    ...schema21._zod.def,
     shape: shape10,
     checks: []
   });
 }
-function required(Class2, schema18, mask) {
-  const oldShape = schema18._zod.def.shape;
+function required(Class2, schema21, mask) {
+  const oldShape = schema21._zod.def.shape;
   const shape10 = { ...oldShape };
   if (mask) {
     for (const key in mask) {
@@ -74905,8 +74905,8 @@ function required(Class2, schema18, mask) {
       });
     }
   }
-  return clone(schema18, {
-    ...schema18._zod.def,
+  return clone(schema21, {
+    ...schema21._zod.def,
     shape: shape10,
     // optional: [],
     checks: []
@@ -75129,9 +75129,9 @@ function prettifyError(error40) {
 }
 
 // ../node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/core/parse.js
-var _parse = (_Err) => (schema18, value3, _ctx, _params) => {
+var _parse = (_Err) => (schema21, value3, _ctx, _params) => {
   const ctx = _ctx ? Object.assign(_ctx, { async: false }) : { async: false };
-  const result = schema18._zod.run({ value: value3, issues: [] }, ctx);
+  const result = schema21._zod.run({ value: value3, issues: [] }, ctx);
   if (result instanceof Promise) {
     throw new $ZodAsyncError();
   }
@@ -75143,9 +75143,9 @@ var _parse = (_Err) => (schema18, value3, _ctx, _params) => {
   return result.value;
 };
 var parse4 = /* @__PURE__ */ _parse($ZodRealError);
-var _parseAsync = (_Err) => async (schema18, value3, _ctx, params) => {
+var _parseAsync = (_Err) => async (schema21, value3, _ctx, params) => {
   const ctx = _ctx ? Object.assign(_ctx, { async: true }) : { async: true };
-  let result = schema18._zod.run({ value: value3, issues: [] }, ctx);
+  let result = schema21._zod.run({ value: value3, issues: [] }, ctx);
   if (result instanceof Promise)
     result = await result;
   if (result.issues.length) {
@@ -75156,9 +75156,9 @@ var _parseAsync = (_Err) => async (schema18, value3, _ctx, params) => {
   return result.value;
 };
 var parseAsync = /* @__PURE__ */ _parseAsync($ZodRealError);
-var _safeParse = (_Err) => (schema18, value3, _ctx) => {
+var _safeParse = (_Err) => (schema21, value3, _ctx) => {
   const ctx = _ctx ? { ..._ctx, async: false } : { async: false };
-  const result = schema18._zod.run({ value: value3, issues: [] }, ctx);
+  const result = schema21._zod.run({ value: value3, issues: [] }, ctx);
   if (result instanceof Promise) {
     throw new $ZodAsyncError();
   }
@@ -75168,9 +75168,9 @@ var _safeParse = (_Err) => (schema18, value3, _ctx) => {
   } : { success: true, data: result.value };
 };
 var safeParse = /* @__PURE__ */ _safeParse($ZodRealError);
-var _safeParseAsync = (_Err) => async (schema18, value3, _ctx) => {
+var _safeParseAsync = (_Err) => async (schema21, value3, _ctx) => {
   const ctx = _ctx ? Object.assign(_ctx, { async: true }) : { async: true };
-  let result = schema18._zod.run({ value: value3, issues: [] }, ctx);
+  let result = schema21._zod.run({ value: value3, issues: [] }, ctx);
   if (result instanceof Promise)
     result = await result;
   return result.issues.length ? {
@@ -82274,14 +82274,14 @@ var $ZodRegistry = class {
     this._map = /* @__PURE__ */ new Map();
     this._idmap = /* @__PURE__ */ new Map();
   }
-  add(schema18, ..._meta) {
+  add(schema21, ..._meta) {
     const meta = _meta[0];
-    this._map.set(schema18, meta);
+    this._map.set(schema21, meta);
     if (meta && typeof meta === "object" && "id" in meta) {
       if (this._idmap.has(meta.id)) {
         throw new Error(`ID ${meta.id} already exists in the registry`);
       }
-      this._idmap.set(meta.id, schema18);
+      this._idmap.set(meta.id, schema21);
     }
     return this;
   }
@@ -82290,25 +82290,25 @@ var $ZodRegistry = class {
     this._idmap = /* @__PURE__ */ new Map();
     return this;
   }
-  remove(schema18) {
-    const meta = this._map.get(schema18);
+  remove(schema21) {
+    const meta = this._map.get(schema21);
     if (meta && typeof meta === "object" && "id" in meta) {
       this._idmap.delete(meta.id);
     }
-    this._map.delete(schema18);
+    this._map.delete(schema21);
     return this;
   }
-  get(schema18) {
-    const p = schema18._zod.parent;
+  get(schema21) {
+    const p = schema21._zod.parent;
     if (p) {
       const pm = { ...this.get(p) ?? {} };
       delete pm.id;
-      return { ...pm, ...this._map.get(schema18) };
+      return { ...pm, ...this._map.get(schema21) };
     }
-    return this._map.get(schema18);
+    return this._map.get(schema21);
   }
-  has(schema18) {
-    return this._map.has(schema18);
+  has(schema21) {
+    return this._map.has(schema21);
   }
 };
 function registry() {
@@ -82877,11 +82877,11 @@ function _endsWith(suffix, params) {
     suffix
   });
 }
-function _property(property, schema18, params) {
+function _property(property, schema21, params) {
   return new $ZodCheckProperty({
     check: "property",
     property,
-    schema: schema18,
+    schema: schema21,
     ...normalizeParams(params)
   });
 }
@@ -83086,22 +83086,22 @@ function _promise(Class2, innerType) {
 function _custom(Class2, fn, _params) {
   const norm2 = normalizeParams(_params);
   norm2.abort ?? (norm2.abort = true);
-  const schema18 = new Class2({
+  const schema21 = new Class2({
     type: "custom",
     check: "custom",
     fn,
     ...norm2
   });
-  return schema18;
+  return schema21;
 }
 function _refine(Class2, fn, _params) {
-  const schema18 = new Class2({
+  const schema21 = new Class2({
     type: "custom",
     check: "custom",
     fn,
     ...normalizeParams(_params)
   });
-  return schema18;
+  return schema21;
 }
 function _stringbool(Classes, _params) {
   const params = normalizeParams(_params);
@@ -83256,9 +83256,9 @@ var JSONSchemaGenerator = class {
     this.io = params?.io ?? "output";
     this.seen = /* @__PURE__ */ new Map();
   }
-  process(schema18, _params = { path: [], schemaPath: [] }) {
+  process(schema21, _params = { path: [], schemaPath: [] }) {
     var _a;
-    const def = schema18._zod.def;
+    const def = schema21._zod.def;
     const formatMap = {
       guid: "uuid",
       url: "uri",
@@ -83267,27 +83267,27 @@ var JSONSchemaGenerator = class {
       regex: ""
       // do not set
     };
-    const seen = this.seen.get(schema18);
+    const seen = this.seen.get(schema21);
     if (seen) {
       seen.count++;
-      const isCycle = _params.schemaPath.includes(schema18);
+      const isCycle = _params.schemaPath.includes(schema21);
       if (isCycle) {
         seen.cycle = _params.path;
       }
       return seen.schema;
     }
     const result = { schema: {}, count: 1, cycle: void 0, path: _params.path };
-    this.seen.set(schema18, result);
-    const overrideSchema = schema18._zod.toJSONSchema?.();
+    this.seen.set(schema21, result);
+    const overrideSchema = schema21._zod.toJSONSchema?.();
     if (overrideSchema) {
       result.schema = overrideSchema;
     } else {
       const params = {
         ..._params,
-        schemaPath: [..._params.schemaPath, schema18],
+        schemaPath: [..._params.schemaPath, schema21],
         path: _params.path
       };
-      const parent = schema18._zod.parent;
+      const parent = schema21._zod.parent;
       if (parent) {
         result.ref = parent;
         this.process(parent, params);
@@ -83298,7 +83298,7 @@ var JSONSchemaGenerator = class {
           case "string": {
             const json3 = _json;
             json3.type = "string";
-            const { minimum, maximum, format: format3, patterns, contentEncoding } = schema18._zod.bag;
+            const { minimum, maximum, format: format3, patterns, contentEncoding } = schema21._zod.bag;
             if (typeof minimum === "number")
               json3.minLength = minimum;
             if (typeof maximum === "number")
@@ -83327,7 +83327,7 @@ var JSONSchemaGenerator = class {
           }
           case "number": {
             const json3 = _json;
-            const { minimum, maximum, format: format3, multipleOf, exclusiveMaximum, exclusiveMinimum } = schema18._zod.bag;
+            const { minimum, maximum, format: format3, multipleOf, exclusiveMaximum, exclusiveMinimum } = schema21._zod.bag;
             if (typeof format3 === "string" && format3.includes("int"))
               json3.type = "integer";
             else
@@ -83409,7 +83409,7 @@ var JSONSchemaGenerator = class {
           }
           case "array": {
             const json3 = _json;
-            const { minimum, maximum } = schema18._zod.bag;
+            const { minimum, maximum } = schema21._zod.bag;
             if (typeof minimum === "number")
               json3.minItems = minimum;
             if (typeof maximum === "number")
@@ -83506,7 +83506,7 @@ var JSONSchemaGenerator = class {
                 path: [...params.path, "items"]
               });
             }
-            const { minimum, maximum } = schema18._zod.bag;
+            const { minimum, maximum } = schema21._zod.bag;
             if (typeof minimum === "number")
               json3.minItems = minimum;
             if (typeof maximum === "number")
@@ -83589,7 +83589,7 @@ var JSONSchemaGenerator = class {
               format: "binary",
               contentEncoding: "binary"
             };
-            const { minimum, maximum, mime } = schema18._zod.bag;
+            const { minimum, maximum, mime } = schema21._zod.bag;
             if (minimum !== void 0)
               file3.minLength = minimum;
             if (maximum !== void 0)
@@ -83663,7 +83663,7 @@ var JSONSchemaGenerator = class {
           }
           case "template_literal": {
             const json3 = _json;
-            const pattern = schema18._zod.pattern;
+            const pattern = schema21._zod.pattern;
             if (!pattern)
               throw new Error("Pattern not found in template literal");
             json3.type = "string";
@@ -83694,7 +83694,7 @@ var JSONSchemaGenerator = class {
             break;
           }
           case "lazy": {
-            const innerType = schema18._zod.innerType;
+            const innerType = schema21._zod.innerType;
             this.process(innerType, params);
             result.ref = innerType;
             break;
@@ -83711,20 +83711,20 @@ var JSONSchemaGenerator = class {
         }
       }
     }
-    const meta = this.metadataRegistry.get(schema18);
+    const meta = this.metadataRegistry.get(schema21);
     if (meta)
       Object.assign(result.schema, meta);
-    if (this.io === "input" && isTransforming(schema18)) {
+    if (this.io === "input" && isTransforming(schema21)) {
       delete result.schema.examples;
       delete result.schema.default;
     }
     if (this.io === "input" && result.schema._prefault)
       (_a = result.schema).default ?? (_a.default = result.schema._prefault);
     delete result.schema._prefault;
-    const _result = this.seen.get(schema18);
+    const _result = this.seen.get(schema21);
     return _result.schema;
   }
-  emit(schema18, _params) {
+  emit(schema21, _params) {
     const params = {
       cycles: _params?.cycles ?? "ref",
       reused: _params?.reused ?? "inline",
@@ -83732,47 +83732,47 @@ var JSONSchemaGenerator = class {
       // uri: _params?.uri ?? ((id) => `${id}`),
       external: _params?.external ?? void 0
     };
-    const root = this.seen.get(schema18);
+    const root = this.seen.get(schema21);
     if (!root)
       throw new Error("Unprocessed schema. This is a bug in Zod.");
-    const makeURI = (entry25) => {
+    const makeURI = (entry28) => {
       const defsSegment = this.target === "draft-2020-12" ? "$defs" : "definitions";
       if (params.external) {
-        const externalId = params.external.registry.get(entry25[0])?.id;
+        const externalId = params.external.registry.get(entry28[0])?.id;
         const uriGenerator = params.external.uri ?? ((id3) => id3);
         if (externalId) {
           return { ref: uriGenerator(externalId) };
         }
-        const id2 = entry25[1].defId ?? entry25[1].schema.id ?? `schema${this.counter++}`;
-        entry25[1].defId = id2;
+        const id2 = entry28[1].defId ?? entry28[1].schema.id ?? `schema${this.counter++}`;
+        entry28[1].defId = id2;
         return { defId: id2, ref: `${uriGenerator("__shared")}#/${defsSegment}/${id2}` };
       }
-      if (entry25[1] === root) {
+      if (entry28[1] === root) {
         return { ref: "#" };
       }
       const uriPrefix = `#`;
       const defUriPrefix = `${uriPrefix}/${defsSegment}/`;
-      const defId = entry25[1].schema.id ?? `__schema${this.counter++}`;
+      const defId = entry28[1].schema.id ?? `__schema${this.counter++}`;
       return { defId, ref: defUriPrefix + defId };
     };
-    const extractToDef = (entry25) => {
-      if (entry25[1].schema.$ref) {
+    const extractToDef = (entry28) => {
+      if (entry28[1].schema.$ref) {
         return;
       }
-      const seen = entry25[1];
-      const { ref: ref2, defId } = makeURI(entry25);
+      const seen = entry28[1];
+      const { ref: ref2, defId } = makeURI(entry28);
       seen.def = { ...seen.schema };
       if (defId)
         seen.defId = defId;
-      const schema19 = seen.schema;
-      for (const key in schema19) {
-        delete schema19[key];
+      const schema22 = seen.schema;
+      for (const key in schema22) {
+        delete schema22[key];
       }
-      schema19.$ref = ref2;
+      schema22.$ref = ref2;
     };
     if (params.cycles === "throw") {
-      for (const entry25 of this.seen.entries()) {
-        const seen = entry25[1];
+      for (const entry28 of this.seen.entries()) {
+        const seen = entry28[1];
         if (seen.cycle) {
           throw new Error(`Cycle detected: #/${seen.cycle?.join("/")}/<root>
 
@@ -83780,39 +83780,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         }
       }
     }
-    for (const entry25 of this.seen.entries()) {
-      const seen = entry25[1];
-      if (schema18 === entry25[0]) {
-        extractToDef(entry25);
+    for (const entry28 of this.seen.entries()) {
+      const seen = entry28[1];
+      if (schema21 === entry28[0]) {
+        extractToDef(entry28);
         continue;
       }
       if (params.external) {
-        const ext = params.external.registry.get(entry25[0])?.id;
-        if (schema18 !== entry25[0] && ext) {
-          extractToDef(entry25);
+        const ext = params.external.registry.get(entry28[0])?.id;
+        if (schema21 !== entry28[0] && ext) {
+          extractToDef(entry28);
           continue;
         }
       }
-      const id2 = this.metadataRegistry.get(entry25[0])?.id;
+      const id2 = this.metadataRegistry.get(entry28[0])?.id;
       if (id2) {
-        extractToDef(entry25);
+        extractToDef(entry28);
         continue;
       }
       if (seen.cycle) {
-        extractToDef(entry25);
+        extractToDef(entry28);
         continue;
       }
       if (seen.count > 1) {
         if (params.reused === "ref") {
-          extractToDef(entry25);
+          extractToDef(entry28);
           continue;
         }
       }
     }
     const flattenRef = (zodSchema, params2) => {
       const seen = this.seen.get(zodSchema);
-      const schema19 = seen.def ?? seen.schema;
-      const _cached = { ...schema19 };
+      const schema22 = seen.def ?? seen.schema;
+      const _cached = { ...schema22 };
       if (seen.ref === null) {
         return;
       }
@@ -83822,22 +83822,22 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         flattenRef(ref2, params2);
         const refSchema = this.seen.get(ref2).schema;
         if (refSchema.$ref && params2.target === "draft-7") {
-          schema19.allOf = schema19.allOf ?? [];
-          schema19.allOf.push(refSchema);
+          schema22.allOf = schema22.allOf ?? [];
+          schema22.allOf.push(refSchema);
         } else {
-          Object.assign(schema19, refSchema);
-          Object.assign(schema19, _cached);
+          Object.assign(schema22, refSchema);
+          Object.assign(schema22, _cached);
         }
       }
       if (!seen.isParent)
         this.override({
           zodSchema,
-          jsonSchema: schema19,
+          jsonSchema: schema22,
           path: seen.path ?? []
         });
     };
-    for (const entry25 of [...this.seen.entries()].reverse()) {
-      flattenRef(entry25[0], { target: this.target });
+    for (const entry28 of [...this.seen.entries()].reverse()) {
+      flattenRef(entry28[0], { target: this.target });
     }
     const result = {};
     if (this.target === "draft-2020-12") {
@@ -83848,15 +83848,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       console.warn(`Invalid target: ${this.target}`);
     }
     if (params.external?.uri) {
-      const id2 = params.external.registry.get(schema18)?.id;
+      const id2 = params.external.registry.get(schema21)?.id;
       if (!id2)
         throw new Error("Schema is missing an `id` property");
       result.$id = params.external.uri(id2);
     }
     Object.assign(result, root.def);
     const defs = params.external?.defs ?? {};
-    for (const entry25 of this.seen.entries()) {
-      const seen = entry25[1];
+    for (const entry28 of this.seen.entries()) {
+      const seen = entry28[1];
       if (seen.def && seen.defId) {
         defs[seen.defId] = seen.def;
       }
@@ -83882,9 +83882,9 @@ function toJSONSchema(input, _params) {
   if (input instanceof $ZodRegistry) {
     const gen2 = new JSONSchemaGenerator(_params);
     const defs = {};
-    for (const entry25 of input._idmap.entries()) {
-      const [_, schema18] = entry25;
-      gen2.process(schema18);
+    for (const entry28 of input._idmap.entries()) {
+      const [_, schema21] = entry28;
+      gen2.process(schema21);
     }
     const schemas = {};
     const external2 = {
@@ -83892,9 +83892,9 @@ function toJSONSchema(input, _params) {
       uri: _params?.uri,
       defs
     };
-    for (const entry25 of input._idmap.entries()) {
-      const [key, schema18] = entry25;
-      schemas[key] = gen2.emit(schema18, {
+    for (const entry28 of input._idmap.entries()) {
+      const [key, schema21] = entry28;
+      schemas[key] = gen2.emit(schema21, {
         ..._params,
         external: external2
       });
@@ -83916,8 +83916,8 @@ function isTransforming(_schema, _ctx) {
   if (ctx.seen.has(_schema))
     return false;
   ctx.seen.add(_schema);
-  const schema18 = _schema;
-  const def = schema18._zod.def;
+  const schema21 = _schema;
+  const def = schema21._zod.def;
   switch (def.type) {
     case "string":
     case "number":
@@ -84533,8 +84533,8 @@ var ZodArray = /* @__PURE__ */ $constructor("ZodArray", (inst, def) => {
 function array(element2, params) {
   return _array(ZodArray, element2, params);
 }
-function keyof(schema18) {
-  const shape10 = schema18._zod.def.shape;
+function keyof(schema21) {
+  const shape10 = schema21._zod.def.shape;
   return literal5(Object.keys(shape10));
 }
 var ZodObject = /* @__PURE__ */ $constructor("ZodObject", (inst, def) => {
@@ -85028,8 +85028,8 @@ function json2(params) {
   });
   return jsonSchema;
 }
-function preprocess(fn, schema18) {
-  return pipe(transform(fn), schema18);
+function preprocess(fn, schema21) {
+  return pipe(transform(fn), schema21);
 }
 
 // ../node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/classic/compat.js
@@ -85111,6 +85111,9 @@ var KIND_META = [
   m("flow", "flows", { scope: ws(), uniqueness: "db", renameable: false, order: 4, ledgerId: { prefix: "flw" }, refs: [{ path: "params[].default.secret", kinds: ["secret"], multiple: false }, { path: "steps[].value.secret", kinds: ["secret"], multiple: false, nest: STEP_NEST }, { path: "steps[].text.secret", kinds: ["secret"], multiple: false, nest: STEP_NEST }] }),
   // TASK-1926 — the workspace directive library: named texts a test copies into its directive or a line's guidance. Renaming is a console action (like config).
   m("directive", "directives", { scope: ws(), uniqueness: "db", renameable: false, order: 4, ledgerId: { prefix: "dir" } }),
+  m("loadrigo-mcp-server", "loadrigo-mcp-servers", { scope: ws(), uniqueness: "db", renameable: true, order: 5, ledgerId: { prefix: "lmcp" } }),
+  m("loadrigo-skill", "loadrigo-skills", { scope: ws(), uniqueness: "db", renameable: false, naturalKey: ["skillKind", "name"], order: 5, ledgerId: { prefix: "lskl" } }),
+  m("loadrigo-automation", "loadrigo-automations", { scope: ws(), uniqueness: "db", renameable: true, order: 6, ledgerId: { prefix: "lauto" } }),
   m("dataset", "datasets", {
     aliases: ["ds"],
     scope: ws(),
@@ -85376,8 +85379,8 @@ function formatUri(r) {
 // ../packages/resource-schemas/src/kit.ts
 var FORMAT_MINOR = 1;
 var SCHEMA_VERSION = `1.${FORMAT_MINOR}.0`;
-function d(schema18, description5, extra = {}) {
-  return schema18.meta({ description: description5, markdownDescription: description5, ...extra });
+function d(schema21, description5, extra = {}) {
+  return schema21.meta({ description: description5, markdownDescription: description5, ...extra });
 }
 var since = (minor) => ({ "x-since": `1.${minor}` });
 var vocab = (known, fallback = external_exports.string()) => external_exports.union([external_exports.enum(known), fallback]);
@@ -85632,6 +85635,140 @@ var v1_default5 = v15;
 // ../packages/resource-schemas/src/kinds/directive/index.ts
 var entry5 = defineKind("directive", { 1: v1_default5 });
 
+// ../packages/resource-schemas/src/kinds/loadrigo-mcp-server/v1.ts
+var schema4 = strict({
+  ...envelopeShape(metaFor("loadrigo-mcp-server")),
+  scope: d(
+    external_exports.enum(["workspace", "personal"]).optional(),
+    "Workspace by default, or personal for the authenticated user."
+  ),
+  name: d(external_exports.string().min(1).max(200), "Server name."),
+  url: d(
+    external_exports.string().url().refine((value3) => {
+      try {
+        const url2 = new URL(value3);
+        return url2.protocol === "https:" && !url2.username && !url2.password && !url2.hash && ![...url2.searchParams.keys()].some((key) => /token|secret|password|api.?key|auth/i.test(key));
+      } catch {
+        return false;
+      }
+    }),
+    "HTTPS endpoint without embedded credentials or credential query parameters."
+  ),
+  authType: d(external_exports.enum(["none", "bearer", "headers"]), "Authentication type."),
+  secretRefs: d(
+    external_exports.array(
+      external_exports.strictObject({
+        header: d(external_exports.string().min(1), "Header receiving the credential."),
+        secretName: d(external_exports.string().min(1), "Symbolic credential name."),
+        secretScope: d(external_exports.enum(["workspace", "personal"]), "Credential scope.")
+      })
+    ).max(20),
+    "Symbolic secret names, never secret values or IDs."
+  ),
+  toolAllowlist: d(external_exports.array(external_exports.string()).optional(), "Explicitly allowed tool names."),
+  readOnly: d(external_exports.boolean().optional(), "Restrict this server to read-only tools."),
+  timeoutMs: d(external_exports.number().int().min(1e3).max(3e4).optional(), "Connection timeout."),
+  enabled: d(external_exports.boolean().optional(), "Whether the server is enabled.")
+});
+var example3 = {
+  version: 1,
+  kind: "loadrigo-mcp-server",
+  name: "Tools",
+  url: "https://tools.example.com/mcp",
+  authType: "none",
+  secretRefs: []
+};
+var v16 = {
+  schema: schema4,
+  examples: [example3],
+  snippets: [{ label: "Loadrigo MCP server", description: "An external server", body: example3 }]
+};
+var v1_default6 = v16;
+
+// ../packages/resource-schemas/src/kinds/loadrigo-mcp-server/index.ts
+var entry6 = { ...defineKind("loadrigo-mcp-server", { 1: v1_default6 }), schemaVersion: "1.14.0" };
+
+// ../packages/resource-schemas/src/kinds/loadrigo-skill/v1.ts
+var schema5 = strict({
+  ...envelopeShape(metaFor("loadrigo-skill")),
+  scope: d(
+    external_exports.enum(["workspace", "personal"]).optional(),
+    "Workspace by default, or personal to manage the authenticated user\u2019s library."
+  ),
+  skillKind: d(external_exports.enum(["skill", "memory"]), "Whether this entry is a skill or memory."),
+  name: d(
+    external_exports.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(120),
+    "Immutable lookup name."
+  ),
+  title: d(external_exports.string().max(120).nullable().optional(), "Memory title."),
+  description: d(external_exports.string().min(1).max(1024), "Description shown in the skill catalog."),
+  body: d(external_exports.string().max(32768), "Skill or memory content."),
+  references: d(
+    external_exports.array(
+      external_exports.strictObject({
+        filename: d(external_exports.string().min(1), "Reference filename."),
+        contentType: d(external_exports.string().optional(), "Reference media type."),
+        content: d(external_exports.string(), "UTF-8 reference content."),
+        sizeBytes: d(external_exports.number().int().nonnegative().max(32768), "UTF-8 byte length.")
+      })
+    ).max(5).optional(),
+    "Text reference files."
+  ),
+  enabled: d(external_exports.boolean().optional(), "Whether the entry is available.")
+});
+var example4 = {
+  version: 1,
+  kind: "loadrigo-skill",
+  skillKind: "memory",
+  name: "release-notes",
+  title: "Release notes",
+  description: "Release convention",
+  body: "Check the release notes.",
+  enabled: true
+};
+var v17 = {
+  schema: schema5,
+  examples: [example4],
+  snippets: [{ label: "Loadrigo memory", description: "A workspace memory", body: example4 }]
+};
+var v1_default7 = v17;
+
+// ../packages/resource-schemas/src/kinds/loadrigo-skill/index.ts
+var entry7 = { ...defineKind("loadrigo-skill", { 1: v1_default7 }), schemaVersion: "1.14.0" };
+
+// ../packages/resource-schemas/src/kinds/loadrigo-automation/v1.ts
+var schema6 = strict({
+  ...envelopeShape(metaFor("loadrigo-automation")),
+  scope: d(
+    external_exports.enum(["workspace", "personal"]).optional(),
+    "Workspace by default, or personal for the authenticated user."
+  ),
+  name: d(external_exports.string().min(1).max(200), "Automation name."),
+  prompt: d(external_exports.string().min(1).max(2e4), "Prompt executed on schedule."),
+  schedule: d(external_exports.string().min(1).max(100), "Cron schedule."),
+  timezone: d(external_exports.string().min(1).max(100), "IANA time zone."),
+  permissionMode: d(external_exports.enum(["ask", "auto", "read-only"]), "Permission mode for automation runs."),
+  enabled: d(external_exports.boolean().optional(), "Whether the schedule is enabled.")
+});
+var example5 = {
+  version: 1,
+  kind: "loadrigo-automation",
+  name: "Check runs",
+  prompt: "Summarize failed runs.",
+  schedule: "0 9 * * *",
+  timezone: "UTC",
+  permissionMode: "read-only"
+};
+var v18 = {
+  schema: schema6,
+  examples: [example5],
+  snippets: [{ label: "Loadrigo automation", description: "A scheduled automation", body: example5 }]
+};
+var v1_default8 = v18;
+
+// ../packages/resource-schemas/src/kinds/loadrigo-automation/index.ts
+var entry8 = { ...defineKind("loadrigo-automation", { 1: v1_default8 }), schemaVersion: "1.14.0" };
+
 // ../packages/resource-schemas/src/kinds/secret/v1.ts
 var SECRET_NAME_RE = /^[A-Za-z_][A-Za-z0-9_]{0,127}$/;
 var NAME_WHY2 = "must start with a letter or underscore and contain only letters, digits and underscores (max 128 characters)";
@@ -85639,7 +85776,7 @@ var MAX_SECRET_VALUE_BYTES = 64 * 1024;
 var name = d(external_exports.string({ error: NAME_WHY2 }).refine((v) => SECRET_NAME_RE.test(v.trim()), { error: NAME_WHY2 }), "Secret name: letters, digits and underscores, not starting with a digit (max 128). Immutable: renaming creates a new secret.", {
   pattern: "^\\s*[A-Za-z_][A-Za-z0-9_]{0,127}\\s*$"
 });
-var v16 = {
+var v19 = {
   schema: strict({
     ...envelopeShape(metaFor("secret")),
     name,
@@ -85654,13 +85791,13 @@ var v16 = {
   examples: [{ version: 1, kind: "secret", name: "API_TOKEN", valueFrom: { env: "API_TOKEN" } }],
   snippets: [{ label: "secret", description: "A secret read from a CI variable", body: { version: 1, kind: "secret", name: "API_TOKEN", valueFrom: { env: "API_TOKEN" } } }]
 };
-var v1_default6 = v16;
+var v1_default9 = v19;
 var value = external_exports.string().min(1).refine((v) => new TextEncoder().encode(v).length <= MAX_SECRET_VALUE_BYTES, { error: `must be at most ${MAX_SECRET_VALUE_BYTES} bytes` });
 var secretCreateBody = external_exports.strictObject({ name, value });
 var secretUpdateBody = external_exports.strictObject({ value: value.optional() });
 
 // ../packages/resource-schemas/src/kinds/secret/index.ts
-var entry6 = defineKind("secret", { 1: v1_default6 });
+var entry9 = defineKind("secret", { 1: v1_default9 });
 
 // ../packages/resource-schemas/src/kinds/dataset/v1.ts
 var SOURCE_TYPES = ["csv", "synthetic", "hybrid"];
@@ -85690,7 +85827,7 @@ var rowCount = d(external_exports.number().int({ error: "must be an integer" }).
 var csvExhaustion = d(vocab(EXHAUSTION).optional(), "When a CSV or source dataset has fewer rows than rowCount: repeat (default), stop, or leave empty.");
 var sourceType = d(vocab(SOURCE_TYPES).optional(), "csv, synthetic or hybrid. Default: csv when `file` is set, else synthetic.");
 var file2 = d(external_exports.string().min(1).optional(), "CSV library file, repo-root-relative (no leading ./, never escaping the repo). Uploaded on apply; an unchanged file (same sha) is never re-uploaded. Without `columns`, they are derived from the CSV header.");
-var v17 = {
+var v110 = {
   schema: strict({ ...envelopeShape(metaFor("dataset")), description: description2, sourceType, file: file2, rowCount, csvExhaustion, columns: d(external_exports.array(column).optional(), "Dataset columns. Without them a `file` provides the header; a dataset with neither is refused on create.") }),
   examples: [
     { version: 1, kind: "dataset", name: "users", file: "data/users/users.csv" },
@@ -85707,17 +85844,17 @@ var v17 = {
   ],
   snippets: [{ label: "dataset from CSV", description: "A dataset backed by a CSV in the repo", body: { version: 1, kind: "dataset", name: "users", file: "data/users/users.csv" } }]
 };
-var v1_default7 = v17;
+var v1_default10 = v110;
 var datasetCreateBody = external_exports.strictObject({ name: external_exports.string().min(1), description: description2, sourceType, csvFileId: external_exports.string().optional(), columns: external_exports.array(column), rowCount, csvExhaustion });
 var datasetUpdateBody = external_exports.strictObject({ name: external_exports.string().min(1).optional(), description: description2, columns: external_exports.array(column).optional(), rowCount, csvExhaustion, csvFileId: external_exports.string().optional() });
 
 // ../packages/resource-schemas/src/kinds/dataset/index.ts
-var entry7 = defineKind("dataset", { 1: v1_default7 });
+var entry10 = defineKind("dataset", { 1: v1_default10 });
 
 // ../packages/resource-schemas/src/kinds/data-entity/v1.ts
 var name2 = d(external_exports.string({ error: "is required (string)" }).min(1, { error: "is required (string)" }).max(200, { error: "must be at most 200 characters" }), "Entity name (max 200). Unique per workspace.", { maxLength: 200 });
 var description3 = d(external_exports.string().max(2e3, { error: "must be at most 2000 characters" }).optional(), "What the entity models (max 2000).", { maxLength: 2e3 });
-var schema4 = d(external_exports.unknown().optional(), "DataEntitySchemaV2 ({ version: 2, parameters: [...], familyGroups? }). Kept as written: the server validates it.", { type: "object" });
+var schema7 = d(external_exports.unknown().optional(), "DataEntitySchemaV2 ({ version: 2, parameters: [...], familyGroups? }). Kept as written: the server validates it.", { type: "object" });
 var allowViewerRead = d(external_exports.boolean({ error: "must be a boolean" }).optional(), "When true, workspace viewers can read schema values and the CSV preview. Default false.");
 var variant = external_exports.strictObject({
   name: d(external_exports.string({ error: "is required (string)" }).min(1).max(200), "Variant name (max 200). Unique within the entity.", { maxLength: 200 }),
@@ -85725,8 +85862,8 @@ var variant = external_exports.strictObject({
   syntheticSpec: d(external_exports.unknown().optional(), "Synthetic spec override; omitted = the entity schema is used.", { type: "object" }),
   file: d(external_exports.string().min(1).optional(), "CSV variant: repo-root-relative file (no leading ./, never escaping the repo). Uploaded on apply; an unchanged file (same sha) is never re-uploaded.")
 });
-var v18 = {
-  schema: strict({ ...envelopeShape(metaFor("data-entity")), name: name2, description: description3, schema: schema4, allowViewerRead, variants: d(external_exports.array(variant).optional(), "Variants of this entity, keyed by name. The list is the full set: a variant removed here is deleted on apply.") }).check((ctx) => {
+var v111 = {
+  schema: strict({ ...envelopeShape(metaFor("data-entity")), name: name2, description: description3, schema: schema7, allowViewerRead, variants: d(external_exports.array(variant).optional(), "Variants of this entity, keyed by name. The list is the full set: a variant removed here is deleted on apply.") }).check((ctx) => {
     if (ctx.issues.length) return;
     const names4 = ctx.value.variants ?? [];
     const seen = /* @__PURE__ */ new Set();
@@ -85743,31 +85880,31 @@ var v18 = {
   ],
   snippets: [{ label: "data entity", description: "A data entity with a synthetic variant", body: { version: 1, kind: "data-entity", name: "customers", variants: [{ name: "generated", sourceKind: "synthetic" }] } }]
 };
-var v1_default8 = v18;
-var dataEntityCreateBody = external_exports.strictObject({ name: name2, description: description3, schema: schema4, allowViewerRead });
-var dataEntityUpdateBody = external_exports.strictObject({ name: name2.optional(), description: description3, schema: schema4, allowViewerRead });
+var v1_default11 = v111;
+var dataEntityCreateBody = external_exports.strictObject({ name: name2, description: description3, schema: schema7, allowViewerRead });
+var dataEntityUpdateBody = external_exports.strictObject({ name: name2.optional(), description: description3, schema: schema7, allowViewerRead });
 var variantCreateBody = external_exports.strictObject({ name: variant.shape.name, sourceKind: variant.shape.sourceKind, syntheticSpec: variant.shape.syntheticSpec });
 var variantUpdateBody = external_exports.strictObject({ name: variant.shape.name.optional(), syntheticSpec: variant.shape.syntheticSpec });
 
 // ../packages/resource-schemas/src/kinds/data-entity/index.ts
-var entry8 = defineKind("data-entity", { 1: v1_default8 });
+var entry11 = defineKind("data-entity", { 1: v1_default11 });
 
 // ../packages/resource-schemas/src/kinds/transform-snippet/v1.ts
 var MAX_SNIPPET_SOURCE = 65536;
 var name3 = d(external_exports.string({ error: "is required (string)" }).min(1, { error: "is required (string)" }).max(120, { error: "must be at most 120 characters" }), "Snippet name (max 120). Unique per workspace, case-insensitively.", { maxLength: 120 });
 var description4 = d(external_exports.string().max(500, { error: "must be at most 500 characters" }).optional(), "What the snippet does (max 500).", { maxLength: 500 });
 var source2 = d(external_exports.string({ error: "is required (string)" }).max(MAX_SNIPPET_SOURCE, { error: `must be at most ${MAX_SNIPPET_SOURCE} characters` }), "JavaScript transform source (max 65536 characters). Every change appends a revision.", { maxLength: MAX_SNIPPET_SOURCE });
-var v19 = {
+var v112 = {
   schema: strict({ ...envelopeShape(metaFor("transform-snippet")), name: name3, description: description4, source: source2 }),
   examples: [{ version: 1, kind: "transform-snippet", name: "upper-trim", source: "return String(value).trim().toUpperCase();" }],
   snippets: [{ label: "transform snippet", description: "A JavaScript column transform", body: { version: 1, kind: "transform-snippet", name: "upper-trim", source: "return String(value).trim().toUpperCase();" } }]
 };
-var v1_default9 = v19;
+var v1_default12 = v112;
 var snippetCreateBody = external_exports.strictObject({ name: name3, description: description4, source: source2 });
 var snippetUpdateBody = external_exports.strictObject({ name: name3.optional(), description: description4, source: source2.optional() });
 
 // ../packages/resource-schemas/src/kinds/transform-snippet/index.ts
-var entry9 = defineKind("transform-snippet", { 1: v1_default9 });
+var entry12 = defineKind("transform-snippet", { 1: v1_default12 });
 
 // ../packages/resource-schemas/src/kinds/test/attachments.ts
 var sinceMinor = since(1);
@@ -86480,7 +86617,7 @@ delete bootstrapSchema.$schema;
 var VARIABLE_MINORS = /^1\.([7-9]|[1-9]\d+)$/;
 var { items: modelSchema, definitions: modelDefinitions } = external_exports.toJSONSchema(external_exports.array(browserModel), { target: "draft-7", io: "input" });
 var shape4 = { ...envelopeShape(metaFor("test"), { legacyTest: true }), ...baseShape, ...varioShape, ...attachmentsShape, ...browserAiShape };
-var schema5 = strict(shape4).check((ctx) => {
+var schema8 = strict(shape4).check((ctx) => {
   const v = ctx.value;
   const issue2 = (path, message) => ctx.issues.push({ code: "custom", message, input: ctx.value, path: [path] });
   if (v["type"] !== "vario" && v["locationPlan"] === void 0 && v["privateDatacenterId"] === void 0) {
@@ -86503,8 +86640,8 @@ var schema5 = strict(shape4).check((ctx) => {
     }
   }
 });
-var v110 = {
-  schema: schema5,
+var v113 = {
+  schema: schema8,
   examples: [
     {
       version: 1,
@@ -86547,10 +86684,10 @@ var v110 = {
     }
   }
 };
-var v1_default10 = v110;
+var v1_default13 = v113;
 
 // ../packages/resource-schemas/src/kinds/test/index.ts
-var entry10 = { ...defineKind("test", { 1: v1_default10 }), schemaVersion: "1.12.0" };
+var entry13 = { ...defineKind("test", { 1: v1_default13 }), schemaVersion: "1.12.0" };
 
 // ../packages/resource-schemas/src/kinds/virtual-service/v1.ts
 var NO_MATCH_POLICIES = ["passthrough", "respond", "reject", "notFound"];
@@ -86693,7 +86830,7 @@ var shape5 = {
   ),
   deploy: d(external_exports.boolean().optional(), "true: apply deploys the service and waits until it is running. Default false: apply never deploys or stops.")
 };
-var schema6 = strict(shape5).check((ctx) => {
+var schema9 = strict(shape5).check((ctx) => {
   if (ctx.issues.length) return;
   const v = ctx.value;
   const dupe = (names4, what) => {
@@ -86716,27 +86853,27 @@ var schema6 = strict(shape5).check((ctx) => {
     if (m2.transaction !== void 0 && !tx.includes(m2.transaction)) ctx.issues.push({ code: "custom", message: `composition refers to unknown transaction '${m2.transaction}'`, input: ctx.value, path: [] });
   }
 });
-var example3 = { version: 1, kind: "virtual-service", name: "payments", placement: { privateDatacenterId: "maxoperf://private-datacenter/name:Shared%20EU" } };
-var v111 = {
-  schema: schema6,
+var example6 = { version: 1, kind: "virtual-service", name: "payments", placement: { privateDatacenterId: "maxoperf://private-datacenter/name:Shared%20EU" } };
+var v114 = {
+  schema: schema9,
   examples: [
-    example3,
+    example6,
     {
-      ...example3,
+      ...example6,
       transactions: [{ name: "list-pets", request: { method: "GET", url: { kind: "equals", value: "/pets" } }, response: { mode: "mock", status: 200, bodyTemplate: "[]" } }],
       groups: [{ name: "auth", transactions: [{ name: "login", request: { method: "POST", url: { kind: "equals", value: "/login" } }, response: { mode: "mock", status: 204 } }] }],
       composition: [{ group: "auth" }, { transaction: "list-pets" }],
       deploy: true
     },
     {
-      ...example3,
+      ...example6,
       transactions: [{ name: "list-pets", request: { method: "GET", url: { kind: "equals", value: "/pets" } }, response: { mode: "mock", status: 200, bodyTemplate: "[]" } }],
       overrides: [{ transaction: "list-pets", responses: { response: { mode: "mock", status: 403, bodyTemplate: '{"error":"forbidden"}' } }, settings: { priority: 5, enabled: true } }]
     }
   ],
-  snippets: [{ label: "virtual service", description: "A virtual service on a shared datacenter", body: example3 }]
+  snippets: [{ label: "virtual service", description: "A virtual service on a shared datacenter", body: example6 }]
 };
-var v1_default11 = v111;
+var v1_default14 = v114;
 var vsCreateBody = external_exports.strictObject({
   workspaceId: external_exports.string(),
   serviceId: external_exports.string(),
@@ -86764,7 +86901,7 @@ var vsUpdateBody = external_exports.strictObject({
 });
 
 // ../packages/resource-schemas/src/kinds/virtual-service/index.ts
-var entry11 = { ...defineKind("virtual-service", { 1: v1_default11 }), schemaVersion: "1.13.0" };
+var entry14 = { ...defineKind("virtual-service", { 1: v1_default14 }), schemaVersion: "1.13.0" };
 
 // ../packages/resource-schemas/src/kinds/virtual-service-pack/v1.ts
 var pack = d(external_exports.string({ error: "is required (string)" }).min(1, { error: "is required (string)" }), "API Library pack to install (its id, e.g. stripe). Installed once as an independent virtual service.");
@@ -86786,17 +86923,17 @@ var webhookTarget2 = d(
   "Outbound webhook target of the installed service."
 );
 var shape6 = { ...envelopeShape(metaFor("virtual-service-pack")), name: vsNameField, pack, placement: placement2, idleShutdownMinutes, webhookTarget: webhookTarget2 };
-var example4 = { version: 1, kind: "virtual-service-pack", name: "stripe-mock", pack: "stripe", placement: { privateDatacenterId: "maxoperf://private-datacenter/name:Shared%20EU" } };
-var v112 = {
+var example7 = { version: 1, kind: "virtual-service-pack", name: "stripe-mock", pack: "stripe", placement: { privateDatacenterId: "maxoperf://private-datacenter/name:Shared%20EU" } };
+var v115 = {
   schema: strict(shape6),
-  examples: [example4, { ...example4, idleShutdownMinutes: 60, webhookTarget: { url: "https://hooks.example.com/stripe", signingSecretId: "maxoperf://secret/stripe-signing" } }],
-  snippets: [{ label: "virtual service pack", description: "Install an API Library pack", body: example4 }]
+  examples: [example7, { ...example7, idleShutdownMinutes: 60, webhookTarget: { url: "https://hooks.example.com/stripe", signingSecretId: "maxoperf://secret/stripe-signing" } }],
+  snippets: [{ label: "virtual service pack", description: "Install an API Library pack", body: example7 }]
 };
-var v1_default12 = v112;
+var v1_default15 = v115;
 var packInstallBody = external_exports.strictObject({ workspaceId: external_exports.string(), name: vsNameField, placement: shape6.placement.optional(), idleShutdownMinutes, webhookTarget: webhookTarget2 });
 
 // ../packages/resource-schemas/src/kinds/virtual-service-pack/index.ts
-var entry12 = defineKind("virtual-service-pack", { 1: v1_default12 });
+var entry15 = defineKind("virtual-service-pack", { 1: v1_default15 });
 
 // ../packages/resource-schemas/src/ops-fields.ts
 var nameField2 = (max, what) => d(
@@ -86823,13 +86960,13 @@ var body = {
   layout: d(external_exports.record(external_exports.string(), external_exports.unknown()), "Chart layout: { version: 1, charts: [...] }, exactly as the console stores it (export a dashboard to see it).")
 };
 var dashboardCreateBody = external_exports.strictObject({ ...body, title: external_exports.string().max(160), workspaceId: external_exports.string(), scope: external_exports.literal("workspace") });
-var schema7 = strict({ ...envelopeShape(metaFor("dashboard")), name: nameField2(160, "dashboard"), ...body });
-var example5 = { version: 1, kind: "dashboard", name: "Checkout latency", description: "p95 by transaction", layout: { version: 1, charts: [] } };
-var v113 = { schema: schema7, examples: [example5], snippets: [{ label: "dashboard", description: "A workspace reporting dashboard", body: example5 }] };
-var v1_default13 = v113;
+var schema10 = strict({ ...envelopeShape(metaFor("dashboard")), name: nameField2(160, "dashboard"), ...body });
+var example8 = { version: 1, kind: "dashboard", name: "Checkout latency", description: "p95 by transaction", layout: { version: 1, charts: [] } };
+var v116 = { schema: schema10, examples: [example8], snippets: [{ label: "dashboard", description: "A workspace reporting dashboard", body: example8 }] };
+var v1_default16 = v116;
 
 // ../packages/resource-schemas/src/kinds/dashboard/index.ts
-var entry13 = defineKind("dashboard", { 1: v1_default13 });
+var entry16 = defineKind("dashboard", { 1: v1_default16 });
 
 // ../packages/resource-schemas/src/kinds/alert-rule/v1.ts
 var ALERT_METRICS = ["p95_latency_ms", "error_rate_pct", "rps"];
@@ -86854,21 +86991,21 @@ var body2 = {
   enabled: boolField("Whether the rule is evaluated. Default true.", true)
 };
 var alertRuleCreateBody = external_exports.strictObject(body2);
-var schema8 = strict({ ...envelopeShape(metaFor("alert-rule")), ...body2 }).check((ctx) => {
+var schema11 = strict({ ...envelopeShape(metaFor("alert-rule")), ...body2 }).check((ctx) => {
   const v = ctx.value;
   if (v.scopeKind === "tags" && !v.tagFilter?.length) ctx.issues.push({ code: "custom", message: "scopeKind tags needs a non-empty tagFilter", input: ctx.value, path: ["tagFilter"] });
   if (v.scopeKind === "all" && v.tagFilter?.length) ctx.issues.push({ code: "custom", message: "scopeKind all must not carry a tagFilter", input: ctx.value, path: ["tagFilter"] });
 });
-var example6 = { version: 1, kind: "alert-rule", name: "Checkout p95 above 500 ms", metric: "p95_latency_ms", operator: "above", threshold: 500, durationMinutes: 5, scopeKind: "tags", tagFilter: ["checkout"], severity: "critical", destinationIds: ["maxoperf://notification-integration/oncall-slack"] };
-var v114 = {
-  schema: schema8,
-  examples: [example6, { ...example6, name: "Any error spike", metric: "error_rate_pct", threshold: 5, scopeKind: "all", tagFilter: void 0 }],
-  snippets: [{ label: "alert rule", description: "Alert on a metric threshold", body: example6 }]
+var example9 = { version: 1, kind: "alert-rule", name: "Checkout p95 above 500 ms", metric: "p95_latency_ms", operator: "above", threshold: 500, durationMinutes: 5, scopeKind: "tags", tagFilter: ["checkout"], severity: "critical", destinationIds: ["maxoperf://notification-integration/oncall-slack"] };
+var v117 = {
+  schema: schema11,
+  examples: [example9, { ...example9, name: "Any error spike", metric: "error_rate_pct", threshold: 5, scopeKind: "all", tagFilter: void 0 }],
+  snippets: [{ label: "alert rule", description: "Alert on a metric threshold", body: example9 }]
 };
-var v1_default14 = v114;
+var v1_default17 = v117;
 
 // ../packages/resource-schemas/src/kinds/alert-rule/index.ts
-var entry14 = defineKind("alert-rule", { 1: v1_default14 });
+var entry17 = defineKind("alert-rule", { 1: v1_default17 });
 
 // ../packages/resource-schemas/src/kinds/alert-maintenance-window/v1.ts
 var WINDOW_SCOPE_KINDS = ["all", "tags"];
@@ -86880,13 +87017,13 @@ var body3 = {
   endsAt: instantField("End of the window, ISO-8601.")
 };
 var maintenanceWindowCreateBody = external_exports.strictObject(body3);
-var schema9 = strict({ ...envelopeShape(metaFor("alert-maintenance-window")), ...body3 });
-var example7 = { version: 1, kind: "alert-maintenance-window", name: "Weekly deploy window", scopeKind: "all", startsAt: "2026-11-27T00:00:00Z", endsAt: "2026-11-27T02:00:00Z" };
-var v115 = { schema: schema9, examples: [example7], snippets: [{ label: "maintenance window", description: "Silence alerts for a period", body: example7 }] };
-var v1_default15 = v115;
+var schema12 = strict({ ...envelopeShape(metaFor("alert-maintenance-window")), ...body3 });
+var example10 = { version: 1, kind: "alert-maintenance-window", name: "Weekly deploy window", scopeKind: "all", startsAt: "2026-11-27T00:00:00Z", endsAt: "2026-11-27T02:00:00Z" };
+var v118 = { schema: schema12, examples: [example10], snippets: [{ label: "maintenance window", description: "Silence alerts for a period", body: example10 }] };
+var v1_default18 = v118;
 
 // ../packages/resource-schemas/src/kinds/alert-maintenance-window/index.ts
-var entry15 = defineKind("alert-maintenance-window", { 1: v1_default15 });
+var entry18 = defineKind("alert-maintenance-window", { 1: v1_default18 });
 
 // ../packages/resource-schemas/src/credential-literal.ts
 var CREDENTIAL_TOKENS = /* @__PURE__ */ new Set(["authorization", "auth", "token", "tokens", "apikey", "secret", "secrets", "password", "passwd", "pwd", "passphrase", "cookie", "bearer", "credential", "credentials", "signature", "sig", "pass", "pw", "passwords", "pin"]);
@@ -87031,7 +87168,7 @@ var body4 = {
 };
 var notificationIntegrationCreateBody = external_exports.strictObject(body4);
 var fileBody = { integrationKind: body4.kind, name: body4.name, config: body4.config, enabled: body4.enabled };
-var schema10 = strict({ ...envelopeShape(metaFor("notification-integration")), ...fileBody }).check((ctx) => {
+var schema13 = strict({ ...envelopeShape(metaFor("notification-integration")), ...fileBody }).check((ctx) => {
   if (ctx.issues.length) return;
   const v = ctx.value;
   if (v.integrationKind === "email" && !v.config?.recipients) ctx.issues.push({ code: "custom", message: "email integrations need config.recipients", input: ctx.value, path: ["config"] });
@@ -87046,17 +87183,17 @@ var warnings = (value3) => {
     (h, i) => h.value !== void 0 && typeof h.name === "string" && AUTH_LIKE_NAME.test(h.name) ? [`config.headers[${i}] ('${h.name}') holds a literal value that looks like a credential; use { name: ${h.name}, secret: maxoperf://secret/<key> } instead`] : []
   )];
 };
-var example8 = { version: 1, kind: "notification-integration", integrationKind: "webhook", name: "oncall-slack", config: { url: "https://hooks.example.com/oncall", headers: [{ name: "Authorization", secret: "maxoperf://secret/oncall-token" }, { name: "X-Env", value: "prod" }] } };
-var v116 = {
-  schema: schema10,
+var example11 = { version: 1, kind: "notification-integration", integrationKind: "webhook", name: "oncall-slack", config: { url: "https://hooks.example.com/oncall", headers: [{ name: "Authorization", secret: "maxoperf://secret/oncall-token" }, { name: "X-Env", value: "prod" }] } };
+var v119 = {
+  schema: schema13,
   warnings,
-  examples: [example8, { version: 1, kind: "notification-integration", integrationKind: "email", name: "team-mail", config: { recipients: { emails: ["team@example.com"] } } }],
-  snippets: [{ label: "webhook integration", description: "Webhook with a secret header", body: example8 }]
+  examples: [example11, { version: 1, kind: "notification-integration", integrationKind: "email", name: "team-mail", config: { recipients: { emails: ["team@example.com"] } } }],
+  snippets: [{ label: "webhook integration", description: "Webhook with a secret header", body: example11 }]
 };
-var v1_default16 = v116;
+var v1_default19 = v119;
 
 // ../packages/resource-schemas/src/kinds/notification-integration/index.ts
-var entry16 = defineKind("notification-integration", { 1: v1_default16 });
+var entry19 = defineKind("notification-integration", { 1: v1_default19 });
 
 // ../packages/resource-schemas/src/kinds/notification-rule/v1.ts
 var WORKSPACE_NOTIFICATION_TRIGGERS = [
@@ -87078,13 +87215,13 @@ var body5 = {
   enabled: boolField("Whether the rule fires. Default true.", true)
 };
 var notificationRuleCreateBody = external_exports.strictObject(body5);
-var schema11 = strict({ ...envelopeShape(metaFor("notification-rule")), ...body5 });
-var example9 = { version: 1, kind: "notification-rule", integrationId: "maxoperf://notification-integration/oncall-slack", trigger: "run_failed" };
-var v117 = { schema: schema11, examples: [example9], snippets: [{ label: "notification rule", description: "Notify on a workspace event", body: example9 }] };
-var v1_default17 = v117;
+var schema14 = strict({ ...envelopeShape(metaFor("notification-rule")), ...body5 });
+var example12 = { version: 1, kind: "notification-rule", integrationId: "maxoperf://notification-integration/oncall-slack", trigger: "run_failed" };
+var v120 = { schema: schema14, examples: [example12], snippets: [{ label: "notification rule", description: "Notify on a workspace event", body: example12 }] };
+var v1_default20 = v120;
 
 // ../packages/resource-schemas/src/kinds/notification-rule/index.ts
-var entry17 = defineKind("notification-rule", { 1: v1_default17 });
+var entry20 = defineKind("notification-rule", { 1: v1_default20 });
 
 // ../packages/resource-schemas/src/kinds/deploy-hook/v1.ts
 var CONFIG_NAME_RE2 = /^[A-Za-z_][A-Za-z0-9_]{0,127}$/;
@@ -87105,13 +87242,13 @@ var body6 = {
   )
 };
 var deployHookCreateBody = external_exports.strictObject(body6);
-var schema12 = strict({ ...envelopeShape(metaFor("deploy-hook")), ...body6 });
-var example10 = { version: 1, kind: "deploy-hook", name: "Prod smoke", tag: "smoke", urlConfigKey: "maxoperf://config/target-url", signingSecretId: "maxoperf://secret/deploy-signing" };
-var v118 = { schema: schema12, examples: [{ version: 1, kind: "deploy-hook", name: "Prod smoke", tag: "smoke" }, example10], snippets: [{ label: "deploy hook", description: "Run tests when a deploy lands", body: example10 }] };
-var v1_default18 = v118;
+var schema15 = strict({ ...envelopeShape(metaFor("deploy-hook")), ...body6 });
+var example13 = { version: 1, kind: "deploy-hook", name: "Prod smoke", tag: "smoke", urlConfigKey: "maxoperf://config/target-url", signingSecretId: "maxoperf://secret/deploy-signing" };
+var v121 = { schema: schema15, examples: [{ version: 1, kind: "deploy-hook", name: "Prod smoke", tag: "smoke" }, example13], snippets: [{ label: "deploy hook", description: "Run tests when a deploy lands", body: example13 }] };
+var v1_default21 = v121;
 
 // ../packages/resource-schemas/src/kinds/deploy-hook/index.ts
-var entry18 = defineKind("deploy-hook", { 1: v1_default18 });
+var entry21 = defineKind("deploy-hook", { 1: v1_default21 });
 
 // ../packages/resource-schemas/src/kinds/apm-integration/v1.ts
 var APM_PROVIDERS = ["datadog", "grafana_cloud", "new_relic", "honeycomb", "dynatrace"];
@@ -87131,13 +87268,13 @@ var body7 = {
   tags: tagListField("Tags attached to the markers (max 20).")
 };
 var apmIntegrationCreateBody = external_exports.strictObject(body7);
-var schema13 = strict({ ...envelopeShape(metaFor("apm-integration")), ...body7 });
-var example11 = { version: 1, kind: "apm-integration", provider: "datadog", site: "datadoghq.eu", apiKeySecretId: "maxoperf://secret/datadog-api-key" };
-var v119 = { schema: schema13, examples: [example11], snippets: [{ label: "APM integration", description: "Connect an APM provider", body: example11 }] };
-var v1_default19 = v119;
+var schema16 = strict({ ...envelopeShape(metaFor("apm-integration")), ...body7 });
+var example14 = { version: 1, kind: "apm-integration", provider: "datadog", site: "datadoghq.eu", apiKeySecretId: "maxoperf://secret/datadog-api-key" };
+var v122 = { schema: schema16, examples: [example14], snippets: [{ label: "APM integration", description: "Connect an APM provider", body: example14 }] };
+var v1_default22 = v122;
 
 // ../packages/resource-schemas/src/kinds/apm-integration/index.ts
-var entry19 = { ...defineKind("apm-integration", { 1: v1_default19 }), schemaVersion: "1.2.0" };
+var entry22 = { ...defineKind("apm-integration", { 1: v1_default22 }), schemaVersion: "1.2.0" };
 
 // ../packages/resource-schemas/src/kinds/git-connection/v1.ts
 var GIT_PROVIDERS = ["github", "gitlab", "bitbucket"];
@@ -87153,13 +87290,13 @@ var body8 = {
   runOn: d(vocab(GIT_RUN_ON), "When to run: push, pull_request or manual.")
 };
 var gitConnectionCreateBody = external_exports.strictObject(body8);
-var schema14 = strict({ ...envelopeShape(metaFor("git-connection")), ...body8 });
-var example12 = { version: 1, kind: "git-connection", provider: "github", repository: "northwind/checkout-web", branch: "main", testPath: "tests/perf/", runOn: "push" };
-var v120 = { schema: schema14, examples: [example12], snippets: [{ label: "git connection", description: "Connect a repository", body: example12 }] };
-var v1_default20 = v120;
+var schema17 = strict({ ...envelopeShape(metaFor("git-connection")), ...body8 });
+var example15 = { version: 1, kind: "git-connection", provider: "github", repository: "northwind/checkout-web", branch: "main", testPath: "tests/perf/", runOn: "push" };
+var v123 = { schema: schema17, examples: [example15], snippets: [{ label: "git connection", description: "Connect a repository", body: example15 }] };
+var v1_default23 = v123;
 
 // ../packages/resource-schemas/src/kinds/git-connection/index.ts
-var entry20 = defineKind("git-connection", { 1: v1_default20 });
+var entry23 = defineKind("git-connection", { 1: v1_default23 });
 
 // ../packages/resource-schemas/src/kinds/private-datacenter/v1.ts
 var int3 = (min, max, what) => d(external_exports.number().int().min(min).max(max).nullable().optional(), `${what} (${min} to ${max}). \`null\` or omitted = no limit.`, { minimum: min, maximum: max });
@@ -87178,7 +87315,7 @@ var shape7 = {
   memoryRequestMib: int3(128, 262144, "Memory request per container in MiB"),
   memoryLimitMib: int3(128, 262144, "Memory limit per container in MiB")
 };
-var schema15 = strict(shape7);
+var schema18 = strict(shape7);
 var bodyInt = (min, max) => external_exports.number().int().min(min).max(max).nullable().optional();
 var bodyLabels = external_exports.record(external_exports.string(), external_exports.unknown()).nullish();
 var bodyLimits = {
@@ -87190,18 +87327,18 @@ var bodyLimits = {
 };
 var privateDatacenterCreateBody = external_exports.strictObject({ name: external_exports.string().min(1), outpostDeploymentMode: external_exports.enum(["docker", "kubernetes"]), labels: bodyLabels });
 var privateDatacenterUpdateBody = external_exports.strictObject({ name: external_exports.string().min(1).nullish(), labels: bodyLabels, ...bodyLimits });
-var v121 = {
-  schema: schema15,
+var v124 = {
+  schema: schema18,
   examples: [
     { version: 1, kind: "private-datacenter", name: "frankfurt-dc", outpostDeploymentMode: "kubernetes" },
     { version: 1, kind: "private-datacenter", name: "on-prem-east", outpostDeploymentMode: "docker", labels: { rack: "a1" }, maxTotalContainers: 40, cpuLimitMillis: 2e3 }
   ],
   snippets: [{ label: "private datacenter", description: "A private datacenter (Outpost site) settings", body: { version: 1, kind: "private-datacenter", name: "frankfurt-dc", outpostDeploymentMode: "kubernetes" } }]
 };
-var v1_default21 = v121;
+var v1_default24 = v124;
 
 // ../packages/resource-schemas/src/kinds/private-datacenter/index.ts
-var entry21 = defineKind("private-datacenter", { 1: v1_default21 });
+var entry24 = defineKind("private-datacenter", { 1: v1_default24 });
 
 // ../packages/resource-schemas/src/kinds/browser-fleet/v1.ts
 var browserSlice = d(
@@ -87231,7 +87368,7 @@ var shape8 = {
   idleTimeoutMinutes,
   stepCapture
 };
-var schema16 = strict(shape8);
+var schema19 = strict(shape8);
 var FLEET_LOCATION_PATTERN = /^(aws|gcp|azure|byoc):[a-zA-Z0-9][a-zA-Z0-9._-]{0,62}$/;
 var bodySlice = external_exports.strictObject({
   browser: external_exports.enum(["chrome", "firefox", "edge"]),
@@ -87248,8 +87385,8 @@ var bodyTail = {
 var bodyName = external_exports.string().max(200).nullish();
 var browserFleetCreateBody = external_exports.strictObject({ name: bodyName, browsers: bodyBrowsers, ...bodyTail });
 var browserFleetUpdateBody = external_exports.strictObject({ name: bodyName, browsers: bodyBrowsers.nullish(), ...bodyTail });
-var v122 = {
-  schema: schema16,
+var v125 = {
+  schema: schema19,
   examples: [
     { version: 1, kind: "browser-fleet", name: "checkout-fleet", browsers: [{ browser: "chrome", count: 2, location: "aws:us-east-1" }] },
     {
@@ -87267,10 +87404,10 @@ var v122 = {
     { label: "browser fleet", description: "An ephemeral browser fleet (created idle, started with `fleet start`)", body: { version: 1, kind: "browser-fleet", name: "checkout-fleet", browsers: [{ browser: "chrome", count: 2, location: "aws:us-east-1" }] } }
   ]
 };
-var v1_default22 = v122;
+var v1_default25 = v125;
 
 // ../packages/resource-schemas/src/kinds/browser-fleet/index.ts
-var entry22 = defineKind("browser-fleet", { 1: v1_default22 });
+var entry25 = defineKind("browser-fleet", { 1: v1_default25 });
 
 // ../packages/resource-schemas/src/kinds/account-settings/v1.ts
 var layout2 = d(vocab(["tiled", "solo"]).optional(), "Default recording layout of browser runs: `tiled` (all browsers in one video) or `solo` (one browser fills the capture surface).");
@@ -87289,7 +87426,7 @@ var shape9 = {
 };
 var recordingPreferencesBody = external_exports.strictObject({ recordingLayoutDefault: external_exports.enum(["tiled", "solo"]).nullish(), recordVideo: external_exports.boolean().nullish(), captureHar: external_exports.boolean().nullish(), captureConsole: external_exports.boolean().nullish() });
 var aiPreferencesBody = external_exports.strictObject({ rootCauseAiEnabled: external_exports.boolean() });
-var v123 = {
+var v126 = {
   schema: strict(shape9),
   examples: [
     { version: 1, kind: "account-settings" },
@@ -87299,13 +87436,13 @@ var v123 = {
     { label: "account settings", description: "Account recording + AI preferences (one per account)", body: { version: 1, kind: "account-settings", recordingPreferences: { recordVideo: true } } }
   ]
 };
-var v1_default23 = v123;
+var v1_default26 = v126;
 
 // ../packages/resource-schemas/src/kinds/account-settings/index.ts
-var entry23 = defineKind("account-settings", { 1: v1_default23 });
+var entry26 = defineKind("account-settings", { 1: v1_default26 });
 
 // ../packages/resource-schemas/src/registry.ts
-var REGISTRY = [entry, entry2, entry3, entry4, entry5, entry6, entry7, entry8, entry9, entry10, entry11, entry12, entry13, entry14, entry15, entry16, entry17, entry18, entry19, entry20, entry21, entry22, entry23];
+var REGISTRY = [entry, entry2, entry3, entry4, entry5, entry6, entry7, entry8, entry9, entry10, entry11, entry12, entry13, entry14, entry15, entry16, entry17, entry18, entry19, entry20, entry21, entry22, entry23, entry24, entry25, entry26];
 var kindNames = () => REGISTRY.map((k) => k.kind);
 var entryFor = (kind) => REGISTRY.find((k) => k.kind === kind);
 function resolveKind(name7) {
@@ -87343,11 +87480,11 @@ function collect(node, segs2, at3, out2, nest2) {
   const here = at3 ? `${at3}.${name7}` : name7;
   if (child === void 0) return;
   if (!arr2) return collect(child, rest, here, out2);
-  const visit2 = (list6, base6) => list6.forEach((c, i) => {
-    collect(c, rest, `${base6}[${i}]`, out2);
+  const visit2 = (list6, base7) => list6.forEach((c, i) => {
+    collect(c, rest, `${base7}[${i}]`, out2);
     for (const k of nest2 ?? []) {
       const inner = c?.[k];
-      if (Array.isArray(inner)) visit2(inner, `${base6}[${i}].${k}`);
+      if (Array.isArray(inner)) visit2(inner, `${base7}[${i}].${k}`);
     }
   });
   if (Array.isArray(child)) visit2(child, here);
@@ -87383,29 +87520,29 @@ function parseResourceYaml(text4, path) {
     const prefix = present2.length > 1 ? `${path} (document ${i + 1}): ` : `${path}: `;
     if (!isObj2(doc)) return void errors.push(`${prefix}must be a YAML mapping`);
     const kind = doc["kind"] === void 0 ? "test" : doc["kind"];
-    const entry25 = typeof kind === "string" ? entryFor(kind) : void 0;
-    if (!entry25) return void errors.push(`${prefix}unknown kind '${String(kind)}' (known kinds: ${kindNames().join(", ")})`);
-    const supported = Object.keys(entry25.versions).map(Number);
+    const entry28 = typeof kind === "string" ? entryFor(kind) : void 0;
+    if (!entry28) return void errors.push(`${prefix}unknown kind '${String(kind)}' (known kinds: ${kindNames().join(", ")})`);
+    const supported = Object.keys(entry28.versions).map(Number);
     if (typeof doc["version"] !== "number" || !supported.includes(doc["version"])) {
       return void errors.push(`${prefix}version must be one of [${supported.join(", ")}] (got ${JSON.stringify(doc["version"])})`);
     }
     const version4 = doc["version"];
-    const schema18 = entry25.versions[version4].schema;
+    const schema21 = entry28.versions[version4].schema;
     let input = doc;
     const m2 = /^1\.(\d+)$/.exec(String(doc["schemaVersion"] ?? ""));
-    const supportedMinor = Number(entry25.schemaVersion.split(".")[1]);
+    const supportedMinor = Number(entry28.schemaVersion.split(".")[1]);
     if (m2 && Number(m2[1]) > supportedMinor) {
-      const known = new Set(Object.keys(schema18.shape));
+      const known = new Set(Object.keys(schema21.shape));
       const extra = Object.keys(doc).filter((k) => !known.has(k));
       input = Object.fromEntries(Object.entries(doc).filter(([k]) => known.has(k)));
       for (const k of extra) warnings2.push(`${prefix}ignoring unknown key '${k}' (file schemaVersion ${doc["schemaVersion"]} is newer than this reader's 1.${supportedMinor})`);
     }
-    const r = schema18.safeParse(input);
+    const r = schema21.safeParse(input);
     if (!r.success) return void errors.push(...formatIssues(r.error.issues, prefix));
     const value3 = r.data;
     const refErrors = validateRefs(kind, value3);
     if (refErrors.length) return void errors.push(...refErrors.map((e) => `${prefix}${e}`));
-    warnings2.push(...(entry25.versions[version4].warnings?.(value3) ?? []).map((w) => `${prefix}${w}`));
+    warnings2.push(...(entry28.versions[version4].warnings?.(value3) ?? []).map((w) => `${prefix}${w}`));
     resources.push({ kind, version: version4, value: value3 });
   });
   if (errors.length) return { ok: false, errors };
@@ -87415,9 +87552,9 @@ function parseResourceYaml(text4, path) {
 
 // ../packages/resource-schemas/src/serialize.ts
 function serializeResource(kind, value3, opts = {}) {
-  const entry25 = entryFor(kind);
-  if (!entry25) throw new Error(`unknown resource kind '${kind}'`);
-  const order = Object.keys(entry25.versions[entry25.latest].schema.shape);
+  const entry28 = entryFor(kind);
+  if (!entry28) throw new Error(`unknown resource kind '${kind}'`);
+  const order = Object.keys(entry28.versions[entry28.latest].schema.shape);
   const out2 = {};
   for (const k of [...order, ...Object.keys(value3).filter((k2) => !order.includes(k2))]) {
     if (value3[k] !== void 0) out2[k] = value3[k];
@@ -87470,7 +87607,7 @@ function parseTestFileYaml(text4, sourcePath, opts = {}) {
   }
   if (!isObj3(doc)) return { ok: false, errors: [`${prefix}must be a YAML mapping`] };
   if (opts.singleOnly && doc["type"] !== void 0 && doc["type"] !== "single") return { ok: false, errors: [`${prefix}type must be 'single'`] };
-  const r = entry10.versions[1].schema.safeParse(doc);
+  const r = entry13.versions[1].schema.safeParse(doc);
   if (!r.success) return { ok: false, errors: formatIssues(r.error.issues, prefix) };
   return { ok: true, value: r.data };
 }
@@ -87525,15 +87662,15 @@ var DiskFileSource = class {
   }
   async list(dir = "") {
     const out2 = [];
-    const walk5 = async (base6) => {
+    const walk5 = async (base7) => {
       let entries;
       try {
-        entries = await (0, import_promises.readdir)((0, import_node_path3.join)((0, import_node_path3.resolve)(this.root), base6), { withFileTypes: true });
+        entries = await (0, import_promises.readdir)((0, import_node_path3.join)((0, import_node_path3.resolve)(this.root), base7), { withFileTypes: true });
       } catch {
         return;
       }
       for (const e of entries) {
-        const rel = base6 ? `${base6}/${e.name}` : e.name;
+        const rel = base7 ? `${base7}/${e.name}` : e.name;
         if (e.isDirectory()) {
           if (e.name !== "node_modules" && e.name !== ".git") await walk5(rel);
         } else out2.push(rel);
@@ -87610,12 +87747,12 @@ function scrub(text4, secret) {
   return out2;
 }
 function delay(ms, signal) {
-  return new Promise((resolve14) => {
-    if (signal?.aborted) return resolve14();
+  return new Promise((resolve16) => {
+    if (signal?.aborted) return resolve16();
     const done = () => {
       clearTimeout(timer);
       signal?.removeEventListener("abort", done);
-      resolve14();
+      resolve16();
     };
     const timer = setTimeout(done, ms);
     signal?.addEventListener("abort", done);
@@ -87623,11 +87760,11 @@ function delay(ms, signal) {
 }
 function orAbort(p, signal) {
   if (!signal) return p;
-  return new Promise((resolve14, reject2) => {
-    const stop = () => resolve14(void 0);
+  return new Promise((resolve16, reject2) => {
+    const stop = () => resolve16(void 0);
     signal.addEventListener("abort", stop);
     if (signal.aborted) stop();
-    p.then(resolve14, reject2).finally(() => signal.removeEventListener("abort", stop));
+    p.then(resolve16, reject2).finally(() => signal.removeEventListener("abort", stop));
   });
 }
 var MAX_429_RETRIES = 5;
@@ -87891,9 +88028,9 @@ var needWs = (ws2, kind) => {
   return ws2;
 };
 function wsHandler(o) {
-  const base6 = (ws2) => `/v1/workspaces/${needWs(ws2, o.kind)}/${o.path}`;
-  const listUrl = (ws2) => o.listUrl ? o.listUrl(needWs(ws2, o.kind)) : base6(ws2);
-  const itemUrl = (ws2, id2) => o.itemUrl ? o.itemUrl(needWs(ws2, o.kind), id2) : `${base6(ws2)}/${id2}`;
+  const base7 = (ws2) => `/v1/workspaces/${needWs(ws2, o.kind)}/${o.path}`;
+  const listUrl = (ws2) => o.listUrl ? o.listUrl(needWs(ws2, o.kind)) : base7(ws2);
+  const itemUrl = (ws2, id2) => o.itemUrl ? o.itemUrl(needWs(ws2, o.kind), id2) : `${base7(ws2)}/${id2}`;
   return {
     kind: o.kind,
     defaults: o.defaults ?? {},
@@ -87907,7 +88044,7 @@ function wsHandler(o) {
     },
     toComparable: o.comparable,
     async create(ctx, doc) {
-      const url2 = o.createUrl ? o.createUrl(needWs(doc.scope.workspaceId, o.kind)) : base6(doc.scope.workspaceId);
+      const url2 = o.createUrl ? o.createUrl(needWs(doc.scope.workspaceId, o.kind)) : base7(doc.scope.workspaceId);
       const r = await ctx.client.request("POST", url2, { body: await o.create(doc, ctx) });
       if (!r.data.id) throw new ApiError(`POST ${url2}: the response carried no id`, 0);
       return { id: r.data.id, ...o.created?.(r.data) ?? {} };
@@ -88361,11 +88498,11 @@ var PartialWrite = class extends ApiError {
 };
 
 // ../packages/cli/src/core/kinds/support.ts
-async function listAll2(ctx, path, pick8) {
+async function listAll2(ctx, path, pick9) {
   const r = await ctx.client.request("GET", path);
   const body9 = Array.isArray(r.data) ? { items: r.data } : r.data;
   if (body9["truncated"]) throw new ApiError(`GET ${path}: the list was truncated; refusing to treat a partial list as complete`, 0);
-  return pick8(body9);
+  return pick9(body9);
 }
 var requireWorkspace = (ws2, kind) => {
   if (!ws2) throw new ConfigError(`${kind} needs a workspace`);
@@ -88405,8 +88542,8 @@ var readVariantFile = async (ctx, doc, path) => {
   }
 };
 async function uploadVariantCsv(ctx, entityId, variantId, filename, bytes2) {
-  const base6 = `/v1/data-entities/${entityId}/variants/${variantId}`;
-  const up = await ctx.client.request("POST", `${base6}/csv-upload-url`, { body: { filename } });
+  const base7 = `/v1/data-entities/${entityId}/variants/${variantId}`;
+  const up = await ctx.client.request("POST", `${base7}/csv-upload-url`, { body: { filename } });
   let put3;
   try {
     put3 = await ctx.client.fetchImpl(up.data.presignedUrl, { method: "PUT", headers: { "Content-Type": "text/csv" }, body: bytes2 });
@@ -88414,7 +88551,7 @@ async function uploadVariantCsv(ctx, entityId, variantId, filename, bytes2) {
     throw new ApiError(`upload of '${filename}' failed: the presigned upload request could not be sent`, 0);
   }
   if (!put3.ok) throw new ApiError(`upload of '${filename}' failed: storage returned HTTP ${put3.status}`, 502);
-  await ctx.client.request("POST", `${base6}/csv-complete`, { body: { objectKey: up.data.objectKey } });
+  await ctx.client.request("POST", `${base7}/csv-complete`, { body: { objectKey: up.data.objectKey } });
 }
 async function syncVariants(ctx, entityId, doc, liveVariants, prev) {
   const want = Array.isArray(doc.resolved["variants"]) ? doc.resolved["variants"] : [];
@@ -88459,7 +88596,7 @@ var dataEntityHandler = {
   },
   toComparable: cmpOf,
   needsLedger: (doc) => Array.isArray(doc.spec["variants"]) && doc.spec["variants"].some((v) => isObj4(v) && v["syntheticSpec"] !== void 0) ? "a variant 'syntheticSpec' (write-only)" : void 0,
-  async desired(ctx, { doc, entry: entry25, live }, want) {
+  async desired(ctx, { doc, entry: entry28, live }, want) {
     const out2 = { ...want };
     const liveVariants = live ? cmpOf(live)["variants"] : [];
     const variants = [];
@@ -88467,7 +88604,7 @@ var dataEntityHandler = {
       const { file: file3, syntheticSpec, ...rest } = v;
       const c = { ...rest };
       if (typeof file3 === "string") c["csvSha256Hex"] = sha2563(await readVariantFile(ctx, { ...doc, resolved: want }, file3));
-      const known = entry25?.state?.["variants"]?.[String(v["name"])];
+      const known = entry28?.state?.["variants"]?.[String(v["name"])];
       if (syntheticSpec !== void 0 && !(live && known === sha2563(JSON.stringify(syntheticSpec)))) c["syntheticSpec"] = syntheticSpec;
       variants.push(c);
     }
@@ -88579,7 +88716,7 @@ var datasetHandler = {
   list: (ctx, scope2) => listAll2(ctx, `${wsBase2(scope2.workspaceId)}/datasets`, (b) => b["items"]),
   toComparable: cmpOf2,
   needsLedger: (doc) => typeof doc.spec["file"] === "string" ? "a dataset 'file:'" : void 0,
-  async desired(ctx, { doc, entry: entry25, live }, want) {
+  async desired(ctx, { doc, entry: entry28, live }, want) {
     const out2 = { ...want };
     if (Array.isArray(want["columns"])) out2["columns"] = await canonColumns(ctx, doc.scope.workspaceId, want["columns"]);
     else if (live) out2["columns"] = cmpOf2(live)["columns"];
@@ -88591,7 +88728,7 @@ var datasetHandler = {
       const sha4 = sha2563(await ctx.fs.read(want["file"]).catch(() => {
         throw new ConfigError(`${doc.path}: file '${want["file"]}' not found`);
       }));
-      if (live && entry25?.state?.["csvSha"] === sha4) delete out2["file"];
+      if (live && entry28?.state?.["csvSha"] === sha4) delete out2["file"];
       else out2["file"] = sha4;
     }
     return out2;
@@ -88822,9 +88959,9 @@ async function discoverAssets(fs, doc) {
       if (isMiniperfYaml(resolved) && depth < MAX_DEPTH) await followMiniperf(resolved, depth + 1, seen);
     }
   };
-  const entry25 = doc.spec["entrypoint"];
-  if (typeof entry25 === "string") {
-    const path = await resolveRef2(entry25, doc.path) ?? norm(entry25);
+  const entry28 = doc.spec["entrypoint"];
+  if (typeof entry28 === "string") {
+    const path = await resolveRef2(entry28, doc.path) ?? norm(entry28);
     await add(path, "entrypoint", "entrypoint");
     entryInfo = checkClassicEntrypoint(path, out2.get(path).bytes);
     if (isMiniperfYaml(path)) await followMiniperf(path, 1, /* @__PURE__ */ new Set());
@@ -88880,12 +89017,12 @@ var iso = (s) => {
   return Number.isNaN(d2.getTime()) ? s : d2.toISOString();
 };
 async function loadAttachments(ctx, testId4, detail, workspaceId, withApm = false) {
-  const base6 = `/v1/tests/${testId4}`;
+  const base7 = `/v1/tests/${testId4}`;
   const [s, r, d2, b] = await Promise.all([
-    get(ctx, `${base6}/schedules`),
-    get(ctx, `${base6}/notification-rules`),
-    get(ctx, `${base6}/dependencies`),
-    get(ctx, `${base6}/data-bindings`)
+    get(ctx, `${base7}/schedules`),
+    get(ctx, `${base7}/notification-rules`),
+    get(ctx, `${base7}/dependencies`),
+    get(ctx, `${base7}/data-bindings`)
   ]);
   const variants = /* @__PURE__ */ new Map();
   const revisions = /* @__PURE__ */ new Map();
@@ -88897,7 +89034,7 @@ async function loadAttachments(ctx, testId4, detail, workspaceId, withApm = fals
     for (const v of await get(ctx, `/v1/datasets/${id2}/revisions${q}`)) revisions.set(String(v["id"]), Number(v["revisionNumber"]));
   }
   const eux = detail?.["euxProbeTestId"];
-  const apm = withApm ? await get(ctx, `${base6}/apm`) : void 0;
+  const apm = withApm ? await get(ctx, `${base7}/apm`) : void 0;
   return { schedules: s.schedules, rules: r.rules, items: d2.items, bindings: b.bindings, eux: typeof eux === "string" ? eux : void 0, apm, variants, revisions };
 }
 function checkWorkspaceApmRules(spec, path) {
@@ -89015,18 +89152,18 @@ var bindEntry = (key) => (e) => isObj4(e) ? compact({ [key]: e[key], envVarName:
 var eofOf = (e) => e["eofMode"] !== void 0 || e["recycle"] !== void 0 || e["stopThreadOnEof"] !== void 0 ? e["eofMode"] ?? (e["recycle"] === false || e["stopThreadOnEof"] === true ? "stop" : "recycle") : void 0;
 function canonWant(spec, managed, live) {
   const out2 = {};
-  const pick8 = (k, from) => {
+  const pick9 = (k, from) => {
     if (spec[k] !== void 0) out2[k] = from(spec[k]);
     else if (managed.includes(k)) out2[k] = EMPTY[k];
   };
-  pick8("schedules", (v) => byKey(asList(v).map(wantedSchedule), (s) => String(s["name"])));
-  pick8("notificationRules", (v) => byKey(asList(v).map((r) => ({ integrationId: r["integrationId"], trigger: r["trigger"], enabled: r["enabled"] ?? true })), (r) => `${String(r["integrationId"])}|${String(r["trigger"])}`));
-  pick8("dependencies", (v) => {
+  pick9("schedules", (v) => byKey(asList(v).map(wantedSchedule), (s) => String(s["name"])));
+  pick9("notificationRules", (v) => byKey(asList(v).map((r) => ({ integrationId: r["integrationId"], trigger: r["trigger"], enabled: r["enabled"] ?? true })), (r) => `${String(r["integrationId"])}|${String(r["trigger"])}`));
+  pick9("dependencies", (v) => {
     const o = isObj4(v) ? v : {};
     return { tunnels: byKey(asList(o["tunnels"]).map(bindEntry("tunnel")), (x2) => String(x2["tunnel"])), browserFleets: byKey(asList(o["browserFleets"]).map(bindEntry("browserFleet")), (x2) => String(x2["browserFleet"])) };
   });
-  pick8("virtualServices", (v) => byKey(asList(v).map((e) => compact({ virtualService: e["virtualService"], envVarName: e["envVarName"], autoStart: e["autoStart"] ?? true })), (x2) => String(x2["virtualService"])));
-  pick8(
+  pick9("virtualServices", (v) => byKey(asList(v).map((e) => compact({ virtualService: e["virtualService"], envVarName: e["envVarName"], autoStart: e["autoStart"] ?? true })), (x2) => String(x2["virtualService"])));
+  pick9(
     "dataBindings",
     (v) => asList(v).map((e, i) => compact({ dataset: e["dataset"], entity: e["entity"], variant: e["variant"], distribution: e["distribution"] ?? "split", position: e["position"] ?? i, localOverrides: e["localOverrides"], scope: e["scope"], eofMode: eofOf(e), slug: e["slug"], revision: e["revision"] === "latest" ? void 0 : e["revision"] })).sort((x2, y2) => Number(x2["position"]) - Number(y2["position"]))
   );
@@ -89497,11 +89634,11 @@ function settingsOf(spec, live) {
 }
 var get3 = async (client, path) => (await client.request("GET", path, { transportRetries: 3 })).data;
 async function existingStepVersion(client, live, snapshot, saved) {
-  const base6 = `/v1/tests/${encodeURIComponent(live.id)}/ai-step-versions`;
+  const base7 = `/v1/tests/${encodeURIComponent(live.id)}/ai-step-versions`;
   const state = isObj4(saved) ? saved : {};
   const read2 = async (id2) => {
     try {
-      return await get3(client, `${base6}/${encodeURIComponent(id2)}`);
+      return await get3(client, `${base7}/${encodeURIComponent(id2)}`);
     } catch (error40) {
       if (!(error40 instanceof ApiError) || error40.status !== 404) throw error40;
     }
@@ -89530,7 +89667,7 @@ async function existingStepVersion(client, live, snapshot, saved) {
     const row2 = await read2(id2);
     if (row2 && matches(row2)) return { id: id2, snapshot, active: row2["active"] === true };
   }
-  const { items } = await get3(client, base6);
+  const { items } = await get3(client, base7);
   for (const { id: id2, draft: draft2, driver, origin: origin2 } of items) {
     if (searched.has(id2) || draft2 || driver !== snapshot["driver"] || origin2 !== snapshot["origin"]) continue;
     const row2 = await read2(id2);
@@ -89579,13 +89716,13 @@ async function bindings(ctx, ws2, kind, entries) {
 var liveBindings = (rows2, kind) => (rows2 ?? []).filter((b) => b.origin !== "inline").map((b) => ({ [kind === "config" ? "configValueId" : "secretId"]: kind === "config" ? b.configValueId : b.secretId, ...b.envName !== b.name ? { envName: b.envName } : {} })).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
 async function load2(ctx, w) {
   const c = ctx.client;
-  const [detail, config3, secrets, files] = await Promise.all([
+  const [detail, config3, secrets2, files] = await Promise.all([
     get3(c, `/v1/tests/${w.id}`),
     get3(c, `/v1/tests/${w.id}/config-bindings`),
     get3(c, `/v1/tests/${w.id}/secret-bindings`),
     get3(c, `/v1/tests/${w.id}/files`)
   ]);
-  return { ...w, detail, config: config3.bindings, secrets: secrets.bindings, files: files.files };
+  return { ...w, detail, config: config3.bindings, secrets: secrets2.bindings, files: files.files };
 }
 var compact3 = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== void 0 && v !== null));
 var nfc = (name7) => name7.normalize("NFC");
@@ -89797,7 +89934,7 @@ var testHandler = {
     }
     return void 0;
   },
-  async desired(ctx, { doc, live, entry: entry25 }, want) {
+  async desired(ctx, { doc, live, entry: entry28 }, want) {
     const l = live;
     const vario = want["type"] === "vario";
     const assets = vario || want["authoringMode"] === "interactive" ? [] : await localAssets(ctx.fs, { path: doc.path, spec: doc.spec });
@@ -89809,7 +89946,7 @@ var testHandler = {
       const lifetime = bootstrap?.["variablesLifetime"];
       delete out2["browserSteps"];
       if (lifetime !== void 0) out2["aiVariablesLifetime"] = lifetime;
-      l.aiStepVersion = await existingStepVersion(ctx.client, l, want["aiStepVersion"], entry25?.state?.["aiStepVersion"]);
+      l.aiStepVersion = await existingStepVersion(ctx.client, l, want["aiStepVersion"], entry28?.state?.["aiStepVersion"]);
       if (ctx.opts.runSelect && (!l.aiStepVersion?.active || l.aiStepVersion.id !== l.detail?.["activeAiStepVersionId"])) {
         throw new ConfigError(`${doc.path}: Activate the declared AI-step version before running this file`);
       }
@@ -89817,7 +89954,7 @@ var testHandler = {
     delete out2["entrypoint"];
     delete out2["assets"];
     for (const k of ATT_KEYS) delete out2[k];
-    Object.assign(out2, (await attachmentsDesired(ctx, l, want, entry25?.state, l.workspaceId ?? doc.scope.workspaceId)).want);
+    Object.assign(out2, (await attachmentsDesired(ctx, l, want, entry28?.state, l.workspaceId ?? doc.scope.workspaceId)).want);
     if (vario) {
       out2["members"] = canonMembers(want["members"]);
       for (const k of ["testKind", ...Object.keys(REVERT)]) delete out2[k];
@@ -89839,14 +89976,14 @@ var testHandler = {
     if (isObj4(desiredLoad) && isObj4(liveLoad) && desiredLoad["loadOwner"] === "auto" && liveLoad["loadOwner"] === void 0 && !mayRunK6) {
       delete desiredLoad["loadOwner"];
     }
-    const gone = entry25?.state?.["dropped"] ?? {};
+    const gone = entry28?.state?.["dropped"] ?? {};
     for (const [k, keys] of Object.entries(gone)) {
       const o = k === "$" ? out2 : out2[k];
       if (isObj4(o)) {
         for (const [x2, v] of Object.entries(keys)) if (deepEqual(o[x2], v)) delete o[x2];
       }
     }
-    const models = entry25?.state?.["models"] ?? {};
+    const models = entry28?.state?.["models"] ?? {};
     for (const [k, m2] of Object.entries(models)) if (deepEqual(out2[k], m2.sent) && deepEqual(cmp[k], m2.back)) out2[k] = cmp[k];
     if (want["authoringMode"] === "interactive") delete out2["engineKind"];
     if (Array.isArray(out2["failureCriteria"])) out2["failureCriteria"] = withCopies(out2["failureCriteria"], cmp["failureCriteria"]);
@@ -89972,11 +90109,11 @@ async function txBody(ctx, workspaceId, tx) {
   return out2;
 }
 var OVERRIDE_SECTIONS = ["match", "responses", "delay", "script", "settings"];
-async function overrideSections(ctx, workspaceId, entry25) {
+async function overrideSections(ctx, workspaceId, entry28) {
   const out2 = {};
   const cache = /* @__PURE__ */ new Map();
   for (const key of OVERRIDE_SECTIONS) {
-    const value3 = entry25[key];
+    const value3 = entry28[key];
     if (value3 === void 0 || value3 === null) continue;
     if (key === "script") {
       out2[key] = { script: isObj5(value3) && value3["script"] !== void 0 ? value3["script"] : null };
@@ -90554,7 +90691,7 @@ var workspaceHandler = {
     const ws2 = live.id;
     const projects = await listAll2(ctx, `/v1/projects?workspaceId=${ws2}`, (b) => b["projects"]);
     const get6 = (p, key) => listAll2(ctx, p, (b) => b[key] ?? b["items"] ?? []);
-    const [configs, secrets, datasets, entities, snippets, tests, flows] = await Promise.all([
+    const [configs, secrets2, datasets, entities, snippets, tests, flows] = await Promise.all([
       get6(`/v1/workspaces/${ws2}/config-values`, "configValues"),
       get6(`/v1/workspaces/${ws2}/secrets`, "secrets"),
       get6(`/v1/workspaces/${ws2}/datasets`, "items"),
@@ -90567,7 +90704,7 @@ var workspaceHandler = {
     await refuseUnmanaged(ctx, `workspace '${live.name}' (${ws2})`, [
       ids("project(s)", projects),
       ids("config value(s)", configs),
-      ids("secret(s)", secrets),
+      ids("secret(s)", secrets2),
       ids("dataset(s)", datasets),
       ids("data entit(ies)", entities),
       ids("transform snippet(s)", snippets),
@@ -90576,6 +90713,188 @@ var workspaceHandler = {
     ]);
     ctx.log(`pruning workspace '${live.name}' (${ws2}): cascades its projects, tests, datasets and dashboards`);
     await ctx.client.request("DELETE", `/v1/workspaces/${ws2}`);
+  }
+};
+
+// ../packages/cli/src/core/kinds/loadrigo-config.ts
+var base6 = (scope2, resource) => scope2.personalOwnerId ? `/v1/loadrigo/${resource}` : scope2.workspaceId ? `/v1/workspaces/${encodeURIComponent(scope2.workspaceId)}/loadrigo/${resource}` : (() => {
+  throw new ConfigError("Loadrigo configuration requires a workspace or personal owner");
+})();
+var pick8 = (object3, fields4) => Object.fromEntries(fields4.filter((key) => object3[key] !== void 0).map((key) => [key, object3[key]]));
+var scopeName = (scope2) => scope2.personalOwnerId ? "personal" : "workspace";
+var loadrigoSkillHandler = {
+  kind: "loadrigo-skill",
+  defaults: { scope: "workspace", enabled: true, references: [] },
+  async list(ctx, scope2) {
+    const path = base6(scope2, "skills");
+    const out2 = [];
+    for (const skillKind of ["skill", "memory"]) {
+      const list6 = await ctx.client.request(
+        "GET",
+        `${path}?kind=${skillKind}`
+      );
+      for (const item2 of list6.data.skills) {
+        const detail = await ctx.client.request(
+          "GET",
+          `${path}/${encodeURIComponent(item2.id)}?kind=${skillKind}`
+        );
+        out2.push({ ...detail.data.skill, skillKind, scope: scopeName(scope2) });
+      }
+    }
+    return out2;
+  },
+  toComparable(live) {
+    const comparable2 = pick8(live, [
+      "scope",
+      "skillKind",
+      "name",
+      "title",
+      "description",
+      "body",
+      "references",
+      "enabled"
+    ]);
+    if (live["skillKind"] === "skill") delete comparable2["title"];
+    return comparable2;
+  },
+  async create(ctx, doc) {
+    const skillKind = String(doc.resolved["skillKind"]);
+    const body9 = pick8(doc.resolved, ["name", "title", "description", "body", "references", "enabled"]);
+    const result = await ctx.client.request(
+      "POST",
+      `${base6(doc.scope, "skills")}?kind=${encodeURIComponent(skillKind)}`,
+      { body: body9 }
+    );
+    return { id: result.data.skill.id };
+  },
+  async update(ctx, live, doc) {
+    const skillKind = String(doc.resolved["skillKind"]);
+    const body9 = { ...pick8(doc.resolved, ["title", "description", "body", "references", "enabled"]), ...typeof live["revision"] === "string" ? { expectedRevision: live["revision"] } : {} };
+    await ctx.client.request(
+      "PATCH",
+      `${base6(doc.scope, "skills")}/${encodeURIComponent(live.id)}?kind=${encodeURIComponent(skillKind)}`,
+      { body: body9 }
+    );
+  },
+  async remove(ctx, live) {
+    await ctx.client.request(
+      "DELETE",
+      `${base6(live._scope ?? {}, "skills")}/${encodeURIComponent(live.id)}?kind=${encodeURIComponent(String(live["skillKind"]))}`
+    );
+  }
+};
+var automationFields = ["name", "prompt", "schedule", "timezone", "permissionMode", "enabled"];
+var loadrigoAutomationHandler = {
+  kind: "loadrigo-automation",
+  defaults: { scope: "workspace", enabled: true },
+  async list(ctx, scope2) {
+    const result = [];
+    for (let page = 1; ; page++) {
+      const response = await ctx.client.request(
+        "GET",
+        `${base6(scope2, "automations")}?page=${page}&pageSize=50`
+      );
+      if (!Array.isArray(response.data.items) || !Number.isInteger(response.data.total))
+        throw new ConfigError("Automation list response is incomplete");
+      result.push(...response.data.items.map((row2) => ({ ...row2, scope: scopeName(scope2) })));
+      if (result.length >= response.data.total) return result;
+      if (!response.data.items.length) throw new ConfigError("Automation list changed while reading");
+    }
+  },
+  toComparable(live) {
+    return pick8(live, ["scope", ...automationFields]);
+  },
+  async create(ctx, doc) {
+    const body9 = {
+      ...pick8(doc.resolved, automationFields),
+      scope: scopeName(doc.scope),
+      ...doc.scope.workspaceId ? { workspaceId: doc.scope.workspaceId } : {}
+    };
+    const result = await ctx.client.request("POST", base6(doc.scope, "automations"), { body: body9 });
+    return { id: result.data.id };
+  },
+  async update(ctx, live, doc) {
+    await ctx.client.request("PATCH", `/v1/loadrigo/automations/${encodeURIComponent(live.id)}`, {
+      body: pick8(doc.resolved, automationFields)
+    });
+  },
+  async remove(ctx, live) {
+    await ctx.client.request("DELETE", `/v1/loadrigo/automations/${encodeURIComponent(live.id)}`);
+  }
+};
+async function secrets(ctx, scope2, kind) {
+  if (kind === "workspace" && !scope2.workspaceId)
+    throw new ConfigError("Workspace secret reference requires workspace scope");
+  const path = kind === "personal" ? "/v1/loadrigo/personal-secrets" : `/v1/workspaces/${encodeURIComponent(scope2.workspaceId)}/secrets`;
+  const response = await ctx.client.request("GET", path);
+  if (!Array.isArray(response.data.secrets) || response.data.truncated)
+    throw new ConfigError("Credential list is incomplete");
+  return response.data.secrets;
+}
+async function resolveRefs(ctx, scope2, refs) {
+  const result = [];
+  const cache = /* @__PURE__ */ new Map();
+  for (const ref2 of refs) {
+    const rows2 = cache.get(ref2.secretScope) ?? await secrets(ctx, scope2, ref2.secretScope);
+    cache.set(ref2.secretScope, rows2);
+    const matches = rows2.filter((row2) => row2.name === ref2.secretName);
+    if (matches.length !== 1)
+      throw new ConfigError(`Credential reference ${ref2.secretName} is missing or ambiguous`);
+    result.push({ header: ref2.header, secretId: matches[0].id, secretScope: ref2.secretScope });
+  }
+  return result;
+}
+var serverFields = ["name", "url", "authType", "toolAllowlist", "readOnly", "timeoutMs", "enabled"];
+var loadrigoMcpServerHandler = {
+  kind: "loadrigo-mcp-server",
+  defaults: { scope: "workspace", enabled: true, readOnly: false, toolAllowlist: [], timeoutMs: 3e4 },
+  async list(ctx, scope2) {
+    const response = await ctx.client.request("GET", base6(scope2, "mcp-servers"));
+    const cache = /* @__PURE__ */ new Map();
+    const result = [];
+    for (const server of response.data.servers) {
+      const refs = server["secretRefs"] ?? [];
+      const symbolic = [];
+      for (const ref2 of refs) {
+        const rows2 = cache.get(ref2.secretScope) ?? await secrets(ctx, scope2, ref2.secretScope);
+        cache.set(ref2.secretScope, rows2);
+        const match = rows2.find((row2) => row2.id === ref2.secretId);
+        if (!match) throw new ConfigError("A server credential reference is unavailable");
+        symbolic.push({ header: ref2.header, secretName: match.name, secretScope: ref2.secretScope });
+      }
+      result.push({ ...server, scope: scopeName(scope2), secretRefs: symbolic });
+    }
+    return result;
+  },
+  toComparable(live) {
+    return pick8(live, ["scope", ...serverFields, "secretRefs"]);
+  },
+  async create(ctx, doc) {
+    const body9 = {
+      ...pick8(doc.resolved, serverFields),
+      secretRefs: await resolveRefs(ctx, doc.scope, doc.resolved["secretRefs"])
+    };
+    const result = await ctx.client.request(
+      "POST",
+      base6(doc.scope, "mcp-servers"),
+      { body: body9 }
+    );
+    return { id: result.data.server.id };
+  },
+  async update(ctx, live, doc) {
+    const body9 = {
+      ...pick8(doc.resolved, serverFields),
+      secretRefs: await resolveRefs(ctx, doc.scope, doc.resolved["secretRefs"])
+    };
+    await ctx.client.request("PATCH", `${base6(doc.scope, "mcp-servers")}/${encodeURIComponent(live.id)}`, {
+      body: body9
+    });
+  },
+  async remove(ctx, live) {
+    await ctx.client.request(
+      "DELETE",
+      `${base6(live._scope ?? {}, "mcp-servers")}/${encodeURIComponent(live.id)}`
+    );
   }
 };
 
@@ -90594,6 +90913,9 @@ var HANDLERS = {
   secret: secretHandler,
   flow: flowHandler,
   directive: directiveHandler,
+  "loadrigo-skill": loadrigoSkillHandler,
+  "loadrigo-mcp-server": loadrigoMcpServerHandler,
+  "loadrigo-automation": loadrigoAutomationHandler,
   dataset: datasetHandler,
   "data-entity": dataEntityHandler,
   "transform-snippet": transformSnippetHandler,
@@ -90667,8 +90989,8 @@ var Ledger = class _Ledger {
     const { target, source: _s, lastAppliedAt: _l, ...rest } = e;
     void _s;
     void _l;
-    const entry25 = { ...rest, ...target !== this.target ? { target } : {} };
-    const r = await this.client.request("PUT", "/v1/resources/ledger", { body: { source: this.source, target: this.target, entries: [entry25] } });
+    const entry28 = { ...rest, ...target !== this.target ? { target } : {} };
+    const r = await this.client.request("PUT", "/v1/resources/ledger", { body: { source: this.source, target: this.target, entries: [entry28] } });
     const saved = r.data?.entries?.[0] ?? e;
     this.entries = this.entries.filter((x2) => !(x2.target === e.target && x2.kind === e.kind && x2.resourceId === e.resourceId));
     this.entries.push({ ...e, ...saved, state: e.state });
@@ -90679,11 +91001,11 @@ var Ledger = class _Ledger {
     this.entries = this.entries.filter((x2) => !(x2.target === e.target && x2.kind === e.kind && x2.resourceId === e.resourceId));
   }
   /** Acquire the per-(source,target) lease; waits up to `timeoutMs` (C9.8). */
-  async lock(holder, timeoutMs, sleep, ttlSeconds = 900) {
+  async lock(holder, timeoutMs, sleep, ttlSeconds = 900, personal = false) {
     let waited = 0;
     for (; ; ) {
       try {
-        await this.client.request("POST", "/v1/resources/ledger/lock", { body: { source: this.source, target: this.target, holder, ttlSeconds } });
+        await this.client.request("POST", "/v1/resources/ledger/lock", { body: { source: this.source, target: this.target, holder, ttlSeconds, ...personal ? { personal: true } : {} } });
         return;
       } catch (e) {
         if (!(e instanceof ApiError) || e.status !== 409) throw e;
@@ -90696,11 +91018,11 @@ var Ledger = class _Ledger {
       }
     }
   }
-  async renew(holder, ttlSeconds = 900) {
-    await this.client.request("POST", "/v1/resources/ledger/lock", { body: { source: this.source, target: this.target, holder, ttlSeconds } });
+  async renew(holder, ttlSeconds = 900, personal = false) {
+    await this.client.request("POST", "/v1/resources/ledger/lock", { body: { source: this.source, target: this.target, holder, ttlSeconds, ...personal ? { personal: true } : {} } });
   }
-  async unlock(holder) {
-    await this.client.request("DELETE", `/v1/resources/ledger/lock?source=${encodeURIComponent(this.source)}&target=${encodeURIComponent(this.target)}&holder=${encodeURIComponent(holder)}`);
+  async unlock(holder, personal = false) {
+    await this.client.request("DELETE", `/v1/resources/ledger/lock?source=${encodeURIComponent(this.source)}&target=${encodeURIComponent(this.target)}&holder=${encodeURIComponent(holder)}${personal ? "&personal=true" : ""}`);
   }
 };
 
@@ -90713,6 +91035,7 @@ var ScopeResolver = class {
     this.client = client;
     this.p = p;
   }
+  owner;
   ws;
   prj = /* @__PURE__ */ new Map();
   workspaces() {
@@ -90761,6 +91084,14 @@ var ScopeResolver = class {
     const meta = entryFor(doc.kind);
     const owner = meta.scope.owner;
     const p = this.p;
+    if (["loadrigo-mcp-server", "loadrigo-skill", "loadrigo-automation"].includes(doc.kind) && doc.spec["scope"] === "personal") {
+      if (doc.spec["workspace"] !== void 0) throw new ConfigError("Personal resources cannot specify a workspace");
+      this.owner ??= this.client.request("GET", "/v1/me").then(({ data: data3 }) => {
+        if (!data3.userId) throw new ConfigError("Personal resources require an authenticated user");
+        return data3.userId;
+      });
+      return { personalOwnerId: await this.owner };
+    }
     const fileWs = typeof doc.spec["workspace"] === "string" ? doc.spec["workspace"] : void 0;
     const fileProject = typeof doc.spec["project"] === "string" ? doc.spec["project"] : void 0;
     const legacyProject = typeof doc.spec["projectId"] === "string" ? doc.spec["projectId"] : void 0;
@@ -90786,8 +91117,9 @@ var ScopeResolver = class {
     return scope2;
   }
 };
-var scopeKey = (s) => `${s.workspaceId ?? ""}|${s.projectId ?? ""}`;
+var scopeKey = (s) => `${s.workspaceId ?? ""}|${s.projectId ?? ""}|${s.personalOwnerId ?? ""}`;
 var ledgerScope = (s) => ({
+  ...s.personalOwnerId ? { personalOwnerId: s.personalOwnerId } : {},
   ...s.workspaceId ? { workspaceId: s.workspaceId } : {},
   ...s.projectId ? { projectId: s.projectId } : {}
 });
@@ -90981,6 +91313,9 @@ async function prepare(o, opts = {}) {
   };
 }
 
+// ../packages/cli/src/core/engine/discover.ts
+var import_node_path7 = require("node:path");
+
 // ../packages/cli/src/core/engine/natural.ts
 var ENVELOPE = ["version", "kind", "key", "id", "schemaVersion", "workspace", "project", "projectId"];
 var bodyOf = (spec) => Object.fromEntries(Object.entries(spec).filter(([k]) => !ENVELOPE.includes(k)));
@@ -91001,8 +91336,8 @@ var nkFields = (kind) => entryFor(kind)?.naturalKey ?? ["name"];
 function nkCanonical(doc, all) {
   const fields4 = nkFields(doc.kind);
   if (!fields4.length) return doc.kind;
-  const entry25 = entryFor(doc.kind);
-  const refPaths = new Set((entry25?.refs ?? []).map((r) => r.path));
+  const entry28 = entryFor(doc.kind);
+  const refPaths = new Set((entry28?.refs ?? []).map((r) => r.path));
   return JSON.stringify(
     fields4.map((f) => {
       const v = doc.spec[f];
@@ -91022,33 +91357,7 @@ function nkValues(kind, body9) {
   return JSON.stringify(nkFields(kind).map((f) => body9[f]));
 }
 
-// ../packages/cli/src/core/engine/diff.ts
-function diffObjects(desired, live, base6 = "") {
-  const out2 = [];
-  for (const k of [.../* @__PURE__ */ new Set([...Object.keys(desired), ...Object.keys(live)])]) {
-    const path = base6 ? `${base6}.${k}` : k;
-    const d2 = desired[k];
-    const l = live[k];
-    if (deepEqual(d2, l)) continue;
-    if (isObj4(d2) && isObj4(l)) out2.push(...diffObjects(d2, l, path));
-    else out2.push({ path, from: l, to: d2 });
-  }
-  return out2;
-}
-var secretDigest = (apiKey, value3) => hmac(apiKey, value3);
-function removePaths(doc, paths) {
-  const out2 = JSON.parse(JSON.stringify(doc));
-  for (const p of paths) {
-    const segs2 = p.split(".");
-    let node = out2;
-    for (const s of segs2.slice(0, -1)) node = isObj4(node) ? node[s] : void 0;
-    if (isObj4(node)) delete node[segs2[segs2.length - 1]];
-  }
-  return out2;
-}
-
 // ../packages/cli/src/core/engine/discover.ts
-var import_node_path7 = require("node:path");
 var YAML_RE = /\.ya?ml$/;
 var LEGACY_KEYS = ["engineKind", "entrypoint", "loadProfile"];
 async function expandGlobs(fs, globs) {
@@ -91058,9 +91367,9 @@ async function expandGlobs(fs, globs) {
     if (glob.startsWith("/") || glob.split("/").includes("..")) throw new ConfigError(`glob '${raw}' must be relative and inside the repo root`);
     const parts = glob.split("/");
     const magic = parts.findIndex((s) => /[*?{]/.test(s));
-    const base6 = parts.slice(0, magic === -1 ? parts.length - 1 : magic).join("/");
+    const base7 = parts.slice(0, magic === -1 ? parts.length - 1 : magic).join("/");
     const re = globToRegExp(glob);
-    for (const f of await fs.list(base6)) if (re.test(f)) found.add(f);
+    for (const f of await fs.list(base7)) if (re.test(f)) found.add(f);
   }
   if (found.size === 0) throw new ConfigError(`no test files matched ${globs.join(", ")}`);
   return [...found].sort();
@@ -91180,6 +91489,31 @@ async function discover(fs, look, files, opts = {}) {
   return out2;
 }
 
+// ../packages/cli/src/core/engine/diff.ts
+function diffObjects(desired, live, base7 = "") {
+  const out2 = [];
+  for (const k of [.../* @__PURE__ */ new Set([...Object.keys(desired), ...Object.keys(live)])]) {
+    const path = base7 ? `${base7}.${k}` : k;
+    const d2 = desired[k];
+    const l = live[k];
+    if (deepEqual(d2, l)) continue;
+    if (isObj4(d2) && isObj4(l)) out2.push(...diffObjects(d2, l, path));
+    else out2.push({ path, from: l, to: d2 });
+  }
+  return out2;
+}
+var secretDigest = (apiKey, value3) => hmac(apiKey, value3);
+function removePaths(doc, paths) {
+  const out2 = JSON.parse(JSON.stringify(doc));
+  for (const p of paths) {
+    const segs2 = p.split(".");
+    let node = out2;
+    for (const s of segs2.slice(0, -1)) node = isObj4(node) ? node[s] : void 0;
+    if (isObj4(node)) delete node[segs2[segs2.length - 1]];
+  }
+  return out2;
+}
+
 // ../packages/cli/src/core/engine/order.ts
 function findCycle(nodes) {
   const byId = new Map(nodes.map((n) => [n.id, n]));
@@ -91268,9 +91602,9 @@ function holders(node, path, at3, out2, nest2) {
     return;
   }
   if (arr2) {
-    const visit2 = (list6, base6) => list6.forEach((c, i) => {
-      holders(c, rest, `${base6}[${i}]`, out2);
-      for (const k of nest2 ?? []) if (isObj4(c) && Array.isArray(c[k])) visit2(c[k], `${base6}[${i}].${k}`);
+    const visit2 = (list6, base7) => list6.forEach((c, i) => {
+      holders(c, rest, `${base7}[${i}]`, out2);
+      for (const k of nest2 ?? []) if (isObj4(c) && Array.isArray(c[k])) visit2(c[k], `${base7}[${i}].${k}`);
     });
     if (Array.isArray(child)) visit2(child, here);
   } else holders(child, rest, here, out2);
@@ -91351,8 +91685,9 @@ function normalizeBindings(kind, spec) {
 
 // ../packages/cli/src/core/engine/plan.ts
 var RUNNING_NOT = ["created", "stopped", "stopping", "failed"];
-var scopeEq = (a, b) => (a?.workspaceId ?? "") === (b?.workspaceId ?? "") && (a?.projectId ?? "") === (b?.projectId ?? "");
-var docId = (d2) => `${d2.kind}/${d2.key}`;
+var scopeEq = (a, b) => (a?.workspaceId ?? "") === (b?.workspaceId ?? "") && (a?.projectId ?? "") === (b?.projectId ?? "") && (a?.personalOwnerId ?? "") === (b?.personalOwnerId ?? "");
+var scopedLoadrigo = (kind) => ["loadrigo-mcp-server", "loadrigo-skill", "loadrigo-automation"].includes(kind);
+var docId = (d2) => `${d2.kind}/${d2.key}${scopedLoadrigo(d2.kind) ? `@${d2.spec["scope"] === "personal" ? "personal" : `workspace:${encodeURIComponent(String(d2.spec["workspace"] ?? "default"))}`}` : ""}`;
 function resolvedBody(item2, ids) {
   const spec = clone2(item2.doc.spec);
   for (const s of slotsOf(item2.doc.kind, spec)) s.set(item2.refIds.get(s.uri) ?? ids.get(item2.aliases?.get(s.uri) ?? s.uri) ?? `<pending:${s.uri}>`);
@@ -91463,7 +91798,7 @@ async function buildPlan(c) {
     for (const i of live()) m2.set(keyOf(i), [...m2.get(keyOf(i)) ?? [], i]);
     for (const g of m2.values()) if (g.length > 1) for (const i of g) fail3(i, new ConfigError(msg(i, g.map((x2) => x2.doc.path).join(" and "))));
   };
-  group4((i) => `${i.doc.kind}|${i.doc.key}`, (i, p) => `duplicate key '${i.doc.key}' for kind ${i.doc.kind}: ${p}; set an explicit key: on one of them`);
+  group4((i) => `${i.doc.kind}|${i.doc.key}${scopedLoadrigo(i.doc.kind) ? `|${scopeKey(i.doc.scope)}` : ""}`, (i, p) => `duplicate key '${i.doc.key}' for kind ${i.doc.kind}: ${p}; set an explicit key: on one of them`);
   group4(
     (i) => `${i.doc.kind.startsWith("virtual-service") ? "vs-ns" : i.doc.kind}|${scopeKey(i.doc.scope)}|${i.handler.opaque ? i.doc.key : nkCanonical(i.doc, all)}`,
     (i, p) => `duplicate ${i.doc.kind} '${i.doc.name}' in one scope: ${p}`
@@ -91607,25 +91942,25 @@ async function buildPlan(c) {
     if (doc.kind === "test") checkWorkspaceApmRules(body9, doc.path);
     const want = nkValues(doc.kind, body9);
     const renameable = entryFor(doc.kind)?.renameable === true;
-    const mine = E().filter((e) => e.target === T && e.kind === doc.kind);
+    const mine = E().filter((e) => e.target === T && e.kind === doc.kind && (!scopedLoadrigo(doc.kind) || scopeEq(e.scope, doc.scope)));
     const pin2 = doc.id ?? c.targetCfg?.adopt[i.uri];
-    let entry25 = mine.find((e) => e.key === doc.key && !isOrphan(e));
+    let entry28 = mine.find((e) => e.key === doc.key && !isOrphan(e));
     let liveRes;
     let how = "create";
     if (pin2) {
       liveRes = list6.find((l) => l.id === pin2);
       if (!liveRes) throw new ConfigError(`${doc.path}: pinned id ${pin2} does not exist in target ${T}`);
-      if (entry25 && !scopeEq(entry25.scope, doc.scope) && entry25.resourceId !== pin2) throw new ConfigError(`${doc.path}: a pinned resource cannot be combined with a scope change`);
-      if (entry25 && entry25.resourceId !== pin2) throw new ConfigError(`${doc.path}: key '${doc.key}' is already recorded for ${entry25.resourceId}, which differs from the pinned id ${pin2}`);
+      if (entry28 && !scopeEq(entry28.scope, doc.scope) && entry28.resourceId !== pin2) throw new ConfigError(`${doc.path}: a pinned resource cannot be combined with a scope change`);
+      if (entry28 && entry28.resourceId !== pin2) throw new ConfigError(`${doc.path}: key '${doc.key}' is already recorded for ${entry28.resourceId}, which differs from the pinned id ${pin2}`);
       how = "pin";
-      entry25 = mine.find((e) => e.resourceId === pin2 && !isOrphan(e)) ?? entry25;
-    } else if (entry25) {
-      const old = (await listFor(doc.kind, { ...entry25.scope ?? {} })).find((l) => l.id === entry25.resourceId);
+      entry28 = mine.find((e) => e.resourceId === pin2 && !isOrphan(e)) ?? entry28;
+    } else if (entry28) {
+      const old = (await listFor(doc.kind, { ...entry28.scope ?? {} })).find((l) => l.id === entry28.resourceId);
       if (!old) {
-        i.stale = entry25;
-        entry25 = void 0;
-      } else if (!scopeEq(entry25.scope, doc.scope) || !renameable && nkLive(doc.kind, old) !== want) {
-        i.orphanOf = entry25;
+        i.stale = entry28;
+        entry28 = void 0;
+      } else if (!scopeEq(entry28.scope, doc.scope) || !renameable && nkLive(doc.kind, old) !== want) {
+        i.orphanOf = entry28;
       } else {
         liveRes = old;
         how = "entry";
@@ -91647,7 +91982,7 @@ async function buildPlan(c) {
       const hit = mine.find((e) => !isOrphan(e) && e.key !== doc.key && !claimed(e) && scopeEq(e.scope, doc.scope) && list6.some((l) => l.id === e.resourceId && nkLive(doc.kind, l) === want));
       if (hit) {
         liveRes = list6.find((l) => l.id === hit.resourceId);
-        entry25 = hit;
+        entry28 = hit;
         i.repoint = true;
         how = "fallback";
       }
@@ -91670,15 +92005,15 @@ async function buildPlan(c) {
       const def = E().find((e) => e.target === "default" && T !== "default" && e.kind === doc.kind && e.resourceId === liveRes.id && !isOrphan(e));
       if (def) i.retarget = def;
       if (how === "adopt" && !def && c.ledger && o.noAdopt) throw new ConfigError(`${doc.path}: ${doc.kind} '${doc.name}' (${liveRes.id}) exists but is not managed by this repo (--no-adopt)`);
-      i.adopt = !!c.ledger && !def && (how === "adopt" || how === "pin" && !entry25);
+      i.adopt = !!c.ledger && !def && (how === "adopt" || how === "pin" && !entry28);
       i.live = liveRes;
-      i.entry = entry25;
+      i.entry = entry28;
       const g = h.guard?.(liveRes, doc);
       if (g) throw new ConfigError(`${doc.path}: ${g}`);
       await diffItem(i, body9);
-      if (entry25?.state?.["incomplete"] && !i.diffs.length) i.resume = true;
+      if (entry28?.state?.["incomplete"] && !i.diffs.length) i.resume = true;
       i.action = i.revive ? "revive" : i.adopt ? "adopt" : i.diffs.length || i.willRestart || i.resume ? "update" : "unchanged";
-      if (!i.repoint && entry25 && (entry25.path !== doc.path || entry25.name !== doc.name)) i.repoint = true;
+      if (!i.repoint && entry28 && (entry28.path !== doc.path || entry28.name !== doc.name)) i.repoint = true;
       if (i.retarget && !i.adopt && !i.diffs.length) i.action = "unchanged";
     } else {
       if (doc.kind === "test") await preflightClassicTest(c.fs, doc);
@@ -91735,7 +92070,8 @@ async function buildPlan(c) {
   async function planLedgerHygiene() {
     const desired = new Set(items.map((i) => i.id).concat(all.map(docId)));
     const gone = (e) => plan2.dropped.push(e);
-    for (const e of E().filter((x2) => x2.target === T && isOrphan(x2))) {
+    const relevantScope = (e) => !scopedLoadrigo(e.kind) || items.some((i) => i.doc.kind === e.kind && scopeEq(i.doc.scope, e.scope));
+    for (const e of E().filter((x2) => x2.target === T && isOrphan(x2) && relevantScope(x2))) {
       const h = c.handlers[e.kind];
       if (!h || h.opaque) continue;
       const l = await listFor(e.kind, e.scope ?? {}).then((ls) => ls.find((x2) => x2.id === e.resourceId));
@@ -91761,8 +92097,9 @@ async function buildPlan(c) {
     if (prune === "none") return;
     const destWs = new Set(items.map((i) => i.doc.scope.workspaceId).filter(Boolean));
     const destPrj = new Set(items.map((i) => i.doc.scope.projectId).filter(Boolean));
-    const inDest = (s) => !s?.workspaceId && !s?.projectId || destWs.has(s.workspaceId) || destPrj.has(s.projectId);
-    const cands = E().filter((e) => e.target === T && !isOrphan(e) && !desired.has(`${e.kind}/${e.key}`) && c.handlers[e.kind] && entryFor(e.kind));
+    const destOwners = new Set(items.map((i) => i.doc.scope.personalOwnerId).filter(Boolean));
+    const inDest = (s) => s?.personalOwnerId ? destOwners.has(s.personalOwnerId) : !s?.workspaceId && !s?.projectId || destWs.has(s.workspaceId) || destPrj.has(s.projectId);
+    const cands = E().filter((e) => e.target === T && !isOrphan(e) && !(scopedLoadrigo(e.kind) ? items.some((i) => i.doc.kind === e.kind && i.doc.key === e.key && scopeEq(i.doc.scope, e.scope)) : desired.has(`${e.kind}/${e.key}`)) && c.handlers[e.kind] && entryFor(e.kind));
     await ledger.lookup(cands.map((e) => e.resourceId));
     for (const e of cands) {
       const meta = entryFor(e.kind);
@@ -91940,20 +92277,32 @@ async function applyResources(o) {
   const holder = `${ctx.ci?.ctx.provider ?? "local"}-${ctx.ci?.pipelineRunId ?? "run"}-${ctx.ci?.attempt ?? "1"}-${(0, import_node_crypto6.randomBytes)(6).toString("hex")}`;
   const sleep = o.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
   let locked = false;
+  let personalLocked = false;
   let beat;
   let lostErr;
   try {
     if (ledger && !o.dryRun) {
-      await ledger.lock(holder, o.lockTimeoutMs ?? 6e5, sleep);
-      locked = true;
+      const selected = await discover(ctx.fs, ctx.look, o.files, { requireAny: !o.files });
+      const personal = (doc) => ["loadrigo-mcp-server", "loadrigo-skill", "loadrigo-automation"].includes(doc.kind) && doc.spec["scope"] === "personal";
+      const hasPersonal = selected.docs.some(personal);
+      const hasShared = selected.errors.length > 0 || !selected.docs.length || selected.docs.some((doc) => !personal(doc));
+      if (hasShared) {
+        await ledger.lock(holder, o.lockTimeoutMs ?? 6e5, sleep);
+        locked = true;
+      }
+      if (hasPersonal) {
+        await ledger.lock(holder, o.lockTimeoutMs ?? 6e5, sleep, 900, true);
+        personalLocked = true;
+      }
       beat = setInterval(() => {
-        ledger.renew(holder).catch((e) => {
+        Promise.all([...locked ? [ledger.renew(holder)] : [], ...personalLocked ? [ledger.renew(holder, 900, true)] : []]).catch((e) => {
           lostErr ??= new ApiError(`lost the apply lock for ${ledger.source} / ${ledger.target} (renew failed: ${e.message}); aborting before more writes`, 0);
         });
       }, HEARTBEAT_MS);
     }
     const work = (async () => {
       const plan2 = await buildPlan(ctx);
+      if (ledger && !o.dryRun && plan2.items.some((item2) => item2.doc.scope.personalOwnerId ? !personalLocked : !locked)) throw new ConfigError("Resource scope changed while acquiring the apply lock; retry.");
       if (files && (plan2.fileErrors.length || plan2.items.some((item2) => item2.error) || (await reviewPlan(ctx, plan2, files)).fingerprint !== o.reviewedPlan)) {
         throw new ConfigError("The reviewed plan has changed. Run a new plan before applying.");
       }
@@ -91966,6 +92315,7 @@ async function applyResources(o) {
     return { ...out2, exitCode: 3 };
   } finally {
     clearInterval(beat);
+    if (personalLocked) await ledger.unlock(holder, true).catch((e) => ctx.hctx.log(`warning: could not release the personal apply lock: ${e.message}`));
     if (locked) await ledger.unlock(holder).catch((e) => ctx.hctx.log(`warning: could not release the apply lock: ${e.message}`));
   }
 }
@@ -92146,9 +92496,9 @@ async function execute(c, plan2, lost) {
       try {
         if (p.blockedBy) throw Object.assign(new Error(`prune refused: ${p.blockedBy}`), { config: true });
         if (p.orphan) {
-          const base6 = p.entry.key.split("~orphan~")[0];
-          if (!live.has(`${p.entry.kind}/${base6}`)) {
-            log(`orphan ${keyUri(p.entry.kind, base6)} (old ${p.entry.resourceId}) kept: no live successor under ${base6}`);
+          const base7 = p.entry.key.split("~orphan~")[0];
+          if (!live.has(`${p.entry.kind}/${base7}`)) {
+            log(`orphan ${keyUri(p.entry.kind, base7)} (old ${p.entry.resourceId}) kept: no live successor under ${base7}`);
             out2.pop();
             continue;
           }
@@ -92199,6 +92549,7 @@ function pruneOrder(prune) {
 async function resolveAddress(o, uri) {
   const p = parseUri(uri, { field: "address" });
   if (!p.ok) throw new ConfigError(p.error);
+  if (o.personalScope && !["loadrigo-mcp-server", "loadrigo-skill", "loadrigo-automation"].includes(p.kind)) throw new ConfigError("Personal scope is only supported for Loadrigo configuration");
   const ctx = await prepare(o);
   const h = ctx.handlers[p.kind];
   if (!h || !entryFor(p.kind)) throw new ConfigError(`unknown resource kind '${p.kind}'`);
@@ -92209,7 +92560,7 @@ async function resolveAddress(o, uri) {
     if (p.qualifiers.project) spec = { ...spec, project: p.qualifiers.project };
     return ctx.scopeR.resolve(stubDoc(spec));
   };
-  const pick8 = (list6, pred, what) => {
+  const pick9 = (list6, pred, what) => {
     const hits = list6.filter(pred);
     if (hits.length === 1) return hits[0];
     if (!hits.length) throw new ConfigError(`${uri}: ${what} not found in target ${ctx.target}`);
@@ -92218,27 +92569,28 @@ async function resolveAddress(o, uri) {
   let live;
   if (p.form === "key") {
     const all = await discover(ctx.fs, ctx.look, void 0);
-    const doc = all.docs.find((d2) => d2.kind === p.kind && d2.key === p.value);
+    const doc = all.docs.find((d2) => d2.kind === p.kind && d2.key === p.value && (!o.personalScope || d2.spec["scope"] === "personal"));
     if (!doc) throw new ConfigError(`${uri}: no ${p.kind} with key '${p.value}' in the repo`);
     addr.doc = doc;
     doc.scope = h.opaque ? { projectId: o.projectId ?? doc.spec["projectId"] } : await scopeFor2(doc.spec);
-    const entry25 = ctx.ledger?.mine().find((e) => e.kind === p.kind && e.key === p.value && !isOrphan(e));
+    if (o.personalScope && !doc.scope.personalOwnerId) throw new ConfigError(`${uri}: the file is not personal-scoped`);
+    const entry28 = ctx.ledger?.mine().find((e) => e.kind === p.kind && e.key === p.value && !isOrphan(e));
     if (h.opaque) {
-      if (!entry25) throw new ConfigError(`apply ${uri} first or include it`);
-      addr.id = entry25.resourceId;
+      if (!entry28) throw new ConfigError(`apply ${uri} first or include it`);
+      addr.id = entry28.resourceId;
       return addr;
     }
     const list6 = await h.list(ctx.hctx, doc.scope);
-    live = entry25 && list6.find((l) => l.id === entry25.resourceId) ? list6.find((l) => l.id === entry25.resourceId) : (() => {
+    live = entry28 && list6.find((l) => l.id === entry28.resourceId) ? list6.find((l) => l.id === entry28.resourceId) : (() => {
       const want = nkValues(p.kind, bodyOf(doc.spec));
       const hit = list6.filter((l) => nkValues(p.kind, h.toComparable(l)) === want);
       if (hit.length !== 1) throw new ConfigError(`apply ${uri} first or include it`);
       return hit[0];
     })();
   } else {
-    const scope2 = entryFor(p.kind).scope.owner === "account" ? {} : await scopeFor2({});
+    const scope2 = entryFor(p.kind).scope.owner === "account" ? {} : await scopeFor2(o.personalScope ? { scope: "personal" } : {});
     const list6 = await h.list(ctx.hctx, scope2);
-    live = p.form === "id" ? pick8(list6, (l) => l.id === p.value, `id ${p.value}`) : pick8(list6, (l) => (h.toComparable(l)["name"] ?? l.name) === p.value, `'${p.value}'`);
+    live = p.form === "id" ? pick9(list6, (l) => l.id === p.value, `id ${p.value}`) : pick9(list6, (l) => (h.toComparable(l)["name"] ?? l.name) === p.value, `'${p.value}'`);
   }
   addr.live = live;
   addr.id = live.id;
@@ -92672,12 +93024,25 @@ function durationMs(v, flag2) {
 }
 
 // ../packages/cli/src/commands/loadrigo.ts
+var import_node_fs4 = require("node:fs");
+var import_node_path8 = require("node:path");
 var loadrigo = {
   name: "loadrigo",
-  usage: "maxoperf loadrigo image <sessionId> <imageId> [--account A]",
-  options: { account: PLACEMENT_OPTIONS["account"] },
+  usage: "maxoperf loadrigo <image|skill|memory|mcp-server|automation|task|notification|share|preset> <action> [id] [--workspace ID|--personal] [--file body.json]",
+  options: { account: PLACEMENT_OPTIONS["account"], workspace: PLACEMENT_OPTIONS["workspace"], personal: { type: "boolean" }, file: { type: "string" }, cursor: { type: "string" }, query: { type: "string" }, unread: { type: "boolean" }, page: { type: "string" }, "page-size": { type: "string" } },
   async run(ctx) {
     const [action, sessionId, imageId] = ctx.positionals;
+    if (action !== "image") {
+      try {
+        return await manage(ctx);
+      } catch (error40) {
+        if (!ctx.flag("json")) throw error40;
+        const api2 = error40 instanceof ApiError ? error40 : void 0;
+        ctx.err(ctx.scrubbed(`${JSON.stringify({ error: { code: api2?.code ?? (error40 instanceof ConfigError ? "INVALID_ARGUMENT" : "REQUEST_FAILED"), message: error40 instanceof Error ? error40.message : "Request failed", ...api2 ? { status: api2.status } : {} } })}
+`));
+        return api2 && !api2.isConfigError ? 3 : 2;
+      }
+    }
     if (ctx.positionals.length !== 3 || action !== "image" || !sessionId || !imageId || !/^[A-Za-z0-9_-]+$/.test(sessionId) || !/^[A-Za-z0-9_-]+$/.test(imageId)) {
       throw new ConfigError("usage: maxoperf loadrigo image <sessionId> <imageId> [--account A]");
     }
@@ -92698,6 +93063,136 @@ var loadrigo = {
     }
   }
 };
+async function manage(ctx) {
+  const [kind, operation, id2] = ctx.positionals;
+  if (!kind || !operation || ctx.positionals.length > 3) throw new ConfigError("Choose a Loadrigo resource and action");
+  if (ctx.flag("personal") && ctx.str("workspace")) throw new ConfigError("Choose --personal or --workspace, not both");
+  const workspace = ctx.flag("personal") ? void 0 : ctx.str("workspace") ?? ctx.env.MAXOPERF_WORKSPACE_ID;
+  const segment = (value3) => {
+    if (!value3 || !/^[A-Za-z0-9_-]+$/.test(value3)) throw new ConfigError("A valid resource id is required");
+    return encodeURIComponent(value3);
+  };
+  let method = "GET";
+  let path;
+  let bodyRequired = false;
+  const workspacePath = () => `/v1/workspaces/${segment(workspace)}/loadrigo`;
+  if (kind === "skill" || kind === "memory" || kind === "mcp-server" || kind === "automation") {
+    if (!ctx.flag("personal") && !workspace) throw new ConfigError("Provide --workspace or explicitly choose --personal");
+    const resource = kind === "skill" || kind === "memory" ? "skills" : kind === "mcp-server" ? "mcp-servers" : "automations";
+    const scoped = ctx.flag("personal") ? "/v1/loadrigo" : workspacePath();
+    const collection = `${scoped}/${resource}`;
+    const item2 = kind === "automation" ? `/v1/loadrigo/automations/${id2 ? segment(id2) : ""}` : `${collection}/${id2 ? segment(id2) : ""}`;
+    if (operation === "list" && !id2) path = collection;
+    else if (operation === "create" && !id2) {
+      path = collection;
+      method = "POST";
+      bodyRequired = true;
+    } else if (operation === "get" && id2) path = item2;
+    else if (operation === "update" && id2) {
+      path = item2;
+      method = "PATCH";
+      bodyRequired = true;
+    } else if (operation === "delete" && id2) {
+      path = item2;
+      method = "DELETE";
+    } else if (kind === "mcp-server" && operation === "test") {
+      path = id2 ? `${item2}/test` : `${collection}/test`;
+      method = "POST";
+      bodyRequired = !id2;
+    } else if (kind === "automation" && operation === "run" && id2) {
+      path = `${item2}/run`;
+      method = "POST";
+      bodyRequired = true;
+    } else if (kind === "automation" && operation === "runs" && id2) path = `${item2}/runs`;
+    else throw new ConfigError("Unsupported Loadrigo resource action");
+    if (kind === "skill" || kind === "memory") path += `?kind=${kind}`;
+  } else if (kind === "preset" && ["export", "preview", "install"].includes(operation) && !id2) {
+    path = `${workspacePath()}/presets/${operation}`;
+    method = "POST";
+    bodyRequired = true;
+  } else if (kind === "credential") {
+    if (!ctx.flag("personal")) throw new ConfigError("Personal credentials require --personal");
+    const collection = "/v1/loadrigo/personal-secrets";
+    if (operation === "list" && !id2) path = collection;
+    else if (operation === "create" && !id2) {
+      path = collection;
+      method = "POST";
+      bodyRequired = true;
+    } else if (operation === "rotate" && id2) {
+      path = `${collection}/${segment(id2)}/rotate`;
+      method = "POST";
+      bodyRequired = true;
+    } else if (operation === "delete" && id2) {
+      path = `${collection}/${segment(id2)}`;
+      method = "DELETE";
+    } else throw new ConfigError("Unsupported credential action");
+  } else if (kind === "task") {
+    if (operation === "list" && id2) path = `/v1/loadrigo/sessions/${segment(id2)}/tasks`;
+    else if (operation === "get" && id2) path = `/v1/loadrigo/tasks/${segment(id2)}`;
+    else if (["pause", "resume", "stop"].includes(operation) && id2) {
+      path = `/v1/loadrigo/tasks/${segment(id2)}/${operation}`;
+      method = "POST";
+    } else throw new ConfigError("Use task list <sessionId> or task get|pause|resume|stop <taskId>");
+  } else if (kind === "notification") {
+    if (operation === "list" && !id2) path = "/v1/loadrigo/notifications";
+    else if (operation === "mark-read" && id2) {
+      path = `/v1/loadrigo/notifications/${segment(id2)}/ack`;
+      method = "POST";
+    } else if (operation === "read-all" && !id2) {
+      path = "/v1/loadrigo/notifications/read-all";
+      method = "POST";
+    } else throw new ConfigError("Use notification list, mark-read <id>, or read-all");
+  } else if (kind === "share") {
+    if (operation === "create" && id2) {
+      path = `/v1/loadrigo/sessions/${segment(id2)}/shares`;
+      method = "POST";
+      bodyRequired = true;
+    } else if (operation === "list") path = id2 ? `/v1/loadrigo/sessions/${segment(id2)}/shares` : "/v1/loadrigo/shares";
+    else if (operation === "get" && id2) path = `/v1/loadrigo/shares/${segment(id2)}`;
+    else if (operation === "revoke" && id2) {
+      path = `/v1/loadrigo/shares/${segment(id2)}`;
+      method = "DELETE";
+    } else if (operation === "audience" && !id2) path = `${workspacePath()}/share-audience`;
+    else throw new ConfigError("Unsupported Loadrigo share action");
+  } else throw new ConfigError("Unsupported Loadrigo resource");
+  const params = new URLSearchParams();
+  if (ctx.str("cursor")) params.set("cursor", ctx.str("cursor"));
+  if (ctx.str("query")) params.set("q", ctx.str("query"));
+  if (kind === "notification" && ctx.flag("unread")) params.set("unread", "1");
+  if (ctx.str("page")) params.set("page", ctx.str("page"));
+  if (ctx.str("page-size")) params.set("pageSize", ctx.str("page-size"));
+  if (params.size) path += `${path.includes("?") ? "&" : "?"}${params}`;
+  const file3 = ctx.str("file");
+  let body9;
+  if (bodyRequired && !file3) throw new ConfigError("This action requires --file containing the JSON request body");
+  if (file3) {
+    try {
+      body9 = JSON.parse((0, import_node_fs4.readFileSync)((0, import_node_path8.resolve)(ctx.str("root") ?? ctx.deps.cwd ?? process.cwd(), file3), "utf8"));
+    } catch {
+      throw new ConfigError("--file must be readable JSON");
+    }
+    if (!body9 || typeof body9 !== "object" || Array.isArray(body9)) throw new ConfigError("--file must contain a JSON object");
+    if (kind === "automation" && operation === "create") body9 = { ...body9, scope: ctx.flag("personal") ? "personal" : "workspace", ...workspace ? { workspaceId: workspace } : {} };
+  }
+  const o = ctx.engine();
+  const client = createClient({ apiBase: o.apiBase, apiKey: o.apiKey, accountId: o.accountFlag ?? o.accountId, fetchImpl: o.fetchImpl, sleep: o.sleep });
+  const credentialValue = kind === "credential" && body9 && typeof body9 === "object" && typeof body9.value === "string" ? body9.value : "";
+  const safe2 = (text4) => ctx.scrubbed(credentialValue ? text4.split(credentialValue).join("[REDACTED]") : text4);
+  try {
+    if (kind === "automation" && id2) {
+      const current2 = (await client.request("GET", `/v1/loadrigo/automations/${segment(id2)}`)).data;
+      if (current2.scope !== (ctx.flag("personal") ? "personal" : "workspace") || !ctx.flag("personal") && current2.workspaceId !== workspace) throw new ConfigError("Automation does not belong to the selected scope");
+    }
+    const response = await client.request(method, path, body9 === void 0 ? void 0 : { body: body9 });
+    if (response.data !== null) ctx.out(safe2(`${JSON.stringify(response.data, null, ctx.flag("json") ? void 0 : 2)}
+`));
+    return 0;
+  } catch (error40) {
+    if (credentialValue && error40 instanceof ApiError) throw new ApiError(safe2(error40.message), error40.status, error40.code);
+    if (error40 instanceof ApiError && error40.isConfigError && !ctx.flag("json")) return ctx.fail(2, error40.message);
+    throw error40;
+  }
+}
 
 // ../node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/external.js
 var external_exports2 = {};
@@ -95031,9 +95526,9 @@ var ZodArray2 = class _ZodArray extends ZodType2 {
     return this.min(1, message);
   }
 };
-ZodArray2.create = (schema18, params) => {
+ZodArray2.create = (schema21, params) => {
   return new ZodArray2({
-    type: schema18,
+    type: schema21,
     minLength: null,
     maxLength: null,
     exactLength: null,
@@ -95041,30 +95536,30 @@ ZodArray2.create = (schema18, params) => {
     ...processCreateParams(params)
   });
 };
-function deepPartialify(schema18) {
-  if (schema18 instanceof ZodObject2) {
+function deepPartialify(schema21) {
+  if (schema21 instanceof ZodObject2) {
     const newShape = {};
-    for (const key in schema18.shape) {
-      const fieldSchema = schema18.shape[key];
+    for (const key in schema21.shape) {
+      const fieldSchema = schema21.shape[key];
       newShape[key] = ZodOptional2.create(deepPartialify(fieldSchema));
     }
     return new ZodObject2({
-      ...schema18._def,
+      ...schema21._def,
       shape: () => newShape
     });
-  } else if (schema18 instanceof ZodArray2) {
+  } else if (schema21 instanceof ZodArray2) {
     return new ZodArray2({
-      ...schema18._def,
-      type: deepPartialify(schema18.element)
+      ...schema21._def,
+      type: deepPartialify(schema21.element)
     });
-  } else if (schema18 instanceof ZodOptional2) {
-    return ZodOptional2.create(deepPartialify(schema18.unwrap()));
-  } else if (schema18 instanceof ZodNullable2) {
-    return ZodNullable2.create(deepPartialify(schema18.unwrap()));
-  } else if (schema18 instanceof ZodTuple2) {
-    return ZodTuple2.create(schema18.items.map((item2) => deepPartialify(item2)));
+  } else if (schema21 instanceof ZodOptional2) {
+    return ZodOptional2.create(deepPartialify(schema21.unwrap()));
+  } else if (schema21 instanceof ZodNullable2) {
+    return ZodNullable2.create(deepPartialify(schema21.unwrap()));
+  } else if (schema21 instanceof ZodTuple2) {
+    return ZodTuple2.create(schema21.items.map((item2) => deepPartialify(item2)));
   } else {
-    return schema18;
+    return schema21;
   }
 }
 var ZodObject2 = class _ZodObject extends ZodType2 {
@@ -95280,8 +95775,8 @@ var ZodObject2 = class _ZodObject extends ZodType2 {
   //   }) as any;
   //   return merged;
   // }
-  setKey(key, schema18) {
-    return this.augment({ [key]: schema18 });
+  setKey(key, schema21) {
+    return this.augment({ [key]: schema21 });
   }
   // merge<Incoming extends AnyZodObject>(
   //   merging: Incoming
@@ -95727,10 +96222,10 @@ var ZodTuple2 = class _ZodTuple extends ZodType2 {
       status.dirty();
     }
     const items = [...ctx.data].map((item2, itemIndex) => {
-      const schema18 = this._def.items[itemIndex] || this._def.rest;
-      if (!schema18)
+      const schema21 = this._def.items[itemIndex] || this._def.rest;
+      if (!schema21)
         return null;
-      return schema18._parse(new ParseInputLazyPath(ctx, item2, ctx.path, itemIndex));
+      return schema21._parse(new ParseInputLazyPath(ctx, item2, ctx.path, itemIndex));
     }).filter((x2) => !!x2);
     if (ctx.common.async) {
       return Promise.all(items).then((results) => {
@@ -96244,9 +96739,9 @@ var ZodPromise2 = class extends ZodType2 {
     }));
   }
 };
-ZodPromise2.create = (schema18, params) => {
+ZodPromise2.create = (schema21, params) => {
   return new ZodPromise2({
-    type: schema18,
+    type: schema21,
     typeName: ZodFirstPartyTypeKind.ZodPromise,
     ...processCreateParams(params)
   });
@@ -96348,23 +96843,23 @@ var ZodEffects = class extends ZodType2 {
     }
     if (effect.type === "transform") {
       if (ctx.common.async === false) {
-        const base6 = this._def.schema._parseSync({
+        const base7 = this._def.schema._parseSync({
           data: ctx.data,
           path: ctx.path,
           parent: ctx
         });
-        if (!isValid(base6))
+        if (!isValid(base7))
           return INVALID;
-        const result = effect.transform(base6.value, checkCtx);
+        const result = effect.transform(base7.value, checkCtx);
         if (result instanceof Promise) {
           throw new Error(`Asynchronous transform encountered during synchronous parse operation. Use .parseAsync instead.`);
         }
         return { status: status.value, value: result };
       } else {
-        return this._def.schema._parseAsync({ data: ctx.data, path: ctx.path, parent: ctx }).then((base6) => {
-          if (!isValid(base6))
+        return this._def.schema._parseAsync({ data: ctx.data, path: ctx.path, parent: ctx }).then((base7) => {
+          if (!isValid(base7))
             return INVALID;
-          return Promise.resolve(effect.transform(base6.value, checkCtx)).then((result) => ({
+          return Promise.resolve(effect.transform(base7.value, checkCtx)).then((result) => ({
             status: status.value,
             value: result
           }));
@@ -96374,17 +96869,17 @@ var ZodEffects = class extends ZodType2 {
     util.assertNever(effect);
   }
 };
-ZodEffects.create = (schema18, effect, params) => {
+ZodEffects.create = (schema21, effect, params) => {
   return new ZodEffects({
-    schema: schema18,
+    schema: schema21,
     typeName: ZodFirstPartyTypeKind.ZodEffects,
     effect,
     ...processCreateParams(params)
   });
 };
-ZodEffects.createWithPreprocess = (preprocess2, schema18, params) => {
+ZodEffects.createWithPreprocess = (preprocess2, schema21, params) => {
   return new ZodEffects({
-    schema: schema18,
+    schema: schema21,
     effect: { type: "preprocess", transform: preprocess2 },
     typeName: ZodFirstPartyTypeKind.ZodEffects,
     ...processCreateParams(params)
@@ -97098,11 +97593,11 @@ async function monitor(ctx, project, test, client) {
 var import_node_child_process3 = require("node:child_process");
 var import_promises2 = require("node:fs/promises");
 var import_node_os = require("node:os");
-var import_node_path8 = require("node:path");
+var import_node_path9 = require("node:path");
 var import_node_util2 = require("node:util");
 function projectCommand(ctx, dir) {
   const script = ctx.env.MAXOPERF_MINIPERF_CLI_JS;
-  if (script && !(0, import_node_path8.isAbsolute)(script)) throw Error();
+  if (script && !(0, import_node_path9.isAbsolute)(script)) throw Error();
   return async function project(...flags2) {
     const args = ["project", ...flags2, "--json"];
     const { stdout } = await (0, import_node_util2.promisify)(import_node_child_process3.execFile)(
@@ -97124,12 +97619,12 @@ function projectCommand(ctx, dir) {
   };
 }
 async function projectSchema(ctx) {
-  const dir = await (0, import_promises2.mkdtemp)((0, import_node_path8.join)((0, import_node_os.tmpdir)(), "mp-schema-"));
+  const dir = await (0, import_promises2.mkdtemp)((0, import_node_path9.join)((0, import_node_os.tmpdir)(), "mp-schema-"));
   try {
-    const schema18 = await projectCommand(ctx, dir)("schema");
-    if (!isObj4(schema18) || typeof schema18.$id !== "string") return;
-    const version4 = /^urn:miniperf:journey-project:1\.(0|[1-9]\d*)\.(?:0|[1-9]\d*)$/.exec(schema18.$id);
-    return version4 ? { minor: Number(version4[1]), defs: schema18.$defs } : void 0;
+    const schema21 = await projectCommand(ctx, dir)("schema");
+    if (!isObj4(schema21) || typeof schema21.$id !== "string") return;
+    const version4 = /^urn:miniperf:journey-project:1\.(0|[1-9]\d*)\.(?:0|[1-9]\d*)$/.exec(schema21.$id);
+    return version4 ? { minor: Number(version4[1]), defs: schema21.$defs } : void 0;
   } catch {
     return;
   } finally {
@@ -97149,7 +97644,7 @@ async function supportsRampWorkers(ctx) {
 // ../packages/cli/src/commands/miniperf-stage-batch.ts
 var import_promises5 = require("node:fs/promises");
 var import_node_os2 = require("node:os");
-var import_node_path11 = require("node:path");
+var import_node_path12 = require("node:path");
 var import_promises6 = require("node:timers/promises");
 
 // ../packages/cli/src/core/engine/render.ts
@@ -97299,7 +97794,7 @@ function emit(format3, doc, human) {
 
 // ../packages/cli/src/commands/miniperf-batch.ts
 var import_promises4 = require("node:fs/promises");
-var import_node_path10 = require("node:path");
+var import_node_path11 = require("node:path");
 
 // ../packages/cli/src/commands/miniperf-http.ts
 var import_cloud_region_catalog = __toESM(require_dist2());
@@ -97433,7 +97928,7 @@ function checkVarioBindings(models) {
 }
 
 // ../packages/cli/src/commands/miniperf-http.ts
-var entry24 = "project/miniperf.yaml";
+var entry27 = "project/miniperf.yaml";
 var testIdPattern = /^tst-[a-z0-9]{10}$/;
 async function savedHttpProject(ctx, expectedWorkspaceId) {
   const [testId4] = ctx.positionals;
@@ -97607,7 +98102,7 @@ async function importHttpProject(ctx, root, local2) {
     throw new ConfigError(
       "The private record differs from the saved HTTP test. Export again before importing."
     );
-  const text4 = await local2(root, entry24);
+  const text4 = await local2(root, entry27);
   const updated = restoreHttpJourneyYaml(saved.result.authoring, text4, {
     requestIds: original.requestIds
   });
@@ -97695,7 +98190,7 @@ async function importHttpProject(ctx, root, local2) {
 
 // ../packages/cli/src/commands/export-miniperf.ts
 var import_promises3 = require("node:fs/promises");
-var import_node_path9 = require("node:path");
+var import_node_path10 = require("node:path");
 function invalid9() {
   throw new ConfigError(
     "Expected a complete saved AI version. Check source lines, answers, step IDs and compilation status."
@@ -97768,21 +98263,21 @@ async function save(directory, authoring, files) {
     throw new ConfigError("Choose a new --directory inside an existing writable folder.");
   }
   try {
-    const project = (0, import_node_path9.join)(directory, "project");
+    const project = (0, import_node_path10.join)(directory, "project");
     await (0, import_promises3.mkdir)(project, { mode: 448 });
     const options2 = { flag: "wx", mode: 384 };
-    await (0, import_promises3.writeFile)((0, import_node_path9.join)(directory, ".gitignore"), "/authoring.json\n", options2);
-    await (0, import_promises3.writeFile)((0, import_node_path9.join)(directory, "authoring.json"), authoring, options2);
+    await (0, import_promises3.writeFile)((0, import_node_path10.join)(directory, ".gitignore"), "/authoring.json\n", options2);
+    await (0, import_promises3.writeFile)((0, import_node_path10.join)(directory, "authoring.json"), authoring, options2);
     const folders = /* @__PURE__ */ new Set();
     for (const [path, content] of Object.entries(files)) {
       if (path !== "miniperf.yaml") {
         if (path !== "pages/saved.yaml" && !/^flows\/[A-Za-z0-9][A-Za-z0-9 _-]*\.yaml$/.test(path))
           invalid9();
         const folder2 = path.slice(0, path.indexOf("/"));
-        if (!folders.has(folder2)) await (0, import_promises3.mkdir)((0, import_node_path9.join)(project, folder2), { mode: 448 });
+        if (!folders.has(folder2)) await (0, import_promises3.mkdir)((0, import_node_path10.join)(project, folder2), { mode: 448 });
         folders.add(folder2);
       }
-      await (0, import_promises3.writeFile)((0, import_node_path9.join)(project, path), content, options2);
+      await (0, import_promises3.writeFile)((0, import_node_path10.join)(project, path), content, options2);
     }
   } catch {
     await (0, import_promises3.rm)(directory, { force: true, recursive: true });
@@ -97832,13 +98327,13 @@ async function savedProject(ctx) {
   if (status !== 200 || !isObj4(data3) || data3.id !== id2 || data3.testId !== test || !Number.isSafeInteger(data3.version) || Number(data3.version) < 1 || data3.draft || data3.truncated || data3.pendingReason)
     invalid9();
   const projection = { version: { source: data3.source, lineResults: data3.lineResults } };
-  const base6 = projectBrowserJourney(data3.compiledModel, { ...projection, resolvingPins: true });
-  if (!base6.ok)
+  const base7 = projectBrowserJourney(data3.compiledModel, { ...projection, resolvingPins: true });
+  if (!base7.ok)
     throw new ConfigError(
       "This browser model cannot be exported yet. Check the builder YAML preview for unsupported steps or settings."
     );
-  const summary2 = summarize(base6.authoring, data3.source, data3.lineResults);
-  const pins = browserProjectPins(base6.authoring);
+  const summary2 = summarize(base7.authoring, data3.source, data3.lineResults);
+  const pins = browserProjectPins(base7.authoring);
   if (pins.length && !workspace)
     throw new ConfigError("Provide --workspace ID for the saved flow versions.");
   let versions;
@@ -97927,7 +98422,7 @@ var exportMiniPerf = {
       throw new ConfigError("Export changed. Preview the selected version again.");
     if (dest)
       await save(
-        (0, import_node_path9.resolve)(ctx.deps.cwd ?? process.cwd(), ctx.str("root") ?? ".", dest),
+        (0, import_node_path10.resolve)(ctx.deps.cwd ?? process.cwd(), ctx.str("root") ?? ".", dest),
         authoring,
         files
       );
@@ -98162,9 +98657,9 @@ function uploadFiles(data3, engine = "k6", scripted = false) {
   const name7 = scripted ? /\.(?:js|ts|json|csv|proto|xml|graphql)$/ : /\.(?:js|csv|jmx)$/;
   const asset = scripted ? name7 : /\.csv$/;
   function unsupported3() {
-    const entry25 = engine === "jmeter" ? "JMeter .jmx" : "k6 .js";
+    const entry28 = engine === "jmeter" ? "JMeter .jmx" : "k6 .js";
     throw new ConfigError(
-      `Use one validated ${entry25} entrypoint and optional .csv assets with unique adjacent filenames. Check upload status and project size.`
+      `Use one validated ${entry28} entrypoint and optional .csv assets with unique adjacent filenames. Check upload status and project size.`
     );
   }
   if (!isObj4(data3) || !Array.isArray(data3.files) || data3.files.length > 100) unsupported3();
@@ -98405,9 +98900,9 @@ async function savedUploadProject(client, projectId, workspaceId, row2, staging)
   if (Object.values(project).some((text4) => /\$\{(?:secret|env)\./.test(text4)))
     throw new UploadReview("Review unsupported journey bindings in the script and CSV files.");
   try {
-    const secrets = /* @__PURE__ */ new Set();
-    if (jmx !== void 0) checkMiniPerfContent(script, jmx, secrets);
-    for (const [name7, text4] of Object.entries(project)) checkMiniPerfContent(name7, text4, secrets);
+    const secrets2 = /* @__PURE__ */ new Set();
+    if (jmx !== void 0) checkMiniPerfContent(script, jmx, secrets2);
+    for (const [name7, text4] of Object.entries(project)) checkMiniPerfContent(name7, text4, secrets2);
   } catch {
     throw new UploadReview(
       "Review the script and CSV files for private values and sensitive column names."
@@ -98668,14 +99163,14 @@ async function exportFiles(dir, files) {
   for (const [name7, body9] of Object.entries(files)) {
     const [head, ...tail] = name7.split("/");
     if (!head || !/^[a-zA-Z0-9._ -]+$/.test(head) || head === "." || head === "..") throw unsafe();
-    if (!tail.length) await checkpoint((0, import_node_path10.join)(dir, head), body9);
+    if (!tail.length) await checkpoint((0, import_node_path11.join)(dir, head), body9);
     else {
       const group4 = children2.get(head) ?? {};
       group4[tail.join("/")] = body9;
       children2.set(head, group4);
     }
   }
-  for (const [name7, group4] of children2) await exportFiles((0, import_node_path10.join)(dir, name7), group4);
+  for (const [name7, group4] of children2) await exportFiles((0, import_node_path11.join)(dir, name7), group4);
   for (const name7 of await (0, import_promises4.readdir)(dir))
     if (!children2.has(name7) && !Object.hasOwn(files, name7)) throw unsafe();
 }
@@ -98729,15 +99224,15 @@ async function savedBatchProject(client, ctx, { projectId, workspaceId, tests },
 }
 async function writeRecord(dir, record4, saved) {
   const { testId: testId4, versionId: versionId3 } = record4;
-  const base6 = (0, import_node_path10.join)(dir, testId4);
-  if (versionId3) await folder(base6);
+  const base7 = (0, import_node_path11.join)(dir, testId4);
+  if (versionId3) await folder(base7);
   const files = {
     ".gitignore": saved.regions ? "/authoring.json\n/regions.json\n" : "/authoring.json\n",
     ...saved.regions && { "regions.json": JSON.stringify(saved.regions, null, 2) + "\n" },
     "authoring.json": saved.authoring
   };
   for (const [key, value3] of Object.entries(saved.files)) files["project/" + key] = value3;
-  await exportFiles(versionId3 ? (0, import_node_path10.join)(base6, versionId3) : base6, files);
+  await exportFiles(versionId3 ? (0, import_node_path11.join)(base7, versionId3) : base7, files);
 }
 async function planBatch(ctx, projectId, client, inspect) {
   const records = [];
@@ -98845,9 +99340,9 @@ async function checkBatchLayout(dir, records) {
     if (!allowed.has(name7)) throw unsafe();
     const ids = versions.get(name7);
     if (!ids) continue;
-    const base6 = (0, import_node_path10.join)(dir, name7);
-    await folder(base6);
-    for (const child of await (0, import_promises4.readdir)(base6)) if (!ids.has(child)) throw unsafe();
+    const base7 = (0, import_node_path11.join)(dir, name7);
+    await folder(base7);
+    for (const child of await (0, import_promises4.readdir)(base7)) if (!ids.has(child)) throw unsafe();
   }
 }
 async function exportBatch(ctx, projectId, client) {
@@ -98864,20 +99359,20 @@ async function exportBatch(ctx, projectId, client) {
   if (review && review !== revision3)
     throw new ConfigError("Batch changed. Preview the project again.");
   if (dest) {
-    const dir = (0, import_node_path10.resolve)(ctx.deps.cwd ?? process.cwd(), ctx.str("root") ?? ".", dest);
+    const dir = (0, import_node_path11.resolve)(ctx.deps.cwd ?? process.cwd(), ctx.str("root") ?? ".", dest);
     try {
       const resume = await folder(dir);
       await checkpoint(
-        (0, import_node_path10.join)(dir, "inventory.json"),
+        (0, import_node_path11.join)(dir, "inventory.json"),
         JSON.stringify({ ...plan2, revision: revision3 }, null, 2) + "\n",
         resume
       );
       if (resume) await checkBatchLayout(dir, records);
-      await checkpoint((0, import_node_path10.join)(dir, ".gitignore"), "*\n");
+      await checkpoint((0, import_node_path11.join)(dir, ".gitignore"), "*\n");
       for (const record4 of records)
         if (record4.state === "ready") await writeRecord(dir, record4, await reread(record4));
       await verifyBatchInventory(client, plan2);
-      await checkpoint((0, import_node_path10.join)(dir, "complete.sha256"), revision3 + "\n");
+      await checkpoint((0, import_node_path11.join)(dir, "complete.sha256"), revision3 + "\n");
     } catch (error40) {
       if (error40 instanceof ConfigError) throw error40;
       throw new ConfigError(
@@ -98963,12 +99458,12 @@ function uploadSchedule(wrapper, groups, workerUsers) {
   const { iterations, durationMs: durationMs2, rampMs } = uploadBudget(load4, users);
   const indices = groups?.flatMap(({ count: count4 }, index) => Array(count4).fill(index));
   if (indices && indices.length !== workerUsers.length) throw Error();
-  const base6 = { name: "main", executor: load4.executor };
+  const base7 = { name: "main", executor: load4.executor };
   const scripted = load4.loadSource === "script";
   if (scripted && groups && !evenWorkerSplit(groups)) throw Error();
   const execution = {
     ...scripted && { loadSource: "script" },
-    ...base6,
+    ...base7,
     users,
     concurrency: users,
     iterations,
@@ -98989,7 +99484,7 @@ function uploadSchedule(wrapper, groups, workerUsers) {
       users: count4,
       executions: [
         {
-          ...base6,
+          ...base7,
           users: count4,
           ...budget,
           // k6 splits a script-owned schedule by segment.
@@ -99001,7 +99496,7 @@ function uploadSchedule(wrapper, groups, workerUsers) {
   return { plan: plan2, workers };
 }
 async function inspectStageProject(ctx, files, groups, workerUsers) {
-  const dir = await (0, import_promises5.mkdtemp)((0, import_node_path11.join)((0, import_node_os2.tmpdir)(), "mp-stage-"));
+  const dir = await (0, import_promises5.mkdtemp)((0, import_node_path12.join)((0, import_node_os2.tmpdir)(), "mp-stage-"));
   try {
     await exportFiles(dir, files);
     const project = projectCommand(ctx, dir);
@@ -99021,7 +99516,7 @@ async function inspectStageProject(ctx, files, groups, workerUsers) {
       "--output",
       archive
     );
-    if (!deepEqual(packed, manifest) || !(await (0, import_promises5.lstat)((0, import_node_path11.join)(dir, archive))).isFile()) throw Error();
+    if (!deepEqual(packed, manifest) || !(await (0, import_promises5.lstat)((0, import_node_path12.join)(dir, archive))).isFile()) throw Error();
     const frozen = await project(
       "inspect",
       archive,
@@ -99051,11 +99546,11 @@ async function verifyHead(client, path, name7, sequence, manifest) {
     const { status, data: data3 } = await client.request("GET", path + name7, {
       signal: AbortSignal.timeout(3e4)
     });
-    const { revision: revision3, entry: entry25, version: version4, bindings: bindings3, assets } = manifest;
+    const { revision: revision3, entry: entry28, version: version4, bindings: bindings3, assets } = manifest;
     if (status !== 200 || !isObj4(data3) || data3.sequence !== sequence || data3.revision !== revision3 || data3.digest !== revision3 || !isObj4(data3.payload))
       throw Error();
     const { files, ...metadata } = data3.payload;
-    if (!isObj4(files) || !deepEqual(metadata, { revision: revision3, entry: entry25, version: version4, bindings: bindings3 }) || Object.keys(files).length !== assets.length)
+    if (!isObj4(files) || !deepEqual(metadata, { revision: revision3, entry: entry28, version: version4, bindings: bindings3 }) || Object.keys(files).length !== assets.length)
       throw Error();
     for (const asset of assets) {
       const encoded = files[asset.path];
@@ -99145,7 +99640,7 @@ async function stageBatch(ctx, projectId, client, parseHistory) {
         const saved = await reread(row2);
         const {
           version: version4,
-          entry: entry25,
+          entry: entry28,
           bindings: bindings3,
           revision: sourceRevision
         } = checkedManifest(row2.manifest, saved.files);
@@ -99159,7 +99654,7 @@ async function stageBatch(ctx, projectId, client, parseHistory) {
           signal: AbortSignal.timeout(3e4),
           body: {
             base: null,
-            payload: { version: version4, entry: entry25, bindings: bindings3, files, revision: sourceRevision }
+            payload: { version: version4, entry: entry28, bindings: bindings3, files, revision: sourceRevision }
           }
         });
         if (status !== 200 || !isObj4(data3) || data3.revision !== sourceRevision || data3.digest !== sourceRevision || typeof data3.sequence !== "number" || !Number.isSafeInteger(data3.sequence) || data3.sequence < 1 || data3.sequence > 1e3)
@@ -99217,7 +99712,7 @@ async function stageBatch(ctx, projectId, client, parseHistory) {
 // ../packages/cli/src/commands/miniperf-results.ts
 var import_node_crypto7 = require("node:crypto");
 var import_promises7 = require("node:fs/promises");
-var import_node_path12 = require("node:path");
+var import_node_path13 = require("node:path");
 var name6 = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/;
 var sha2 = /^[a-f0-9]{64}$/;
 var none = "0".repeat(64);
@@ -99245,7 +99740,7 @@ async function localResults(ctx, projectId, client, action) {
   const file3 = ctx.str("report");
   const revision3 = ctx.str("revision");
   const digest = ctx.str("digest");
-  const base6 = "/v1/projects/" + projectId + "/miniperf";
+  const base7 = "/v1/projects/" + projectId + "/miniperf";
   for (const flag2 of ["test", "output", "max-calls", "key", "apply", "authorize-generation", "scenario", "step", "until", "changed"]) {
     if (ctx.values[flag2] !== void 0) throw new ConfigError("Omit --" + flag2 + " with miniperf " + action + ".");
   }
@@ -99255,7 +99750,7 @@ async function localResults(ctx, projectId, client, action) {
       throw new ConfigError("miniperf results takes only --project, --account and --json.");
     let reply2;
     try {
-      reply2 = await client.request("GET", base6, { signal: AbortSignal.timeout(3e4) });
+      reply2 = await client.request("GET", base7, { signal: AbortSignal.timeout(3e4) });
     } catch (error40) {
       return fail2(ctx, "list local results", error40);
     }
@@ -99276,14 +99771,14 @@ async function localResults(ctx, projectId, client, action) {
   if (!file3) throw new ConfigError("Supply the report file with --report.");
   if (action === "import-results") {
     if (digest !== void 0) throw new ConfigError("Omit --digest to import a report.");
-    const text4 = await (0, import_promises7.readFile)((0, import_node_path12.resolve)(file3), "utf8").catch(() => {
+    const text4 = await (0, import_promises7.readFile)((0, import_node_path13.resolve)(file3), "utf8").catch(() => {
       throw new ConfigError("Cannot read the report file.");
     });
     if (Buffer.byteLength(text4) > limit) throw new ConfigError("The report exceeds 8 MiB.");
     const payload = portableReport(text4);
     let reply2;
     try {
-      reply2 = await client.request("PUT", base6 + "/" + encodeURIComponent(source3) + "/reports", {
+      reply2 = await client.request("PUT", base7 + "/" + encodeURIComponent(source3) + "/reports", {
         body: { ...revision3 && { revision: revision3 }, payload },
         signal: AbortSignal.timeout(6e4)
       });
@@ -99298,14 +99793,14 @@ async function localResults(ctx, projectId, client, action) {
   if (!digest || !sha2.test(digest)) throw new ConfigError("Supply the full report digest with --digest.");
   let reply;
   try {
-    reply = await client.request("GET", base6 + "/" + encodeURIComponent(source3) + "/reports/" + digest + "?revision=" + (revision3 ?? none), {
+    reply = await client.request("GET", base7 + "/" + encodeURIComponent(source3) + "/reports/" + digest + "?revision=" + (revision3 ?? none), {
       signal: AbortSignal.timeout(6e4)
     });
   } catch (error40) {
     return fail2(ctx, "export the report", error40);
   }
   if (reply.status !== 200 || !isObj4(reply.data) || !isObj4(reply.data.payload)) return ctx.fail(3, "Unrecognized report response.");
-  await (0, import_promises7.writeFile)((0, import_node_path12.resolve)(file3), JSON.stringify(reply.data.payload) + "\n", { flag: "wx", mode: 384 }).catch(() => {
+  await (0, import_promises7.writeFile)((0, import_node_path13.resolve)(file3), JSON.stringify(reply.data.payload) + "\n", { flag: "wx", mode: 384 }).catch(() => {
     throw new ConfigError("Cannot create the report file. Choose a path that does not exist.");
   });
   ctx.out(ctx.scrubbed(emit(ctx.flag("json") ? "json" : "table", { file: file3, digest }, () => "Wrote " + file3 + "\n")));
@@ -99313,7 +99808,7 @@ async function localResults(ctx, projectId, client, action) {
 }
 
 // ../packages/cli/src/commands/miniperf-compare.ts
-var import_node_fs4 = require("node:fs");
+var import_node_fs5 = require("node:fs");
 
 // ../packages/resource-schemas/src/miniperf-plan-compare.ts
 function splitUrl(raw) {
@@ -99321,14 +99816,14 @@ function splitUrl(raw) {
   const hash = text4.indexOf("#");
   const noHash = hash === -1 ? text4 : text4.slice(0, hash);
   const mark2 = noHash.indexOf("?");
-  const base6 = mark2 === -1 ? noHash : noHash.slice(0, mark2);
+  const base7 = mark2 === -1 ? noHash : noHash.slice(0, mark2);
   const query4 = mark2 === -1 ? "" : noHash.slice(mark2 + 1);
   try {
-    const url2 = new URL(base6);
+    const url2 = new URL(base7);
     const path = url2.pathname.replace(/\/+$/, "");
     return { where: url2.protocol + "//" + url2.host + path, query: query4 };
   } catch {
-    return { where: base6.replace(/\/+$/, ""), query: query4 };
+    return { where: base7.replace(/\/+$/, ""), query: query4 };
   }
 }
 function normal(request2) {
@@ -99441,7 +99936,7 @@ function invalid10(value3) {
 function load3(path) {
   let raw;
   try {
-    raw = (0, import_node_fs4.readFileSync)(path, "utf8");
+    raw = (0, import_node_fs5.readFileSync)(path, "utf8");
   } catch {
     throw new ConfigError("Cannot read " + path + ".");
   }
@@ -99795,7 +100290,7 @@ var miniPerf = {
 
 // ../packages/cli/src/commands/import-miniperf.ts
 var import_promises8 = require("node:fs/promises");
-var import_node_path13 = require("node:path");
+var import_node_path14 = require("node:path");
 var import_node_util4 = require("node:util");
 
 // ../packages/cli/src/commands/miniperf-flow-publish.ts
@@ -99837,21 +100332,21 @@ function libraryEdits(saved, file3, text4) {
   const uses = calls.filter((c) => c.file === file3);
   const steps = structuredClone([...version4.steps]);
   const patches = /* @__PURE__ */ new Map();
-  function collect2(raw, base6) {
-    if (!isObj4(raw) || !isObj4(base6) || typeof raw.id !== "string") mismatch();
+  function collect2(raw, base7) {
+    if (!isObj4(raw) || !isObj4(base7) || typeof raw.id !== "string") mismatch();
     const edit = pending2.get(raw.id);
     if (edit) {
-      if (edit.mode || raw.action !== base6.action || !isObj4(base6.source) || base6.action === "runtimeAi")
+      if (edit.mode || raw.action !== base7.action || !isObj4(base7.source) || base7.action === "runtimeAi")
         mismatch();
-      if (!base6.source.flow && (!isObj4(raw.source) || !isObj4(raw.source.flow) || raw.source.flow.flowVersionId !== pin2.flowVersionId || raw.source.flow.lineId !== base6.source.lineId))
+      if (!base7.source.flow && (!isObj4(raw.source) || !isObj4(raw.source.flow) || raw.source.flow.flowVersionId !== pin2.flowVersionId || raw.source.flow.lineId !== base7.source.lineId))
         mismatch();
-      const prior = patches.get(base6);
+      const prior = patches.get(base7);
       if (prior && !(0, import_node_util3.isDeepStrictEqual)(prior, edit)) mismatch();
-      patches.set(base6, edit);
+      patches.set(base7, edit);
       pending2.delete(raw.id);
     }
     for (const field2 of ["then", "else", "do"]) {
-      const children2 = raw[field2], original = base6[field2];
+      const children2 = raw[field2], original = base7[field2];
       if (children2 === void 0 && original === void 0) continue;
       if (!Array.isArray(children2) || !Array.isArray(original) || children2.length !== original.length)
         mismatch();
@@ -99942,7 +100437,7 @@ async function publishFlow(ctx, saved, file3, text4, apply2, review) {
 // ../packages/cli/src/commands/import-miniperf.ts
 var mapFile = "pages/saved.yaml";
 async function local(root, name7) {
-  const file3 = (0, import_node_path13.join)(root, name7);
+  const file3 = (0, import_node_path14.join)(root, name7);
   try {
     const stat2 = await (0, import_promises8.lstat)(file3);
     if (!stat2.isFile() || stat2.size > 16 * 1024 * 1024 || await (0, import_promises8.realpath)(file3) !== file3)
@@ -100082,7 +100577,7 @@ var importMiniPerf = {
     if (!ctx.flag("http") && ctx.str("name") !== void 0)
       throw new ConfigError("Use --name only with --http.");
     const root = await (0, import_promises8.realpath)(
-      (0, import_node_path13.resolve)(ctx.deps.cwd ?? process.cwd(), ctx.str("root") ?? ".", dest)
+      (0, import_node_path14.resolve)(ctx.deps.cwd ?? process.cwd(), ctx.str("root") ?? ".", dest)
     ).catch(() => {
       throw new ConfigError("Cannot open export directory.");
     });
@@ -100238,8 +100733,8 @@ var importMiniPerf = {
 };
 
 // ../packages/cli/src/commands/action.ts
-var import_node_fs5 = require("node:fs");
-var import_node_path14 = require("node:path");
+var import_node_fs6 = require("node:fs");
+var import_node_path15 = require("node:path");
 
 // ../packages/cli/src/core/resources/paging.ts
 var PAGE_SIZE = 200;
@@ -100414,7 +100909,7 @@ var diagnostics = [
         help: "Defaults to root transactions. Use --sample-kind transaction|step|request with an exact --step-label (defaults to the empty label).",
         validateResult: (data3, flags2) => {
           if (flags2["sample-kind"] === void 0) return;
-          const matches = (entry25) => isObj4(entry25) && entry25["sampleKind"] === flags2["sample-kind"] && entry25["stepLabel"] === (flags2["step-label"] ?? "");
+          const matches = (entry28) => isObj4(entry28) && entry28["sampleKind"] === flags2["sample-kind"] && entry28["stepLabel"] === (flags2["step-label"] ?? "");
           if (!isObj4(data3) || !matches(data3["filters"]) || !Array.isArray(data3["items"]) || !data3["items"].every(matches)) {
             throw new ApiError("The server did not confirm the requested error body scope. Check server support for --sample-kind and --step-label.", 0);
           }
@@ -101086,7 +101581,7 @@ async function followCursor(client, path, first) {
   return out2;
 }
 function readJson(ctx, text4) {
-  const src = text4.startsWith("@") ? (0, import_node_fs5.readFileSync)((0, import_node_path14.resolve)(ctx.str("root") ?? ctx.deps.cwd ?? process.cwd(), text4.slice(1)), "utf8") : text4;
+  const src = text4.startsWith("@") ? (0, import_node_fs6.readFileSync)((0, import_node_path15.resolve)(ctx.str("root") ?? ctx.deps.cwd ?? process.cwd(), text4.slice(1)), "utf8") : text4;
   try {
     return { parsed: JSON.parse(src), src };
   } catch {
@@ -101196,8 +101691,8 @@ ${note ? `${note}
 var ACTION_COMMANDS = actionVerbs().map((v) => actionCommand(v));
 
 // ../packages/cli/src/commands/api.ts
-var import_node_fs6 = require("node:fs");
-var import_node_path15 = require("node:path");
+var import_node_fs7 = require("node:fs");
+var import_node_path16 = require("node:path");
 var METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"];
 var api = {
   name: "api",
@@ -101209,7 +101704,7 @@ var api = {
     let body9;
     const data3 = ctx.str("data");
     if (data3 !== void 0) {
-      const text4 = data3.startsWith("@") ? (0, import_node_fs6.readFileSync)((0, import_node_path15.resolve)(ctx.str("root") ?? ctx.deps.cwd ?? process.cwd(), data3.slice(1)), "utf8") : data3;
+      const text4 = data3.startsWith("@") ? (0, import_node_fs7.readFileSync)((0, import_node_path16.resolve)(ctx.str("root") ?? ctx.deps.cwd ?? process.cwd(), data3.slice(1)), "utf8") : data3;
       try {
         body9 = JSON.parse(text4);
       } catch {
@@ -101288,8 +101783,8 @@ var plan = {
 };
 
 // ../packages/cli/src/commands/ci.ts
-var import_node_fs7 = require("node:fs");
-var import_node_path16 = require("node:path");
+var import_node_fs8 = require("node:fs");
+var import_node_path17 = require("node:path");
 var SECRET_ENV = { "api-key": "MAXOPERF_API_KEY", "account-id": "MAXOPERF_ACCOUNT_ID", "github-token": "MAXOPERF_GITHUB_TOKEN" };
 var CI_PARAM_KEYS = (() => {
   const keys = /* @__PURE__ */ new Set(["schemaVersion", "junit"]);
@@ -101321,14 +101816,14 @@ function envParams(ctx) {
   return params;
 }
 async function cancelRecorded(ctx, file3) {
-  const path = (0, import_node_path16.resolve)(ctx.deps.cwd ?? process.cwd(), file3);
-  if (!(0, import_node_fs7.existsSync)(path)) return 0;
+  const path = (0, import_node_path17.resolve)(ctx.deps.cwd ?? process.cwd(), file3);
+  if (!(0, import_node_fs8.existsSync)(path)) return 0;
   const apiKey = ctx.env.MAXOPERF_API_KEY;
   const accountId = ctx.env[ACCOUNT_INPUT] || ctx.env.MAXOPERF_ACCOUNT_ID;
   if (!apiKey || !accountId) return ctx.fail(2, "MAXOPERF_API_KEY and MAXOPERF_ACCOUNT_ID are required: a run may still be running");
   const apiBase = (ctx.env[envName("api-base")] || ctx.env.MAXOPERF_API_BASE || "https://app.maxoperf.com").replace(/\/+$/, "");
   const client = createClient({ apiKey, accountId, apiBase, fetchImpl: ctx.deps.fetchImpl, sleep: ctx.deps.sleep });
-  const lines2 = (0, import_node_fs7.readFileSync)(path, "utf8").split("\n").map((l) => l.trim()).filter(Boolean);
+  const lines2 = (0, import_node_fs8.readFileSync)(path, "utf8").split("\n").map((l) => l.trim()).filter(Boolean);
   const ids = new Set(lines2.filter((l) => RUN_ID.test(l)));
   for (const line of lines2) if (!RUN_ID.test(line)) ctx.err(ctx.scrubbed(`warning: ci: ignored a line that is not a run id: ${JSON.stringify(line.slice(0, 80))}
 `));
@@ -101370,7 +101865,7 @@ var failure = (command, exitCode, message) => ({
 function readParams(path) {
   let doc;
   try {
-    doc = JSON.parse((0, import_node_fs7.readFileSync)(path, "utf8"));
+    doc = JSON.parse((0, import_node_fs8.readFileSync)(path, "utf8"));
   } catch (e) {
     throw new Error(`cannot read params file: ${e.message}`);
   }
@@ -101399,9 +101894,9 @@ var ci = {
     let params;
     let inputs2;
     try {
-      const runsPath = fromEnv ? `${(0, import_node_path16.resolve)(cwd, resultPath)}.runs` : void 0;
-      if (runsPath) (0, import_node_fs7.rmSync)(runsPath, { force: true });
-      params = paramsPath ? readParams((0, import_node_path16.resolve)(cwd, paramsPath)) : envParams(ctx);
+      const runsPath = fromEnv ? `${(0, import_node_path17.resolve)(cwd, resultPath)}.runs` : void 0;
+      if (runsPath) (0, import_node_fs8.rmSync)(runsPath, { force: true });
+      params = paramsPath ? readParams((0, import_node_path17.resolve)(cwd, paramsPath)) : envParams(ctx);
       command = params["command"] || "run";
       for (const key of Object.keys(params)) if (!CI_PARAM_KEYS.has(key)) ctx.err(ctx.scrubbed(`warning: ci: unknown param '${key}' ignored
 `));
@@ -101416,8 +101911,8 @@ var ci = {
       const waiting = fromEnv && inputs2.command === "run" && inputs2.wait;
       const onRunStarted = runsPath && waiting && inputs2.cancelOnAbort ? (runId) => {
         try {
-          (0, import_node_fs7.mkdirSync)((0, import_node_path16.dirname)(runsPath), { recursive: true });
-          (0, import_node_fs7.appendFileSync)(runsPath, `${runId}
+          (0, import_node_fs8.mkdirSync)((0, import_node_path17.dirname)(runsPath), { recursive: true });
+          (0, import_node_fs8.appendFileSync)(runsPath, `${runId}
 `);
         } catch (e) {
           ctx.err(ctx.scrubbed(`warning: ci: cannot record run ${runId} for --cancel: ${e.message}
@@ -101427,7 +101922,7 @@ var ci = {
       const heartbeat = waiting ? setInterval(() => ctx.err("MaxoPerf: still waiting\n"), HEARTBEAT_MS2) : void 0;
       try {
         result = await runFromInputs(inputs2, { ...ctx.deps, cwd, runCli: ctx.runCli, env, stderr: ctx.err, onRunStarted }, extra);
-        if (onRunStarted && !leftRunning(result)) (0, import_node_fs7.rmSync)(runsPath, { force: true });
+        if (onRunStarted && !leftRunning(result)) (0, import_node_fs8.rmSync)(runsPath, { force: true });
       } catch (e) {
         result = failure(command, 3, e.message);
       } finally {
@@ -101444,9 +101939,9 @@ var ci = {
 `));
     }
     try {
-      const path = (0, import_node_path16.resolve)(cwd, resultPath);
-      (0, import_node_fs7.mkdirSync)((0, import_node_path16.dirname)(path), { recursive: true });
-      (0, import_node_fs7.writeFileSync)(path, `${ctx.scrubbed(JSON.stringify(result, null, 2))}
+      const path = (0, import_node_path17.resolve)(cwd, resultPath);
+      (0, import_node_fs8.mkdirSync)((0, import_node_path17.dirname)(path), { recursive: true });
+      (0, import_node_fs8.writeFileSync)(path, `${ctx.scrubbed(JSON.stringify(result, null, 2))}
 `);
     } catch (e) {
       return ctx.fail(result.exitCode || 2, `cannot write --result ${resultPath}: ${e.message}`);
@@ -101542,8 +102037,8 @@ async function readRunComparison(client, runId) {
 // ../packages/cli/src/commands/compare-run.ts
 var compareRun = {
   name: "compare-run",
-  usage: "maxoperf compare-run <run-id> [--json]",
-  options: {},
+  usage: "maxoperf compare-run <run-id> [--baseline <run-id>] [--json]",
+  options: { baseline: { type: "string" } },
   async run(ctx) {
     if (ctx.positionals.length !== 1 || !ctx.positionals[0]) throw new ConfigError("compare-run requires one run id");
     const client = createClient({
@@ -101553,10 +102048,50 @@ var compareRun = {
       fetchImpl: ctx.deps.fetchImpl,
       sleep: ctx.deps.sleep
     });
-    const result = await readRunComparison(client, ctx.positionals[0]);
+    const runId = ctx.positionals[0];
+    const detail = (await client.request("GET", `/v1/runs/${encodeURIComponent(runId)}`)).data;
+    const baseline = ctx.str("baseline");
+    if (!detail?.supportsRunComparison && baseline) throw new ConfigError("This API must be upgraded to select a baseline.");
+    const result = detail?.supportsRunComparison ? (await client.request("GET", `/v1/runs/${encodeURIComponent(runId)}/compare${baseline ? `?baselineRunId=${encodeURIComponent(baseline)}` : ""}`)).data.comparison : await readRunComparison(client, runId);
     ctx.out(ctx.scrubbed(`${JSON.stringify(result, null, ctx.flag("json") ? void 0 : 2)}
 `));
     return 0;
+  }
+};
+
+// ../packages/cli/src/commands/test-flakiness.ts
+var testFlakiness = {
+  name: "test-flakiness",
+  usage: "maxoperf test-flakiness <test-id> [--window N] [--json]",
+  options: { window: { type: "string" } },
+  async run(ctx) {
+    const [testId4] = ctx.positionals;
+    if (ctx.positionals.length !== 1 || !testId4) throw new ConfigError("Provide one test ID.");
+    const window2 = ctx.str("window") ?? "20";
+    if (!/^\d+$/.test(window2) || Number(window2) < 2 || Number(window2) > 50)
+      throw new ConfigError("Choose between 2 and 50 runs.");
+    const client = createClient({
+      apiBase: (ctx.str("api-base") || ctx.env.MAXOPERF_API_BASE || "https://app.maxoperf.com").replace(
+        /\/+$/,
+        ""
+      ),
+      apiKey: ctx.env.MAXOPERF_API_KEY,
+      accountId: ctx.env.MAXOPERF_ACCOUNT_ID,
+      fetchImpl: ctx.deps.fetchImpl,
+      sleep: ctx.deps.sleep
+    });
+    try {
+      const result = await client.request(
+        "GET",
+        "/v1/tests/" + encodeURIComponent(testId4) + "/insights/flakiness?window=" + window2
+      );
+      ctx.out(ctx.scrubbed(JSON.stringify(result.data, null, ctx.flag("json") ? void 0 : 2) + "\n"));
+      return 0;
+    } catch (error40) {
+      if (!(error40 instanceof ApiError) || !ctx.flag("json")) throw error40;
+      ctx.err(ctx.scrubbed(JSON.stringify({ error: { code: error40.code ?? null, status: error40.status, message: error40.message } }) + "\n"));
+      return 3;
+    }
   }
 };
 
@@ -101635,14 +102170,14 @@ async function fetchText(ctx, url2) {
   return res.text();
 }
 async function docsIndex(ctx) {
-  const base6 = (ctx.env["MAXOPERF_DOCS_URL"] ?? DOCS_URL).replace(/\/+$/, "");
+  const base7 = (ctx.env["MAXOPERF_DOCS_URL"] ?? DOCS_URL).replace(/\/+$/, "");
   let index = null;
   try {
-    index = JSON.parse(await fetchText(ctx, `${base6}/docs-search.json`));
+    index = JSON.parse(await fetchText(ctx, `${base7}/docs-search.json`));
   } catch (e) {
     if (!(e instanceof SyntaxError)) throw e;
   }
-  if (!Array.isArray(index?.documents)) throw new ApiError(`${base6}/docs-search.json is not a docs index`, 502);
+  if (!Array.isArray(index?.documents)) throw new ApiError(`${base7}/docs-search.json is not a docs index`, 502);
   return index.documents;
 }
 var count3 = (hay, needle) => hay.split(needle).length - 1;
@@ -101726,8 +102261,8 @@ ${file3 ? `  file: ${file3}
 };
 
 // ../packages/cli/src/commands/files.ts
-var import_node_fs8 = require("node:fs");
-var import_node_path17 = require("node:path");
+var import_node_fs9 = require("node:fs");
+var import_node_path18 = require("node:path");
 var FILE_KINDS = ["test-file", "test-files", "file", "files"];
 async function testId3(ctx, ref2) {
   if (!ref2) throw new ConfigError("a test name or id is needed");
@@ -101748,7 +102283,7 @@ var upload = {
     if (role !== "entrypoint" && role !== "test_asset") throw new ConfigError("--role must be entrypoint or test_asset");
     let bytes2;
     try {
-      bytes2 = (0, import_node_fs8.readFileSync)((0, import_node_path17.resolve)(rootOf(ctx), path));
+      bytes2 = (0, import_node_fs9.readFileSync)((0, import_node_path18.resolve)(rootOf(ctx), path));
     } catch {
       throw new ConfigError(`cannot read ${path}`);
     }
@@ -101756,7 +102291,7 @@ var upload = {
     const normalized = target === void 0 ? void 0 : normalizeBundlePath(target);
     if (normalized && !normalized.ok) throw new ConfigError(`invalid path: ${normalized.reason}`);
     const uploadPath = normalized?.ok ? normalized.path : void 0;
-    const filename = uploadPath ? (0, import_node_path17.basename)(uploadPath) : ctx.str("name") ?? (0, import_node_path17.basename)(path);
+    const filename = uploadPath ? (0, import_node_path18.basename)(uploadPath) : ctx.str("name") ?? (0, import_node_path18.basename)(path);
     if (role === "entrypoint") checkClassicEntrypoint(filename, bytes2);
     const id2 = await testId3(ctx, ref2);
     const o = ctx.engine();
@@ -101779,10 +102314,10 @@ var download = {
     if (!presign.url) throw new ApiError("the download route returned no url", 502);
     const normalized = presign.path === void 0 ? void 0 : normalizeBundlePath(presign.path);
     if (normalized && !normalized.ok) throw new ConfigError(`invalid download path: ${normalized.reason}`);
-    const name7 = normalized?.ok ? normalized.path : (0, import_node_path17.basename)(presign.filename ?? fileId);
-    const dir = (0, import_node_path17.resolve)(rootOf(ctx), ctx.str("out") ?? ".");
-    const dest = (0, import_node_path17.join)(dir, name7);
-    if ((0, import_node_fs8.existsSync)(dest) && !ctx.flag("force")) return ctx.fail(2, `${dest} exists: pass --force to overwrite`);
+    const name7 = normalized?.ok ? normalized.path : (0, import_node_path18.basename)(presign.filename ?? fileId);
+    const dir = (0, import_node_path18.resolve)(rootOf(ctx), ctx.str("out") ?? ".");
+    const dest = (0, import_node_path18.join)(dir, name7);
+    if ((0, import_node_fs9.existsSync)(dest) && !ctx.flag("force")) return ctx.fail(2, `${dest} exists: pass --force to overwrite`);
     let res;
     try {
       res = await c.client.fetchImpl(presign.url);
@@ -101866,9 +102401,9 @@ var deepMerge = (a, b) => {
   return out2;
 };
 function overlayFor(kind, uris) {
-  const entry25 = REGISTRY.find((k) => k.kind === kind);
+  const entry28 = REGISTRY.find((k) => k.kind === kind);
   let properties2 = {};
-  for (const ref2 of entry25.refs) {
+  for (const ref2 of entry28.refs) {
     const all = [...new Set(ref2.kinds.flatMap((k) => uris[k] ?? []))].sort();
     if (!all.length) continue;
     properties2 = deepMerge(properties2, nest(ref2.path, { anyOf: [{ enum: all }, { type: "string" }, { type: "object" }] }));
@@ -101942,10 +102477,10 @@ function fromSource(test, items, access) {
   const namedBindings = ["secret", "config"].flatMap((kind) => {
     const list6 = test.doc.spec[kind === "secret" ? "secrets" : "config"];
     if (!Array.isArray(list6)) return [];
-    return list6.flatMap((entry25) => {
-      const name7 = isObj4(entry25) ? entry25[kind] : entry25;
+    return list6.flatMap((entry28) => {
+      const name7 = isObj4(entry28) ? entry28[kind] : entry28;
       if (typeof name7 !== "string" || name7.startsWith("maxoperf://")) return [];
-      const envNames = isObj4(entry25) && typeof entry25.envName === "string" ? [entry25.envName] : [];
+      const envNames = isObj4(entry28) && typeof entry28.envName === "string" ? [entry28.envName] : [];
       return [{ kind, name: name7, envNames, status: access, path: test.doc.path }];
     });
   });
@@ -101991,12 +102526,12 @@ var inspectDependencies = {
       }
     }
     const local2 = fromSource(test, outcome.plan.items, access);
-    const matches = (entry25, candidate) => candidate.entityId ? candidate.entityId === entry25.entityId : candidate.kind === entry25.kind && candidate.name === entry25.name;
-    const observed = cloud.map((entry25) => {
-      const declaration = local2.find((candidate) => matches(entry25, candidate));
-      return declaration?.path ? { ...entry25, path: declaration.path } : entry25;
+    const matches = (entry28, candidate) => candidate.entityId ? candidate.entityId === entry28.entityId : candidate.kind === entry28.kind && candidate.name === entry28.name;
+    const observed = cloud.map((entry28) => {
+      const declaration = local2.find((candidate) => matches(entry28, candidate));
+      return declaration?.path ? { ...entry28, path: declaration.path } : entry28;
     });
-    const dependencies = [...observed, ...local2.filter((entry25) => !observed.some((row2) => matches(row2, entry25)))];
+    const dependencies = [...observed, ...local2.filter((entry28) => !observed.some((row2) => matches(row2, entry28)))];
     const result = { destination: destination2, testId: testId4, source: source3, dependencies, warnings: warnings2 };
     ctx.out(ctx.scrubbed(`${JSON.stringify(result, null, ctx.flag("json") ? void 0 : 2)}
 `));
@@ -102006,7 +102541,7 @@ var inspectDependencies = {
 
 // ../packages/cli/src/commands/library.ts
 var import_promises9 = require("node:fs/promises");
-var import_node_path18 = require("node:path");
+var import_node_path19 = require("node:path");
 var MAX_FILES = 256;
 var MAX_BYTES = 8 * 1024 * 1024;
 var tooBig = () => new ConfigError(`A library needs 1 to ${MAX_FILES} files within 8 MiB`);
@@ -102021,7 +102556,7 @@ async function folderFiles(root) {
         skipped.push(path);
         continue;
       }
-      const full = (0, import_node_path18.join)(dir, name7);
+      const full = (0, import_node_path19.join)(dir, name7);
       const info3 = await (0, import_promises9.lstat)(full);
       if (info3.isSymbolicLink()) throw new ConfigError(`Symbolic links are not uploaded: ${path}`);
       if (info3.isDirectory()) await walk5(full, `${path}/`);
@@ -102052,7 +102587,7 @@ var library = {
     const name7 = ctx.str("name");
     if (action === "upload") {
       if (!arg || extra.length || !name7) throw new ConfigError(library.usage);
-      const folder2 = (0, import_node_path18.resolve)(ctx.deps.cwd ?? process.cwd(), arg);
+      const folder2 = (0, import_node_path19.resolve)(ctx.deps.cwd ?? process.cwd(), arg);
       const info3 = await (0, import_promises9.lstat)(folder2).catch(() => null);
       if (!info3?.isDirectory()) throw new ConfigError(`Not a folder: ${arg}`);
       const { files, skipped } = await folderFiles(folder2);
@@ -102127,7 +102662,7 @@ var connectSession = {
 };
 
 // ../packages/cli/src/commands/pull.ts
-var import_node_path19 = require("node:path");
+var import_node_path20 = require("node:path");
 
 // ../packages/cli/src/commands/assets.ts
 async function bytesAt(c, url2, what) {
@@ -102241,30 +102776,34 @@ async function exportAll(c, params) {
 }
 var pull = {
   name: "pull",
-  usage: "maxoperf pull [--out DIR] [--workspace W] [--project P] [--kind K]... [--target N] [--source ID]",
-  options: { ...PLACEMENT_OPTIONS, out: { type: "string" }, kind: { type: "string", multiple: true } },
+  usage: "maxoperf pull [--out DIR] [--workspace W] [--project P] [--scope personal] [--kind K]... [--target N] [--source ID]",
+  options: { ...PLACEMENT_OPTIONS, out: { type: "string" }, kind: { type: "string", multiple: true }, scope: { type: "string" } },
   async run(ctx) {
     const o = ctx.engine();
     const c = await prepare(o);
     if (c.source && !c.ledger) throw new ServerTooOld("pull");
-    const scope2 = await c.scopeR.resolve({ kind: "config", key: "-", keyExplicit: false, name: "", scope: {}, spec: {}, path: "", sha: "" }).catch(() => ({}));
-    const prj = ctx.str("project") ?? c.targetCfg?.project ?? c.targets?.defaults.project;
+    const personal = ctx.str("scope") === "personal";
+    if (ctx.str("scope") && !personal) throw new ConfigError("--scope must be personal");
+    if (personal && (ctx.str("workspace") || ctx.str("project"))) throw new ConfigError("Personal export cannot be combined with --workspace or --project");
+    const scope2 = personal ? {} : await c.scopeR.resolve({ kind: "config", key: "-", keyExplicit: false, name: "", scope: {}, spec: {}, path: "", sha: "" }).catch(() => ({}));
+    const prj = personal ? void 0 : ctx.str("project") ?? c.targetCfg?.project ?? c.targets?.defaults.project;
     const projectId = prj ? (await c.scopeR.project(prj, scope2.workspaceId)).id : void 0;
     const kinds2 = ctx.list("kind").map((k) => resolveKind(k)?.kind ?? (() => {
       throw new ConfigError(`unknown resource kind '${k}'`);
     })());
-    const base6 = { ...scope2.workspaceId ? { workspaceId: scope2.workspaceId } : {}, ...projectId ? { projectId } : {} };
+    if (personal && (!kinds2.length || kinds2.some((kind) => !["loadrigo-mcp-server", "loadrigo-skill", "loadrigo-automation"].includes(kind)))) throw new ConfigError("Personal export requires --kind for a Loadrigo configuration kind");
+    const base7 = { ...personal ? { scope: "personal" } : {}, ...scope2.workspaceId ? { workspaceId: scope2.workspaceId } : {}, ...projectId ? { projectId } : {} };
     const docs2 = [];
     const skipped = [];
     const files = [];
     for (const k of kinds2.length ? kinds2 : [void 0]) {
-      const r = await exportAll(c, { ...base6, ...k ? { kind: k } : {} });
+      const r = await exportAll(c, { ...base7, ...k ? { kind: k } : {} });
       docs2.push(...r.docs);
       skipped.push(...r.skipped);
       files.push(...r.files);
     }
-    const outRel = (0, import_node_path19.relative)(o.root, (0, import_node_path19.resolve)(o.root, ctx.str("out") ?? ".")).split("\\").join("/");
-    const out2 = new DiskFileSource((0, import_node_path19.resolve)(o.root, ctx.str("out") ?? "."));
+    const outRel = (0, import_node_path20.relative)(o.root, (0, import_node_path20.resolve)(o.root, ctx.str("out") ?? ".")).split("\\").join("/");
+    const out2 = new DiskFileSource((0, import_node_path20.resolve)(o.root, ctx.str("out") ?? "."));
     const common2 = {};
     for (const f of ["workspace", "project"]) {
       const count4 = /* @__PURE__ */ new Map();
@@ -102275,7 +102814,7 @@ var pull = {
     await writeAssets(c, out2, files);
     for (const d2 of docs2) {
       const path = d2.path ?? `.maxoperf/${resolveKind(d2.kind)?.plural ?? d2.kind}/${d2.filename ?? `${d2.key}.yml`}`;
-      const repoPath = outRel ? import_node_path19.posix.join(outRel, path) : path;
+      const repoPath = outRel ? import_node_path20.posix.join(outRel, path) : path;
       const extra = [];
       if (d2.key !== deriveKey(repoPath)) extra.push(`key: ${d2.key}`);
       const dev = ["workspace", "project"].filter((f) => d2.placement?.[f] && d2.placement[f] !== common2[f]);
@@ -102294,11 +102833,13 @@ var pull = {
 };
 var exportCmd = {
   name: "export",
-  usage: "maxoperf export <resource-kind|maxoperf://uri> [<name|id>] [--out DIR] [--target N] [--workspace W] [--project P]",
-  options: { ...PLACEMENT_OPTIONS, out: { type: "string" } },
+  usage: "maxoperf export <resource-kind|maxoperf://uri> [<name|id>] [--out DIR] [--target N] [--workspace W] [--project P] [--scope personal]",
+  options: { ...PLACEMENT_OPTIONS, out: { type: "string" }, scope: { type: "string" } },
   async run(ctx) {
     const uri = addressOf(ctx.positionals[0], ctx.positionals[1]);
-    const o = ctx.engine();
+    if (ctx.str("scope") && ctx.str("scope") !== "personal") throw new ConfigError("--scope must be personal");
+    if (ctx.str("scope") && (ctx.str("workspace") || ctx.str("project"))) throw new ConfigError("Personal export cannot be combined with --workspace or --project");
+    const o = ctx.engine({ personalScope: ctx.str("scope") === "personal" });
     const a = await resolveAddress(o, uri);
     if (a.ctx.source && !a.ctx.ledger) throw new ServerTooOld("export");
     const q = new URLSearchParams({ kind: a.kind, id: a.id, ...a.ctx.source ? { source: a.ctx.source } : {} });
@@ -102311,10 +102852,10 @@ var exportCmd = {
     const d2 = r.data;
     const path = `.maxoperf/${resolveKind(d2.kind)?.plural ?? d2.kind}/${d2.filename}`;
     const outDir = ctx.str("out");
-    const repoPath = outDir ? import_node_path19.posix.join((0, import_node_path19.relative)(o.root, (0, import_node_path19.resolve)(o.root, outDir)).split("\\").join("/"), path) : path;
+    const repoPath = outDir ? import_node_path20.posix.join((0, import_node_path20.relative)(o.root, (0, import_node_path20.resolve)(o.root, outDir)).split("\\").join("/"), path) : path;
     const text4 = withModeline(d2.kind, inject(d2.yaml, d2.key !== deriveKey(repoPath) ? [`key: ${d2.key}`] : []));
     if (outDir) {
-      const dest = new DiskFileSource((0, import_node_path19.resolve)(o.root, outDir));
+      const dest = new DiskFileSource((0, import_node_path20.resolve)(o.root, outDir));
       await dest.write(path, text4);
       await writeAssets(a.ctx, dest, d2.files);
       ctx.out(`exported ${uri} -> ${repoPath}
@@ -102415,8 +102956,8 @@ var recordingYaml = {
 };
 
 // ../packages/cli/src/commands/run.ts
-var import_node_fs9 = require("node:fs");
-var import_node_path20 = require("node:path");
+var import_node_fs10 = require("node:fs");
+var import_node_path21 = require("node:path");
 
 // ../packages/cli/src/core/junit.ts
 var FORBIDDEN = /[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
@@ -102468,7 +103009,7 @@ function abortHandling(ctx, abortFile) {
     };
     const onSigterm = () => abort("SIGTERM");
     const checkFile = () => {
-      if (abortFile && (0, import_node_fs9.existsSync)(abortFile)) abort("abort file");
+      if (abortFile && (0, import_node_fs10.existsSync)(abortFile)) abort("abort file");
     };
     proc.on("SIGINT", onSigint);
     proc.on("SIGTERM", onSigterm);
@@ -102537,7 +103078,7 @@ var run = {
     const cwd = ctx.deps.cwd ?? process.cwd();
     const wait = !ctx.flag("no-wait");
     const abortFile = ctx.str("abort-file");
-    const armAbort = ctx.flag("no-cancel-on-abort") ? void 0 : abortHandling(ctx, abortFile && (0, import_node_path20.resolve)(cwd, abortFile));
+    const armAbort = ctx.flag("no-cancel-on-abort") ? void 0 : abortHandling(ctx, abortFile && (0, import_node_path21.resolve)(cwd, abortFile));
     const fetchSummaries = ctx.flag("pr-comment") || ctx.env.MAXOPERF_FETCH_SUMMARIES === "1";
     const rawKey = ctx.values["idempotency-key"];
     const r = await runTests({
@@ -102561,9 +103102,9 @@ var run = {
     const junit = ctx.str("junit");
     if (junit && r.results.length) {
       try {
-        const path = (0, import_node_path20.resolve)(cwd, junit);
-        (0, import_node_fs9.mkdirSync)((0, import_node_path20.dirname)(path), { recursive: true });
-        (0, import_node_fs9.writeFileSync)(path, ctx.scrubbed(renderJunit(r.results, !wait)));
+        const path = (0, import_node_path21.resolve)(cwd, junit);
+        (0, import_node_fs10.mkdirSync)((0, import_node_path21.dirname)(path), { recursive: true });
+        (0, import_node_fs10.writeFileSync)(path, ctx.scrubbed(renderJunit(r.results, !wait)));
       } catch (e) {
         ctx.err(`cannot write --junit ${junit}: ${e.message}
 `);
@@ -102765,7 +103306,7 @@ ${s.snippet}
 `);
   return 0;
 }
-var schema17 = {
+var schema20 = {
   name: "schema",
   needsApi: false,
   usage: "maxoperf schema [<resource-kind>] [--version N] [--json]   |   maxoperf schema sync [--target X]   |   maxoperf schema loadrigo-image --version 1.0.0",
@@ -102872,10 +103413,10 @@ var vercel = {
       const workspaceValue = c.o.workspace ?? c.targetCfg?.workspace ?? c.targets?.defaults.workspace ?? c.o.env.MAXOPERF_WORKSPACE_ID;
       const workspace = await c.scopeR.workspace(workspaceValue, true);
       if (!workspace) throw new ConfigError("A workspace is required");
-      const base6 = `/v1/workspaces/${encodeURIComponent(workspace.id)}/integrations/vercel/projects`;
+      const base7 = `/v1/workspaces/${encodeURIComponent(workspace.id)}/integrations/vercel/projects`;
       let result;
       if (action === "projects") {
-        const data3 = (await c.client.request("GET", `${base6}${cursor ? `?until=${cursor}` : ""}`)).data;
+        const data3 = (await c.client.request("GET", `${base7}${cursor ? `?until=${cursor}` : ""}`)).data;
         if (!data3 || !Array.isArray(data3.projects) || data3.next !== null && (!Number.isSafeInteger(data3.next) || data3.next < 1)) throw new Error("Vercel project list is unavailable");
         const items = data3.projects.map((raw) => {
           if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("Vercel project list is unavailable");
@@ -102886,11 +103427,11 @@ var vercel = {
         result = { items, ...data3.next === null ? {} : { nextCursor: data3.next } };
       } else if (action === "preview") {
         const q = new URLSearchParams({ repository, sha: sha4 });
-        result = (await c.client.request("GET", `${base6}/${encodeURIComponent(projectId)}/preview?${q}`)).data;
+        result = (await c.client.request("GET", `${base7}/${encodeURIComponent(projectId)}/preview?${q}`)).data;
       } else {
         const projectValue = c.o.project ?? c.targetCfg?.project ?? c.targets?.defaults.project ?? c.o.env.MAXOPERF_PROJECT_ID;
         const project = await c.scopeR.project(projectValue, workspace.id);
-        result = (await c.client.request("POST", `${base6}/${encodeURIComponent(projectId)}/preview/run`, { headers: { "Idempotency-Key": key }, body: { repository, sha: sha4, deploymentId, url: reviewedUrl, testId: testId4, projectId: project.id } })).data;
+        result = (await c.client.request("POST", `${base7}/${encodeURIComponent(projectId)}/preview/run`, { headers: { "Idempotency-Key": key }, body: { repository, sha: sha4, deploymentId, url: reviewedUrl, testId: testId4, projectId: project.id } })).data;
       }
       ctx.out(ctx.scrubbed(`${JSON.stringify(result)}
 `));
@@ -102929,8 +103470,8 @@ var externalRun = {
       if (!workspace) throw new ConfigError("A workspace is required");
       const projectValue = c.o.project ?? c.targetCfg?.project ?? c.targets?.defaults.project ?? c.o.env.MAXOPERF_PROJECT_ID;
       const project = await c.scopeR.project(projectValue, workspace.id);
-      const base6 = `/v1/projects/${encodeURIComponent(project.id)}/external-runs`;
-      const { data: data3 } = action === "start" ? await c.client.request("POST", base6, { body: { name: name7 } }) : await c.client.request("POST", `${base6}/${encodeURIComponent(runId)}/finish`, { body: { status } });
+      const base7 = `/v1/projects/${encodeURIComponent(project.id)}/external-runs`;
+      const { data: data3 } = action === "start" ? await c.client.request("POST", base7, { body: { name: name7 } }) : await c.client.request("POST", `${base7}/${encodeURIComponent(runId)}/finish`, { body: { status } });
       ctx.out(`${JSON.stringify(data3)}
 `);
       return 0;
@@ -102943,8 +103484,101 @@ var externalRun = {
   }
 };
 
+// ../packages/cli/src/commands/update-test.ts
+var import_node_fs11 = require("node:fs");
+var import_node_path22 = require("node:path");
+var ALLOWED = /* @__PURE__ */ new Set([
+  "name",
+  "failureCriteria",
+  "failureCriteriaSettings",
+  "vario",
+  "browserSteps",
+  "gitSource",
+  "variablesLifetime",
+  "projectId",
+  "privateDatacenterId",
+  "engineKind",
+  "loadProfile",
+  "locationPlan",
+  "varioIntent",
+  "recordingLayout",
+  "browser",
+  "browsers",
+  "makeJmxControllable",
+  "captureErrorBodies",
+  "k6Version",
+  "authoringMode",
+  "interactiveKind",
+  "httpRequests",
+  "tags",
+  "euxProbeTestId"
+]);
+var updateTest = {
+  name: "update-test",
+  usage: "maxoperf update-test <test-id> --file <changes.json> [--dry-run] [--expected-updated-at <iso>] [--json]",
+  options: {
+    file: { type: "string" },
+    "dry-run": { type: "boolean" },
+    "expected-updated-at": { type: "string" }
+  },
+  async run(ctx) {
+    const testId4 = ctx.positionals[0];
+    const file3 = ctx.str("file");
+    if (ctx.positionals.length !== 1 || !testId4 || !file3)
+      throw new ConfigError("update-test requires one test id and --file <changes.json>");
+    let changes;
+    try {
+      const value3 = JSON.parse(
+        (0, import_node_fs11.readFileSync)((0, import_node_path22.resolve)(ctx.str("root") ?? ctx.deps.cwd ?? process.cwd(), file3), "utf8")
+      );
+      if (!value3 || typeof value3 !== "object" || Array.isArray(value3)) throw new Error("not an object");
+      changes = value3;
+    } catch {
+      throw new ConfigError("--file must be a readable JSON object");
+    }
+    if (!Object.keys(changes).length || Object.keys(changes).some((key) => !ALLOWED.has(key)))
+      throw new ConfigError("Changes must contain supported editable test fields only");
+    let version4 = ctx.str("expected-updated-at");
+    if (version4 && (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(version4) || !Number.isFinite(Date.parse(version4))))
+      throw new ConfigError("--expected-updated-at must be an ISO timestamp");
+    const options2 = ctx.engine();
+    const client = createClient({
+      apiBase: options2.apiBase,
+      apiKey: options2.apiKey,
+      accountId: options2.accountFlag ?? options2.accountId,
+      fetchImpl: options2.fetchImpl,
+      sleep: options2.sleep
+    });
+    const path = `/v1/tests/${encodeURIComponent(testId4)}`;
+    try {
+      if (ctx.flag("dry-run")) {
+        const detail = (await client.request("GET", path)).data;
+        if (detail?.supportsUpdateTestDryRun !== true || typeof detail.updatedAt !== "string" || !Number.isFinite(Date.parse(detail.updatedAt)))
+          throw new ConfigError("This API must be upgraded before previewing test changes.");
+        version4 ??= detail.updatedAt;
+      }
+      const response = await client.request("PATCH", `${path}${ctx.flag("dry-run") ? "?dry_run=1" : ""}`, {
+        body: {
+          ...changes,
+          ...version4 ? { expected_updated_at: version4 } : {},
+          ...ctx.flag("dry-run") ? { preview_only: true } : {}
+        },
+        ...version4 ? { headers: { "If-Match": version4 } } : {}
+      });
+      if (ctx.flag("dry-run") && (!response.data || typeof response.data !== "object" || response.data.applied !== false))
+        throw new ConfigError("The API did not return a valid test preview.");
+      ctx.out(ctx.scrubbed(`${JSON.stringify(response.data, null, ctx.flag("json") ? void 0 : 2)}
+`));
+      return 0;
+    } catch (error40) {
+      if (error40 instanceof ApiError && error40.isConfigError) return ctx.fail(2, error40.message);
+      throw error40;
+    }
+  }
+};
+
 // ../packages/cli/src/commands/registry.ts
-var COMMANDS2 = [loadrigo, vercel, externalRun, apply, plan, validate, schema17, init, pull, exportCmd, describe, run, ci, compareRun, recordingYaml, exportMiniPerf, importMiniPerf, miniPerf, inspectDependencies, runEvidence, get5, del, library, connectSession, api, upload, download, whoami, docs, skill, ...ACTION_COMMANDS];
+var COMMANDS2 = [loadrigo, vercel, externalRun, apply, plan, validate, schema20, init, pull, exportCmd, describe, run, ci, compareRun, updateTest, testFlakiness, recordingYaml, exportMiniPerf, importMiniPerf, miniPerf, inspectDependencies, runEvidence, get5, del, library, connectSession, api, upload, download, whoami, docs, skill, ...ACTION_COMMANDS];
 var findCommand = (name7, commands = COMMANDS2) => commands.find((c) => c.name === name7 || c.aliases?.includes(name7));
 
 // ../packages/cli/src/cli.ts
@@ -103075,7 +103709,7 @@ async function postPrComment(token, body9) {
     core2.info("pr-comment skipped: not a pull_request event");
     return;
   }
-  const prNumber = JSON.parse((0, import_node_fs10.readFileSync)(env.GITHUB_EVENT_PATH ?? "", "utf8")).pull_request?.number;
+  const prNumber = JSON.parse((0, import_node_fs12.readFileSync)(env.GITHUB_EVENT_PATH ?? "", "utf8")).pull_request?.number;
   if (!prNumber || !env.GITHUB_REPOSITORY) {
     core2.info("pr-comment skipped: no pull request number in the event payload");
     return;

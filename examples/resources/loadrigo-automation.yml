@@ -1,0 +1,8 @@
+version: 1
+kind: loadrigo-automation
+name: Daily results summary
+prompt: Summarize recent failed test runs.
+schedule: '0 9 * * *'
+timezone: UTC
+permissionMode: read-only
+enabled: true
