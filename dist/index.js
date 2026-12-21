@@ -57950,6 +57950,9 @@ function validateAiSource(raw, field2) {
   };
 }
 
+// ../packages/test-config/src/types.ts
+var FAILURE_CRITERION_CONDITIONS = [">", "<", ">=", "<=", "=", "==", "!="];
+
 // ../packages/test-config/src/subject-catalog.ts
 var FAILURE_CRITERION_SUBJECT_CATALOG = [
   // ---- Latency / timing ----
@@ -86078,7 +86081,8 @@ var ENGINE_KINDS = [
 ];
 var CLOUD_PROVIDERS = ["aws", "gcp", "azure"];
 var REGIONS = ["us-east-1", "us-west-2", "eu-west-1", "eu-central-1", "ap-southeast-1", "us-central1", "europe-west1", "eastus", "westeurope"];
-var CONDITIONS = [">", "<", ">=", "<=", "=", "=="];
+var CONDITIONS = [">", "<", ">=", "<=", "=", "==", "!="];
+var HIT_COUNT_UNITS = [null, "", "count"];
 var CRITERION_DEFAULTS = () => ({
   enabled: true,
   label: "ANY",
@@ -86097,13 +86101,13 @@ var criterion = external_exports.strictObject(
     enabled: unk2("Whether the criterion is evaluated. Default true."),
     subject: d(reqStr2("is required (string)"), "Metric the criterion watches, e.g. p95, avg-rt, error-rate, fail, throughput, or any k6 metric as k6:<metric>[{key:value,...}]:<agg> (agg: count, sum, per_second, rate, value, min, max, avg, med, p<N>), e.g. k6:checks:rate."),
     label: unk2("Transaction label the criterion applies to. Default 'ANY'."),
-    condition: d(external_exports.enum(CONDITIONS, { error: "must be one of > < >= <= = ==" }), "Comparison against the threshold."),
+    condition: d(external_exports.enum(CONDITIONS, { error: "must be one of " + CONDITIONS.join(" ") }), "Comparison against the threshold."),
     threshold: d(external_exports.number({ error: "is required (number)" }).refine(Number.isFinite, { error: "is required (number)" }), "Threshold value, in `unit`."),
     unit: d(external_exports.union([external_exports.enum(["ms", "s", "%"]), external_exports.unknown()]).optional(), "Unit of the threshold (ms, s or %)."),
     logic: unk2("How consecutive breaches combine."),
     windowSeconds: unk2("Sliding window length in seconds."),
     endOnly: unk2(
-      "Judge once, over the whole run, when it ends (window ignored, no early stop, evaluated on combined results). Omitted on a new criterion: true for < / <= on a growing count with no window.",
+      "Judge once, over the whole run, when it ends (window ignored, no early stop, evaluated on combined results). Defaults to true for <, <= or != on a growing count with no window.",
       since(4)
     ),
     action: unk2("What a breach does: 'continue' (mark failed) or 'stop' (abort the run). Default 'continue'."),
@@ -86121,7 +86125,13 @@ var criterion = external_exports.strictObject(
     sourceText: unk2("Original text the criterion was parsed from.")
   },
   { error: "must be a mapping" }
-);
+).refine(
+  (row2) => row2.subject.trim() !== "hits" || row2.condition !== "!=" || row2.unit === void 0 || HIT_COUNT_UNITS.includes(row2.unit),
+  { path: ["unit"], error: "must be omitted or a count for hits !=" }
+).meta({
+  if: { properties: { subject: { pattern: /^\s*hits\s*$/.source }, condition: { const: "!=" } } },
+  then: { properties: { unit: { enum: HIT_COUNT_UNITS } } }
+});
 var row = (description5, extra = {}) => ({ description: description5, markdownDescription: description5, ...extra });
 var TEST_KINDS = ["performance", "functional-api", "browser"];
 var BROWSERS = ["chrome", "edge", "firefox"];
@@ -86693,7 +86703,7 @@ var v113 = {
 var v1_default13 = v113;
 
 // ../packages/resource-schemas/src/kinds/test/index.ts
-var entry13 = { ...defineKind("test", { 1: v1_default13 }), schemaVersion: "1.12.0" };
+var entry13 = { ...defineKind("test", { 1: v1_default13 }), schemaVersion: "1.15.0" };
 
 // ../packages/resource-schemas/src/kinds/virtual-service/v1.ts
 var NO_MATCH_POLICIES = ["passthrough", "respond", "reject", "notFound"];
@@ -87965,8 +87975,13 @@ function storedIds(rows2, stored) {
   return rows2.map((r, i) => {
     if (!isObj4(r)) return r;
     const { id: _drop, ...rest } = r;
-    const id2 = isObj4(old[i]) ? old[i]["id"] : void 0;
-    return typeof id2 === "string" ? { id: id2, ...rest } : rest;
+    const previous = old[i];
+    if (!isObj4(previous)) return rest;
+    const sameRule = previous.subject === r.subject && previous.condition === r.condition;
+    if (sameRule && previous.endOnly === true && (r.endOnly === void 0 || r.endOnly === true) && r.evaluator === "both") {
+      rest.evaluator = "global-backend";
+    }
+    return typeof previous.id === "string" ? { id: previous.id, ...rest } : rest;
   });
 }
 function upperSnake(s, max = 40) {
@@ -97786,7 +97801,7 @@ async function readRules(root, file3) {
     const { id: id2, apmIntegrationId, apmSignalId, condition, threshold, unit } = input;
     if (id2 !== void 0 && (typeof id2 !== "string" || !criterionId.test(id2)))
       throw new ConfigError(at3 + ".id must be a saved criterion ID.");
-    if (typeof condition !== "string" || ![">", ">=", "<", "<=", "=", "=="].includes(condition) || typeof threshold !== "number" || !Number.isFinite(threshold) || unit !== null && typeof unit !== "string")
+    if (typeof condition !== "string" || !FAILURE_CRITERION_CONDITIONS.some((op) => op === condition) || typeof threshold !== "number" || !Number.isFinite(threshold) || unit !== null && typeof unit !== "string")
       throw new ConfigError(
         at3 + " requires a comparison, finite threshold and explicit unit (null for counts)."
       );
