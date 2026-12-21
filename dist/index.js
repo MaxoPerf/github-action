@@ -6397,18 +6397,18 @@ var require_constants3 = __commonJS({
       TYPE2[TYPE2["REQUEST"] = 1] = "REQUEST";
       TYPE2[TYPE2["RESPONSE"] = 2] = "RESPONSE";
     })(TYPE = exports2.TYPE || (exports2.TYPE = {}));
-    var FLAGS;
-    (function(FLAGS2) {
-      FLAGS2[FLAGS2["CONNECTION_KEEP_ALIVE"] = 1] = "CONNECTION_KEEP_ALIVE";
-      FLAGS2[FLAGS2["CONNECTION_CLOSE"] = 2] = "CONNECTION_CLOSE";
-      FLAGS2[FLAGS2["CONNECTION_UPGRADE"] = 4] = "CONNECTION_UPGRADE";
-      FLAGS2[FLAGS2["CHUNKED"] = 8] = "CHUNKED";
-      FLAGS2[FLAGS2["UPGRADE"] = 16] = "UPGRADE";
-      FLAGS2[FLAGS2["CONTENT_LENGTH"] = 32] = "CONTENT_LENGTH";
-      FLAGS2[FLAGS2["SKIPBODY"] = 64] = "SKIPBODY";
-      FLAGS2[FLAGS2["TRAILING"] = 128] = "TRAILING";
-      FLAGS2[FLAGS2["TRANSFER_ENCODING"] = 512] = "TRANSFER_ENCODING";
-    })(FLAGS = exports2.FLAGS || (exports2.FLAGS = {}));
+    var FLAGS2;
+    (function(FLAGS3) {
+      FLAGS3[FLAGS3["CONNECTION_KEEP_ALIVE"] = 1] = "CONNECTION_KEEP_ALIVE";
+      FLAGS3[FLAGS3["CONNECTION_CLOSE"] = 2] = "CONNECTION_CLOSE";
+      FLAGS3[FLAGS3["CONNECTION_UPGRADE"] = 4] = "CONNECTION_UPGRADE";
+      FLAGS3[FLAGS3["CHUNKED"] = 8] = "CHUNKED";
+      FLAGS3[FLAGS3["UPGRADE"] = 16] = "UPGRADE";
+      FLAGS3[FLAGS3["CONTENT_LENGTH"] = 32] = "CONTENT_LENGTH";
+      FLAGS3[FLAGS3["SKIPBODY"] = 64] = "SKIPBODY";
+      FLAGS3[FLAGS3["TRAILING"] = 128] = "TRAILING";
+      FLAGS3[FLAGS3["TRANSFER_ENCODING"] = 512] = "TRANSFER_ENCODING";
+    })(FLAGS2 = exports2.FLAGS || (exports2.FLAGS = {}));
     var LENIENT_FLAGS;
     (function(LENIENT_FLAGS2) {
       LENIENT_FLAGS2[LENIENT_FLAGS2["HEADERS"] = 1] = "HEADERS";
@@ -57203,7 +57203,7 @@ __export(index_exports, {
   run: () => run2
 });
 module.exports = __toCommonJS(index_exports);
-var import_node_fs12 = require("node:fs");
+var import_node_fs13 = require("node:fs");
 var core2 = __toESM(require_core());
 
 // ../packages/cli/src/core/ci-context.ts
@@ -93299,6 +93299,9 @@ async function manage(ctx) {
   }
 }
 
+// ../packages/cli/src/commands/miniperf-review.ts
+var import_node_fs5 = require("node:fs");
+
 // ../packages/cli/src/core/engine/render.ts
 var OUTPUT_SCHEMA_VERSION = "1.2";
 var val = (v) => v === void 0 ? "(unset)" : JSON.stringify(v);
@@ -97668,6 +97671,87 @@ function miniPerfCompositeReviewSummary(review) {
     })
   });
 }
+var blocker = external_exports2.object({
+  code: external_exports2.string().max(64),
+  message: external_exports2.string().max(1e3),
+  memberId: external_exports2.string().max(64).optional(),
+  role: external_exports2.enum(["load", "probe"]).optional()
+}).strict();
+var launchSelection = {
+  proof: revision2,
+  criteria: external_exports2.array(external_exports2.record(external_exports2.unknown())).max(200),
+  scheduledSeconds: external_exports2.number().int().min(0),
+  upperBound: external_exports2.boolean()
+};
+var totals = external_exports2.object({
+  runs: external_exports2.number().int().min(1).max(20),
+  peakUsers: external_exports2.number().int().min(1),
+  peakWorkers: external_exports2.number().int().min(1),
+  scheduledSeconds: external_exports2.number().int().min(0),
+  maximumSeconds: external_exports2.number().int().min(0),
+  estimatedVuHours: external_exports2.number().min(0),
+  maximumVuHours: external_exports2.number().min(0),
+  upperBound: external_exports2.boolean()
+}).strict();
+var launchEnvelope = { digest: revision2, blockers: external_exports2.array(blocker).max(100), totals };
+var miniPerfCompositeLaunchReview = external_exports2.discriminatedUnion("kind", [
+  external_exports2.object({
+    kind: external_exports2.literal("vario"),
+    ...launchEnvelope,
+    selections: external_exports2.array(member3.extend(launchSelection)).nonempty().max(20)
+  }).strict(),
+  external_exports2.object({
+    kind: external_exports2.literal("eux"),
+    ...launchEnvelope,
+    selections: external_exports2.array(role.extend(launchSelection)).nonempty().max(2)
+  }).strict()
+]).refine(
+  (review) => review.totals.runs === review.selections.length && unique(review.selections.map((item2) => item2.proof)) && review.selections.every(
+    (item2) => item2.users <= review.totals.peakUsers && item2.scheduledSeconds <= review.totals.maximumSeconds
+  )
+);
+function parseMiniPerfCompositeLaunchReview(value3, projectId2, testId5) {
+  const result = miniPerfCompositeLaunchReview.safeParse(value3);
+  if (!result.success) throw new Error("Invalid MiniPerf composite launch review.");
+  const first = result.data.selections[0];
+  if (first.masterProjectId !== projectId2 || first.masterTestId !== testId5)
+    throw new Error("MiniPerf composite launch review does not match the request.");
+  return result.data;
+}
+function miniPerfCompositeLaunchBody(review, testId5, authorized) {
+  if (review.blockers.length) throw new Error("MiniPerf composite launch is blocked.");
+  return {
+    testId: testId5,
+    digest: review.digest,
+    occurrences: review.selections.map((s) => ({
+      ..."memberId" in s ? { memberId: s.memberId } : { role: s.role },
+      proof: s.proof
+    })),
+    ...authorized && { authorized: true }
+  };
+}
+var count_ = (n, unit) => n + " " + unit + (n === 1 ? "" : "s");
+function miniPerfCompositeLaunchLines(review) {
+  const t = review.totals;
+  const bound2 = t.upperBound ? " (upper bound: iteration-bound members priced at their maximum runtime)" : "";
+  return [
+    "Start totals \xB7 " + count_(t.runs, "run") + " \xB7 " + t.peakUsers + " peak users \xB7 " + t.peakWorkers + " peak workers",
+    "Time \xB7 " + t.scheduledSeconds + "s scheduled \xB7 " + t.maximumSeconds + "s maximum",
+    "Cost \xB7 " + t.estimatedVuHours.toFixed(4) + " VU-hours estimated \xB7 " + t.maximumVuHours.toFixed(4) + " VU-hours maximum" + bound2,
+    ...review.blockers.map(
+      (b) => "Blocked \xB7 " + b.code + ("memberId" in b && b.memberId ? " \xB7 " + b.memberId : b.role ? " \xB7 " + b.role : "") + " \xB7 " + b.message
+    )
+  ];
+}
+function miniPerfCompositeLaunchSummary(review) {
+  return {
+    ...review,
+    selections: review.selections.map(({ proof, ...saved }) => {
+      void proof;
+      return saved;
+    })
+  };
+}
 
 // ../packages/cli/src/commands/miniperf-review.ts
 function reviewSummary(data3, testId5) {
@@ -97768,11 +97852,134 @@ async function compositeReview(ctx, projectId2, testId5, client) {
             ].join(" \xB7 "),
             ...placementLines(s.placement)
           ]),
-          "Saved settings only. Overrides and costs are excluded. Launch remains blocked."
+          "Saved settings only. Overrides and costs are excluded. Use composite-launch-review to see the start totals."
         ].join("\n") + "\n"
       )
     )
   );
+  return 0;
+}
+var FLAGS = ["account", "project", "test", "output", "review", "digest", "key", "authorize-start", "status"];
+function checkFlags(ctx, allowed, what) {
+  for (const flag2 of Object.keys(ctx.values))
+    if (!Object.hasOwn(BASE_OPTIONS, flag2) && !allowed.includes(flag2))
+      throw new ConfigError("Omit --" + flag2 + " to " + what + ".");
+  if (ctx.values.account !== void 0 && !ctx.str("account"))
+    throw new ConfigError("Supply the account ID with --account.");
+}
+async function compositeLaunchReview(ctx, projectId2, testId5, client) {
+  checkFlags(ctx, ["account", "project", "test", "output"], "review the start of a composite");
+  const output = ctx.str("output");
+  if (ctx.values.output !== void 0 && !output) throw new ConfigError("Supply a file path with --output.");
+  let review;
+  try {
+    const reply = await client.request(
+      "GET",
+      "/v1/projects/" + projectId2 + "/miniperf/tests/" + testId5 + "/composite-launch-review",
+      { signal: AbortSignal.timeout(9e4) }
+    );
+    if (reply.status !== 200) throw Error();
+    review = parseMiniPerfCompositeLaunchReview(reply.data, projectId2, testId5);
+  } catch (error40) {
+    const http2 = error40 instanceof ApiError && error40.status ? " (HTTP " + error40.status + ")" : "";
+    return ctx.fail(3, "Could not verify the composite start review" + http2 + ". Check access, project and test.");
+  }
+  const summary2 = miniPerfCompositeLaunchSummary(review);
+  const blocked = review.blockers.length > 0;
+  if (output && !blocked) (0, import_node_fs5.writeFileSync)(output, JSON.stringify(review, null, 2) + "\n", { mode: 384 });
+  ctx.out(
+    ctx.scrubbed(
+      emit(
+        ctx.flag("json") ? "json" : "table",
+        summary2,
+        () => [
+          (review.kind === "vario" ? "VarioTest" : "EUX") + " \xB7 " + testId5 + " \xB7 Start review",
+          "Review digest \xB7 " + review.digest,
+          ...summary2.selections.flatMap((s) => [
+            [
+              "memberId" in s ? s.memberId : s.role,
+              s.sourceTestId,
+              amount(s.users, "user"),
+              s.scheduledSeconds + "s scheduled" + (s.upperBound ? " (upper bound)" : ""),
+              amount(s.criteria.length, "failure criterion").replace("criterions", "criteria")
+            ].join(" \xB7 "),
+            ...placementLines(s.placement)
+          ]),
+          ...miniPerfCompositeLaunchLines(review),
+          blocked ? "Resolve the blockers and review again. Nothing was saved or started." : "Review only. Nothing started." + (output ? " Saved to " + output + ". To start this billable run, confirm with: `maxoperf miniperf composite-run --project " + projectId2 + " --test " + testId5 + " --review " + output + " --digest " + review.digest + " --key KEY --authorize-start`" : " Add --output FILE to keep the proofs needed to start.")
+        ].join("\n") + "\n"
+      )
+    )
+  );
+  return blocked ? 1 : 0;
+}
+async function compositeRun(ctx, projectId2, testId5, client) {
+  checkFlags(ctx, FLAGS.filter((f) => f !== "output"), "start a composite");
+  const file3 = ctx.str("review");
+  const confirmed = ctx.str("digest");
+  const key = ctx.str("key");
+  const statusOnly = ctx.flag("status");
+  if (!file3) throw new ConfigError("Supply the saved review file with --review.");
+  if (!confirmed || !/^[a-f0-9]{64}$/.test(confirmed))
+    throw new ConfigError("Confirm the review digest you checked with --digest.");
+  if (!key || !/^[A-Za-z0-9_-]{8,128}$/.test(key))
+    throw new ConfigError("Use 8\u2013128 letters, digits, underscores or dashes for --key.");
+  if (statusOnly && ctx.flag("authorize-start"))
+    throw new ConfigError("Omit --authorize-start when reading a receipt.");
+  let review;
+  try {
+    review = parseMiniPerfCompositeLaunchReview(JSON.parse((0, import_node_fs5.readFileSync)(file3, "utf8")), projectId2, testId5);
+  } catch {
+    throw new ConfigError("Could not read a valid review for this test from " + file3 + ". Run composite-launch-review --output again.");
+  }
+  if (review.digest !== confirmed)
+    throw new ConfigError("Confirmation cancelled: the digest differs from the saved review. Review again and confirm the new digest.");
+  let body9;
+  try {
+    body9 = miniPerfCompositeLaunchBody(review, testId5, ctx.flag("authorize-start") && !statusOnly);
+  } catch {
+    throw new ConfigError("The saved review has blockers. Resolve them and review again.");
+  }
+  const lines2 = miniPerfCompositeLaunchLines(review);
+  if (!statusOnly && !ctx.flag("authorize-start")) {
+    ctx.out([...lines2, "This starts billable work: one run per member under one parent. Repeat with --authorize-start to start."].join("\n") + "\n");
+    return 0;
+  }
+  const path = "/v1/projects/" + projectId2 + "/miniperf/" + (statusOnly ? "composite-receipts" : "composite-runs");
+  const retry = "Check with the same command plus --status and the same --key before retrying.";
+  let data3;
+  try {
+    const reply = await client.request("POST", path, {
+      body: body9,
+      headers: { "Idempotency-Key": key },
+      signal: AbortSignal.timeout(175e3)
+    });
+    if (reply.status !== 200 && reply.status !== 201) throw Error();
+    data3 = reply.data;
+  } catch (error40) {
+    if (error40 instanceof ApiError && error40.status === 409) {
+      const detail = error40.body;
+      if (detail?.code === "miniperf_composite_blocked" && Array.isArray(detail.blockers))
+        return ctx.fail(
+          3,
+          "Start blocked: " + detail.blockers.map((b) => String(b?.code) + " " + String(b?.message)).join("; ")
+        );
+      return ctx.fail(3, "Confirmation cancelled: the review changed or this key was used for another request. Review again with composite-launch-review.");
+    }
+    if (error40 instanceof ApiError && (error40.status === 401 || error40.status === 403))
+      return ctx.fail(3, "Access denied (HTTP " + error40.status + "). Check the API key, account and project permissions.");
+    const http2 = error40 instanceof ApiError && error40.status ? " (HTTP " + error40.status + ")" : "";
+    return ctx.fail(3, "Could not confirm the start" + http2 + ". " + retry);
+  }
+  const receipt2 = data3;
+  if (statusOnly && receipt2?.found === false) {
+    ctx.out("No launch recorded for this key and review.\n");
+    return 0;
+  }
+  if (typeof receipt2?.runId !== "string" || !/^run-[a-f0-9]{10}$/.test(receipt2.runId) || typeof receipt2.status !== "string")
+    return ctx.fail(3, "Unrecognized start receipt. " + retry);
+  const result = { runId: receipt2.runId, status: receipt2.status };
+  ctx.out(ctx.scrubbed(emit(ctx.flag("json") ? "json" : "table", result, () => "Run " + result.runId + " \xB7 " + result.status + "\n")));
   return 0;
 }
 
@@ -100064,7 +100271,7 @@ async function localResults(ctx, projectId2, client, action) {
 }
 
 // ../packages/cli/src/commands/miniperf-compare.ts
-var import_node_fs5 = require("node:fs");
+var import_node_fs6 = require("node:fs");
 
 // ../packages/resource-schemas/src/miniperf-plan-compare.ts
 function splitUrl(raw) {
@@ -100192,7 +100399,7 @@ function invalid10(value3) {
 function load3(path) {
   let raw;
   try {
-    raw = (0, import_node_fs5.readFileSync)(path, "utf8");
+    raw = (0, import_node_fs6.readFileSync)(path, "utf8");
   } catch {
     throw new ConfigError("Cannot read " + path + ".");
   }
@@ -100302,7 +100509,7 @@ async function runSwitch(ctx, projectId2, action, client) {
 
 // ../packages/cli/src/commands/miniperf.ts
 var inputs = "--project ID --name SOURCE --revision SHA256 --test ID --output NAME --max-calls N --key REQUEST_ID";
-var usage = "maxoperf miniperf sources --project ID [--account A] [--json]  List uploaded and restored revisions, newest first.\n  maxoperf miniperf results --project ID [--json]  List imported local results, newest first.\n  maxoperf miniperf import-results --project ID --name NAME --report FILE [--revision SHA256] [--json]  Import the portable report JSON from miniperf.\n  maxoperf miniperf export-results --project ID --name NAME --digest SHA256 --report NEWFILE [--revision SHA256] [--json]  Save a stored report for miniperf import --format miniperf-report.\n  maxoperf miniperf monitor --project ID --test ID -f checks.yml [--apply --revision HEX] [--json]  Preview or save criteria for attached APM queries.\n  maxoperf miniperf stage-batch --project ID [--apply --revision SHA256] [--json]  Store separate MiniPerf sources without launching tests.\n  maxoperf miniperf export-batch --project ID [--output DIRECTORY --revision SHA256] [--json]  Preview or resume local copies of saved versions.\n    Both batches copy validated k6 and JMeter uploads without executing code. Other uploads stay quarantined.\n    JMeter accepts one .jmx up to 1 MiB with one classic thread group, HTTP requests and either a duration or fixed iterations. Review the generated YAML. Only private authoring.json retains the JMX.\n    For JMeter, rampUp precedes holdFor. With iterations, use zero ramp.\n    Use GET, HEAD, DELETE or OPTIONS without bodies and POST, PUT or PATCH with raw JSON. Keep public headers scoped to one sampler.\n    Attach matching CSV files beside the JMX. Keep CSV references in paths, query values or JSON strings. Each worker reads its own copy.\n    Use one .js and optional adjacent CSVs. Only a default function export and supported static k6 imports qualify.\n    Match agentCount to the sum of runnerCount across locations. Allow at least one VU per worker and respect the per-worker cap.\n    No custom settings, bindings, EUX probes or failure criteria. YAML keeps total VUs. Local k6 uses one process.\n    For multiple locations, review workerGroups and workerUsers. Staging requires supported AWS regions. Export writes private regions.json for separate registration.\n    Review workerCount, warning and private authoring.json. Private network placement cannot transfer.\n    For k6, choose duration or shared iterations (VUs \xD7 iterations). Migrated scripts start at full concurrency.\n    Check the warning field for ramps MiniPerf ignored. CSV data and k6 IDs are local to each process.\n    For a new timed k6 script use loadSource: yaml and whole seconds. holdFor: 4s includes rampUp: 1s. Omit iterations.\n    For Locust or Gatling, author HTTP requests directly in MiniPerf YAML. Batch migration cannot convert their scripts.\n    Use executor: locust without loadSource or executor: gatling with loadSource: yaml. Set concurrency and omit iterations for timed runs.\n    As with JMeter, rampUp: 1s followed by holdFor: 4s takes 5s. To read a CSV, set dataSources: [books.csv] on the scenario and use ?q=${csv.title} in the URL.\n    Staging lists filenames. Review private scripts and data before miniperf -n miniperf.yaml.\n    Independent HTTP ramps require MiniPerf project schema 1.16+ with rampWorkers. For managed replay, use the saved worker count.\n    Both batches can copy VarioTests with saved interactive HTTP members in this project.\n    Only must-pass members sharing one location plan qualify. Failure criteria and EUX are unsupported.\n    Each inclusion keeps its effective load. An unsupported member quarantines the group.\n    Neither command runs tests, deploys placement or imports changes back into VarioTest.\n  maxoperf miniperf inventory --project ID [--after TEST_ID] [--account A] [--json]  Inspect one page of migration routes and dependencies.\n  maxoperf miniperf compare -f legacy.json -f native.json [--json]  Compare two normalized plans offline. Exit 1 when they differ. Starts nothing.\n  maxoperf miniperf engine --project ID --test ID [--account A] [--json]  Read which engine a saved test uses, with its audit trail.\n  maxoperf miniperf switch --project ID --test ID --native-test ID --reader-version N [--reason TEXT] [--account A] [--json]  Move a saved test to its registered native twin.\n  maxoperf miniperf rollback --project ID --test ID [--reason TEXT] [--account A] [--json]  Return a switched test to the legacy engine. Both are idempotent and audited.\n  maxoperf miniperf review --project ID --test ID [--account A] [--json]  Inspect placement, load and binding names without launching the test.\n  maxoperf miniperf composite-review --project ID --test ID [--digest SHA256] [--account A] [--json]  Inspect registered MiniPerf sources in EUX or VarioTest. Supply a previous digest to check for changes. Launch remains blocked.\n  maxoperf miniperf compile " + inputs + " [--scenario NAME] [--step ID | --until ID | --changed] [--apply --authorize-generation] [--account A] [--json]\n  maxoperf miniperf compile-status " + inputs + " [--scenario NAME] [--step ID | --until ID | --changed] [--account A] [--json]\n  Preview offline. Applying may make up to N AI calls (0\u2013100) and saves a separate frozen copy without starting a test.";
+var usage = "maxoperf miniperf sources --project ID [--account A] [--json]  List uploaded and restored revisions, newest first.\n  maxoperf miniperf results --project ID [--json]  List imported local results, newest first.\n  maxoperf miniperf import-results --project ID --name NAME --report FILE [--revision SHA256] [--json]  Import the portable report JSON from miniperf.\n  maxoperf miniperf export-results --project ID --name NAME --digest SHA256 --report NEWFILE [--revision SHA256] [--json]  Save a stored report for miniperf import --format miniperf-report.\n  maxoperf miniperf monitor --project ID --test ID -f checks.yml [--apply --revision HEX] [--json]  Preview or save criteria for attached APM queries.\n  maxoperf miniperf stage-batch --project ID [--apply --revision SHA256] [--json]  Store separate MiniPerf sources without launching tests.\n  maxoperf miniperf export-batch --project ID [--output DIRECTORY --revision SHA256] [--json]  Preview or resume local copies of saved versions.\n    Both batches copy validated k6 and JMeter uploads without executing code. Other uploads stay quarantined.\n    JMeter accepts one .jmx up to 1 MiB with one classic thread group, HTTP requests and either a duration or fixed iterations. Review the generated YAML. Only private authoring.json retains the JMX.\n    For JMeter, rampUp precedes holdFor. With iterations, use zero ramp.\n    Use GET, HEAD, DELETE or OPTIONS without bodies and POST, PUT or PATCH with raw JSON. Keep public headers scoped to one sampler.\n    Attach matching CSV files beside the JMX. Keep CSV references in paths, query values or JSON strings. Each worker reads its own copy.\n    Use one .js and optional adjacent CSVs. Only a default function export and supported static k6 imports qualify.\n    Match agentCount to the sum of runnerCount across locations. Allow at least one VU per worker and respect the per-worker cap.\n    No custom settings, bindings, EUX probes or failure criteria. YAML keeps total VUs. Local k6 uses one process.\n    For multiple locations, review workerGroups and workerUsers. Staging requires supported AWS regions. Export writes private regions.json for separate registration.\n    Review workerCount, warning and private authoring.json. Private network placement cannot transfer.\n    For k6, choose duration or shared iterations (VUs \xD7 iterations). Migrated scripts start at full concurrency.\n    Check the warning field for ramps MiniPerf ignored. CSV data and k6 IDs are local to each process.\n    For a new timed k6 script use loadSource: yaml and whole seconds. holdFor: 4s includes rampUp: 1s. Omit iterations.\n    For Locust or Gatling, author HTTP requests directly in MiniPerf YAML. Batch migration cannot convert their scripts.\n    Use executor: locust without loadSource or executor: gatling with loadSource: yaml. Set concurrency and omit iterations for timed runs.\n    As with JMeter, rampUp: 1s followed by holdFor: 4s takes 5s. To read a CSV, set dataSources: [books.csv] on the scenario and use ?q=${csv.title} in the URL.\n    Staging lists filenames. Review private scripts and data before miniperf -n miniperf.yaml.\n    Independent HTTP ramps require MiniPerf project schema 1.16+ with rampWorkers. For managed replay, use the saved worker count.\n    Both batches can copy VarioTests with saved interactive HTTP members in this project.\n    Only must-pass members sharing one location plan qualify. Failure criteria and EUX are unsupported.\n    Each inclusion keeps its effective load. An unsupported member quarantines the group.\n    Neither command runs tests, deploys placement or imports changes back into VarioTest.\n  maxoperf miniperf inventory --project ID [--after TEST_ID] [--account A] [--json]  Inspect one page of migration routes and dependencies.\n  maxoperf miniperf compare -f legacy.json -f native.json [--json]  Compare two normalized plans offline. Exit 1 when they differ. Starts nothing.\n  maxoperf miniperf engine --project ID --test ID [--account A] [--json]  Read which engine a saved test uses, with its audit trail.\n  maxoperf miniperf switch --project ID --test ID --native-test ID --reader-version N [--reason TEXT] [--account A] [--json]  Move a saved test to its registered native twin.\n  maxoperf miniperf rollback --project ID --test ID [--reason TEXT] [--account A] [--json]  Return a switched test to the legacy engine. Both are idempotent and audited.\n  maxoperf miniperf review --project ID --test ID [--account A] [--json]  Inspect placement, load and binding names without launching the test.\n  maxoperf miniperf composite-review --project ID --test ID [--digest SHA256] [--account A] [--json]  Inspect registered MiniPerf sources in EUX or VarioTest. Supply a previous digest to check for changes. Read only.\n  maxoperf miniperf composite-launch-review --project ID --test ID [--output review.json] [--account A] [--json]  Review the billable start of a registered EUX or VarioTest: schedule, criteria, runs, peak users and workers, seconds and VU-hours, blockers. Starts nothing.\n  maxoperf miniperf composite-run --project ID --test ID --review review.json --digest SHA256 --key KEY [--authorize-start | --status] [--account A] [--json]  Start the reviewed composite after you confirm its digest. Billable. Without --authorize-start it only previews; --status reads the receipt. A changed digest cancels the confirmation.\n  maxoperf miniperf compile " + inputs + " [--scenario NAME] [--step ID | --until ID | --changed] [--apply --authorize-generation] [--account A] [--json]\n  maxoperf miniperf compile-status " + inputs + " [--scenario NAME] [--step ID | --until ID | --changed] [--account A] [--json]\n  Preview offline. Applying may make up to N AI calls (0\u2013100) and saves a separate frozen copy without starting a test.";
 var checkStatus = "Use maxoperf miniperf compile-status with the same inputs and key, omitting --apply and --authorize-generation.";
 var fileName = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/;
 var sha3 = /^[a-f0-9]{64}$/;
@@ -100438,6 +100645,9 @@ var miniPerf = {
     key: { type: "string" },
     report: { type: "string" },
     digest: { type: "string" },
+    review: { type: "string" },
+    "authorize-start": { type: "boolean" },
+    status: { type: "boolean" },
     scenario: { type: "string" },
     step: { type: "string" },
     until: { type: "string" },
@@ -100448,7 +100658,7 @@ var miniPerf = {
   async run(ctx) {
     const [action] = ctx.positionals;
     const statusOnly = action === "compile-status";
-    if (ctx.positionals.length !== 1 || !statusOnly && action !== "monitor" && action !== "compile" && action !== "sources" && action !== "review" && action !== "composite-review" && action !== "stage-batch" && action !== "export-batch" && action !== "results" && action !== "import-results" && action !== "export-results" && action !== "inventory" && action !== "compare" && action !== "engine" && action !== "switch" && action !== "rollback")
+    if (ctx.positionals.length !== 1 || !statusOnly && action !== "monitor" && action !== "compile" && action !== "sources" && action !== "review" && action !== "composite-review" && action !== "composite-launch-review" && action !== "composite-run" && action !== "stage-batch" && action !== "export-batch" && action !== "results" && action !== "import-results" && action !== "export-results" && action !== "inventory" && action !== "compare" && action !== "engine" && action !== "switch" && action !== "rollback")
       throw new ConfigError(usage);
     if (action === "compare") return runCompare(ctx);
     const projectId2 = ctx.str("project");
@@ -100470,6 +100680,9 @@ var miniPerf = {
     const testId5 = ctx.str("test");
     if (!testId5 || !/^tst-[a-f0-9]{10}$/.test(testId5))
       throw new ConfigError("Supply a test ID with --test.");
+    if (action === "composite-launch-review")
+      return compositeLaunchReview(ctx, projectId2, testId5, projectClient(ctx));
+    if (action === "composite-run") return compositeRun(ctx, projectId2, testId5, projectClient(ctx));
     if (action === "composite-review")
       return compositeReview(ctx, projectId2, testId5, projectClient(ctx));
     if (action === "monitor") return monitor(ctx, projectId2, testId5, projectClient(ctx));
@@ -100991,7 +101204,7 @@ var importMiniPerf = {
 };
 
 // ../packages/cli/src/commands/action.ts
-var import_node_fs6 = require("node:fs");
+var import_node_fs7 = require("node:fs");
 var import_node_path15 = require("node:path");
 
 // ../packages/cli/src/core/resources/paging.ts
@@ -101839,7 +102052,7 @@ async function followCursor(client, path, first) {
   return out2;
 }
 function readJson(ctx, text4) {
-  const src = text4.startsWith("@") ? (0, import_node_fs6.readFileSync)((0, import_node_path15.resolve)(ctx.str("root") ?? ctx.deps.cwd ?? process.cwd(), text4.slice(1)), "utf8") : text4;
+  const src = text4.startsWith("@") ? (0, import_node_fs7.readFileSync)((0, import_node_path15.resolve)(ctx.str("root") ?? ctx.deps.cwd ?? process.cwd(), text4.slice(1)), "utf8") : text4;
   try {
     return { parsed: JSON.parse(src), src };
   } catch {
@@ -101953,7 +102166,7 @@ ${note ? `${note}
 var ACTION_COMMANDS = actionVerbs().map((v) => actionCommand(v));
 
 // ../packages/cli/src/commands/api.ts
-var import_node_fs7 = require("node:fs");
+var import_node_fs8 = require("node:fs");
 var import_node_path16 = require("node:path");
 var METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"];
 var api = {
@@ -101966,7 +102179,7 @@ var api = {
     let body9;
     const data3 = ctx.str("data");
     if (data3 !== void 0) {
-      const text4 = data3.startsWith("@") ? (0, import_node_fs7.readFileSync)((0, import_node_path16.resolve)(ctx.str("root") ?? ctx.deps.cwd ?? process.cwd(), data3.slice(1)), "utf8") : data3;
+      const text4 = data3.startsWith("@") ? (0, import_node_fs8.readFileSync)((0, import_node_path16.resolve)(ctx.str("root") ?? ctx.deps.cwd ?? process.cwd(), data3.slice(1)), "utf8") : data3;
       try {
         body9 = JSON.parse(text4);
       } catch {
@@ -102045,7 +102258,7 @@ var plan = {
 };
 
 // ../packages/cli/src/commands/ci.ts
-var import_node_fs8 = require("node:fs");
+var import_node_fs9 = require("node:fs");
 var import_node_path17 = require("node:path");
 var SECRET_ENV = { "api-key": "MAXOPERF_API_KEY", "account-id": "MAXOPERF_ACCOUNT_ID", "github-token": "MAXOPERF_GITHUB_TOKEN" };
 var CI_PARAM_KEYS = (() => {
@@ -102079,13 +102292,13 @@ function envParams(ctx) {
 }
 async function cancelRecorded(ctx, file3) {
   const path = (0, import_node_path17.resolve)(ctx.deps.cwd ?? process.cwd(), file3);
-  if (!(0, import_node_fs8.existsSync)(path)) return 0;
+  if (!(0, import_node_fs9.existsSync)(path)) return 0;
   const apiKey = ctx.env.MAXOPERF_API_KEY;
   const accountId = ctx.env[ACCOUNT_INPUT] || ctx.env.MAXOPERF_ACCOUNT_ID;
   if (!apiKey || !accountId) return ctx.fail(2, "MAXOPERF_API_KEY and MAXOPERF_ACCOUNT_ID are required: a run may still be running");
   const apiBase = (ctx.env[envName("api-base")] || ctx.env.MAXOPERF_API_BASE || "https://app.maxoperf.com").replace(/\/+$/, "");
   const client = createClient({ apiKey, accountId, apiBase, fetchImpl: ctx.deps.fetchImpl, sleep: ctx.deps.sleep });
-  const lines2 = (0, import_node_fs8.readFileSync)(path, "utf8").split("\n").map((l) => l.trim()).filter(Boolean);
+  const lines2 = (0, import_node_fs9.readFileSync)(path, "utf8").split("\n").map((l) => l.trim()).filter(Boolean);
   const ids = new Set(lines2.filter((l) => RUN_ID.test(l)));
   for (const line of lines2) if (!RUN_ID.test(line)) ctx.err(ctx.scrubbed(`warning: ci: ignored a line that is not a run id: ${JSON.stringify(line.slice(0, 80))}
 `));
@@ -102127,7 +102340,7 @@ var failure = (command, exitCode, message) => ({
 function readParams(path) {
   let doc;
   try {
-    doc = JSON.parse((0, import_node_fs8.readFileSync)(path, "utf8"));
+    doc = JSON.parse((0, import_node_fs9.readFileSync)(path, "utf8"));
   } catch (e) {
     throw new Error(`cannot read params file: ${e.message}`);
   }
@@ -102157,7 +102370,7 @@ var ci = {
     let inputs2;
     try {
       const runsPath = fromEnv ? `${(0, import_node_path17.resolve)(cwd, resultPath)}.runs` : void 0;
-      if (runsPath) (0, import_node_fs8.rmSync)(runsPath, { force: true });
+      if (runsPath) (0, import_node_fs9.rmSync)(runsPath, { force: true });
       params = paramsPath ? readParams((0, import_node_path17.resolve)(cwd, paramsPath)) : envParams(ctx);
       command = params["command"] || "run";
       for (const key of Object.keys(params)) if (!CI_PARAM_KEYS.has(key)) ctx.err(ctx.scrubbed(`warning: ci: unknown param '${key}' ignored
@@ -102173,8 +102386,8 @@ var ci = {
       const waiting = fromEnv && inputs2.command === "run" && inputs2.wait;
       const onRunStarted = runsPath && waiting && inputs2.cancelOnAbort ? (runId) => {
         try {
-          (0, import_node_fs8.mkdirSync)((0, import_node_path17.dirname)(runsPath), { recursive: true });
-          (0, import_node_fs8.appendFileSync)(runsPath, `${runId}
+          (0, import_node_fs9.mkdirSync)((0, import_node_path17.dirname)(runsPath), { recursive: true });
+          (0, import_node_fs9.appendFileSync)(runsPath, `${runId}
 `);
         } catch (e) {
           ctx.err(ctx.scrubbed(`warning: ci: cannot record run ${runId} for --cancel: ${e.message}
@@ -102184,7 +102397,7 @@ var ci = {
       const heartbeat = waiting ? setInterval(() => ctx.err("MaxoPerf: still waiting\n"), HEARTBEAT_MS2) : void 0;
       try {
         result = await runFromInputs(inputs2, { ...ctx.deps, cwd, runCli: ctx.runCli, env, stderr: ctx.err, onRunStarted }, extra);
-        if (onRunStarted && !leftRunning(result)) (0, import_node_fs8.rmSync)(runsPath, { force: true });
+        if (onRunStarted && !leftRunning(result)) (0, import_node_fs9.rmSync)(runsPath, { force: true });
       } catch (e) {
         result = failure(command, 3, e.message);
       } finally {
@@ -102202,8 +102415,8 @@ var ci = {
     }
     try {
       const path = (0, import_node_path17.resolve)(cwd, resultPath);
-      (0, import_node_fs8.mkdirSync)((0, import_node_path17.dirname)(path), { recursive: true });
-      (0, import_node_fs8.writeFileSync)(path, `${ctx.scrubbed(JSON.stringify(result, null, 2))}
+      (0, import_node_fs9.mkdirSync)((0, import_node_path17.dirname)(path), { recursive: true });
+      (0, import_node_fs9.writeFileSync)(path, `${ctx.scrubbed(JSON.stringify(result, null, 2))}
 `);
     } catch (e) {
       return ctx.fail(result.exitCode || 2, `cannot write --result ${resultPath}: ${e.message}`);
@@ -102523,7 +102736,7 @@ ${file3 ? `  file: ${file3}
 };
 
 // ../packages/cli/src/commands/files.ts
-var import_node_fs9 = require("node:fs");
+var import_node_fs10 = require("node:fs");
 var import_node_path18 = require("node:path");
 var FILE_KINDS = ["test-file", "test-files", "file", "files"];
 async function testId4(ctx, ref2) {
@@ -102545,7 +102758,7 @@ var upload = {
     if (role2 !== "entrypoint" && role2 !== "test_asset") throw new ConfigError("--role must be entrypoint or test_asset");
     let bytes2;
     try {
-      bytes2 = (0, import_node_fs9.readFileSync)((0, import_node_path18.resolve)(rootOf(ctx), path));
+      bytes2 = (0, import_node_fs10.readFileSync)((0, import_node_path18.resolve)(rootOf(ctx), path));
     } catch {
       throw new ConfigError(`cannot read ${path}`);
     }
@@ -102579,7 +102792,7 @@ var download = {
     const name7 = normalized?.ok ? normalized.path : (0, import_node_path18.basename)(presign.filename ?? fileId);
     const dir = (0, import_node_path18.resolve)(rootOf(ctx), ctx.str("out") ?? ".");
     const dest = (0, import_node_path18.join)(dir, name7);
-    if ((0, import_node_fs9.existsSync)(dest) && !ctx.flag("force")) return ctx.fail(2, `${dest} exists: pass --force to overwrite`);
+    if ((0, import_node_fs10.existsSync)(dest) && !ctx.flag("force")) return ctx.fail(2, `${dest} exists: pass --force to overwrite`);
     let res;
     try {
       res = await c.client.fetchImpl(presign.url);
@@ -103218,7 +103431,7 @@ var recordingYaml = {
 };
 
 // ../packages/cli/src/commands/run.ts
-var import_node_fs10 = require("node:fs");
+var import_node_fs11 = require("node:fs");
 var import_node_path21 = require("node:path");
 
 // ../packages/cli/src/core/junit.ts
@@ -103271,7 +103484,7 @@ function abortHandling(ctx, abortFile) {
     };
     const onSigterm = () => abort("SIGTERM");
     const checkFile = () => {
-      if (abortFile && (0, import_node_fs10.existsSync)(abortFile)) abort("abort file");
+      if (abortFile && (0, import_node_fs11.existsSync)(abortFile)) abort("abort file");
     };
     proc.on("SIGINT", onSigint);
     proc.on("SIGTERM", onSigterm);
@@ -103365,8 +103578,8 @@ var run = {
     if (junit && r.results.length) {
       try {
         const path = (0, import_node_path21.resolve)(cwd, junit);
-        (0, import_node_fs10.mkdirSync)((0, import_node_path21.dirname)(path), { recursive: true });
-        (0, import_node_fs10.writeFileSync)(path, ctx.scrubbed(renderJunit(r.results, !wait)));
+        (0, import_node_fs11.mkdirSync)((0, import_node_path21.dirname)(path), { recursive: true });
+        (0, import_node_fs11.writeFileSync)(path, ctx.scrubbed(renderJunit(r.results, !wait)));
       } catch (e) {
         ctx.err(`cannot write --junit ${junit}: ${e.message}
 `);
@@ -103747,7 +103960,7 @@ var externalRun = {
 };
 
 // ../packages/cli/src/commands/update-test.ts
-var import_node_fs11 = require("node:fs");
+var import_node_fs12 = require("node:fs");
 var import_node_path22 = require("node:path");
 var ALLOWED = /* @__PURE__ */ new Set([
   "name",
@@ -103791,7 +104004,7 @@ var updateTest = {
     let changes;
     try {
       const value3 = JSON.parse(
-        (0, import_node_fs11.readFileSync)((0, import_node_path22.resolve)(ctx.str("root") ?? ctx.deps.cwd ?? process.cwd(), file3), "utf8")
+        (0, import_node_fs12.readFileSync)((0, import_node_path22.resolve)(ctx.str("root") ?? ctx.deps.cwd ?? process.cwd(), file3), "utf8")
       );
       if (!value3 || typeof value3 !== "object" || Array.isArray(value3)) throw new Error("not an object");
       changes = value3;
@@ -103971,7 +104184,7 @@ async function postPrComment(token, body9) {
     core2.info("pr-comment skipped: not a pull_request event");
     return;
   }
-  const prNumber = JSON.parse((0, import_node_fs12.readFileSync)(env.GITHUB_EVENT_PATH ?? "", "utf8")).pull_request?.number;
+  const prNumber = JSON.parse((0, import_node_fs13.readFileSync)(env.GITHUB_EVENT_PATH ?? "", "utf8")).pull_request?.number;
   if (!prNumber || !env.GITHUB_REPOSITORY) {
     core2.info("pr-comment skipped: no pull request number in the event payload");
     return;
