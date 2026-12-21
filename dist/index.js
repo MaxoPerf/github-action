@@ -69480,6 +69480,8 @@ var BROWSER_STEP_SOURCE_LIMITS = {
   targetUrlMax: 2048,
   targetTitleMax: 300
 };
+var AI_MODE_DEFAULTS = ["auto", "compiled", "runtime", "onrun"];
+var isAiModeDefault = (v) => AI_MODE_DEFAULTS.includes(v);
 var LEGACY_BROWSERS = /* @__PURE__ */ new Set(["Chrome", "Firefox", "Edge", "Safari"]);
 var WRITE_BROWSERS = /* @__PURE__ */ new Set(["Chrome", "Firefox", "Edge"]);
 var BROWSER_ALIASES = new Map(
@@ -70378,6 +70380,9 @@ function validateInteractiveBrowserModel(input, options2) {
   if (input["compileOnRun"] !== void 0 && typeof input["compileOnRun"] !== "boolean") {
     errors.push({ path: "compileOnRun", message: "compileOnRun must be a boolean" });
   }
+  if (input["aiMode"] !== void 0 && !isAiModeDefault(input["aiMode"])) {
+    errors.push({ path: "aiMode", message: `aiMode must be one of ${AI_MODE_DEFAULTS.join(", ")}` });
+  }
   const stepCount = {
     total: 0,
     runtimeIds: options2?.allowRuntimeAi === true ? /* @__PURE__ */ new Set() : void 0
@@ -70436,6 +70441,9 @@ function validateInteractiveBrowserModel(input, options2) {
         } else {
           label3 = rawLabel;
         }
+        if (rawScenario["aiMode"] !== void 0 && !isAiModeDefault(rawScenario["aiMode"])) {
+          errors.push({ path: `${scenarioPath}.aiMode`, message: `aiMode must be one of ${AI_MODE_DEFAULTS.join(", ")}` });
+        }
         const transactions = validateTransactionsArray(
           rawScenario["transactions"],
           `${scenarioPath}.transactions`,
@@ -70445,7 +70453,13 @@ function validateInteractiveBrowserModel(input, options2) {
         );
         if (label3 !== void 0) {
           const scenarioId = typeof rawScenario["id"] === "string" && rawScenario["id"].length > 0 ? rawScenario["id"] : `scn-${si + 1}`;
-          scenarios.push({ id: scenarioId, label: label3, transactions });
+          const scenarioMode = rawScenario["aiMode"];
+          scenarios.push({
+            id: scenarioId,
+            label: label3,
+            ...isAiModeDefault(scenarioMode) && scenarioMode !== "auto" ? { aiMode: scenarioMode } : {},
+            transactions
+          });
         }
       }
     }
@@ -70473,7 +70487,8 @@ function validateInteractiveBrowserModel(input, options2) {
     ...variables !== void 0 && variables.length > 0 ? { variables } : {},
     ...input["variablesLifetime"] === "virtualUser" ? { variablesLifetime: "virtualUser" } : {},
     ...typeof directive === "string" && directive.trim() ? { directive } : {},
-    ...input["compileOnRun"] === true ? { compileOnRun: true } : {}
+    ...input["compileOnRun"] === true ? { compileOnRun: true } : {},
+    ...isAiModeDefault(input["aiMode"]) && input["aiMode"] !== "auto" ? { aiMode: input["aiMode"] } : {}
   };
   return warnings2.length > 0 ? { ok: true, value: model, warnings: warnings2 } : { ok: true, value: model };
 }
@@ -70724,6 +70739,7 @@ function miniPerfCondition(source3, names4) {
 }
 
 // ../packages/test-config/src/miniperf-browser.ts
+var aiModeBlock = (mode2) => mode2 && mode2 !== "auto" ? { ai: { mode: mode2 === "onrun" ? "compile-on-run" : mode2 } } : {};
 function projectBrowserJourney(input, options2 = {}, preserveRows = false) {
   const validated = validateInteractiveBrowserModel(input, { allowRuntimeAi: true });
   if (!validated.ok) return { ok: false, errors: validated.errors };
@@ -71078,7 +71094,7 @@ function projectBrowserJourney(input, options2 = {}, preserveRows = false) {
           ...pause ? [{ pauseFor: wait }] : []
         ]
       }));
-      return [keys[i], { steps }];
+      return [keys[i], { ...aiModeBlock(scenario.aiMode), steps }];
     })
   );
   const variables = Object.fromEntries(
@@ -71092,6 +71108,7 @@ function projectBrowserJourney(input, options2 = {}, preserveRows = false) {
   if (!preserveRows) restoreSequences(authoring, scenarios);
   const document = {
     version: 1,
+    ...aiModeBlock(model.aiMode),
     ...mapped && { pages: { saved: "pages/saved.yaml" } },
     browser: {
       name: resolveInteractiveBrowser(model, options2),
@@ -72205,6 +72222,13 @@ function stepEdits(original, edited, calls, file3) {
     visit2(before["steps"], after["steps"], uses);
   } else {
     if (!isObj(before["scenarios"]) || !isObj(after["scenarios"])) invalid3();
+    const beforeScenarios = before["scenarios"];
+    const afterScenarios = after["scenarios"];
+    for (const [holder, changed] of [[before, after], ...Object.keys(beforeScenarios).map((n) => [beforeScenarios[n], afterScenarios[n]])]) {
+      if (!isObj(holder) || !isObj(changed)) invalid3();
+      if (changed["ai"] === void 0) delete holder["ai"];
+      else holder["ai"] = changed["ai"];
+    }
     for (const [name7, scenario] of Object.entries(before["scenarios"])) {
       const changed = after["scenarios"][name7];
       if (!isObj(scenario) || !isObj(changed)) invalid3();
@@ -86367,6 +86391,7 @@ var bootstrapSteps = external_exports.array(external_exports.strictObject({
   source: stepSource.optional()
 })).length(1);
 var label2 = external_exports.string().min(1).max(120).regex(/\S/);
+var aiMode = external_exports.enum(["compiled", "runtime", "onrun"]).optional();
 var bootstrapTransactions = external_exports.array(external_exports.strictObject({ id: external_exports.string(), label: label2, steps: bootstrapSteps })).length(1);
 var bootstrapModel = {
   browser: external_exports.enum(["Chrome", "Edge", "Firefox"]),
@@ -86378,7 +86403,8 @@ var bootstrapModel = {
   variables: external_exports.array(external_exports.strictObject({ name: external_exports.string(), value: external_exports.looseObject({ kind: external_exports.string() }) })).optional(),
   variablesLifetime: external_exports.enum(["iteration", "virtualUser"]).optional(),
   directive: external_exports.string().min(1).max(2e3).optional(),
-  compileOnRun: external_exports.boolean().optional()
+  compileOnRun: external_exports.boolean().optional(),
+  aiMode
 };
 var aiStepBootstrap = external_exports.union([
   external_exports.strictObject({ ...bootstrapModel, version: external_exports.literal(1), steps: bootstrapSteps }),
@@ -86386,6 +86412,7 @@ var aiStepBootstrap = external_exports.union([
   external_exports.strictObject({ ...bootstrapModel, version: external_exports.literal(3), scenarios: external_exports.array(external_exports.strictObject({
     id: external_exports.string(),
     label: label2,
+    aiMode,
     transactions: bootstrapTransactions
   })).length(1) })
 ]);
@@ -86703,7 +86730,7 @@ var v113 = {
 var v1_default13 = v113;
 
 // ../packages/resource-schemas/src/kinds/test/index.ts
-var entry13 = { ...defineKind("test", { 1: v1_default13 }), schemaVersion: "1.15.0" };
+var entry13 = { ...defineKind("test", { 1: v1_default13 }), schemaVersion: "1.16.0" };
 
 // ../packages/resource-schemas/src/kinds/virtual-service/v1.ts
 var NO_MATCH_POLICIES = ["passthrough", "respond", "reject", "notFound"];
