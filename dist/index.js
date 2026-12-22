@@ -100301,6 +100301,25 @@ async function localResults(ctx, projectId2, client, action) {
 var import_node_fs6 = require("node:fs");
 
 // ../packages/resource-schemas/src/miniperf-plan-compare.ts
+var headerSchema = external_exports2.object({ name: external_exports2.string().max(200), value: external_exports2.string().max(1e5) }).strict();
+var jsonPathSchema = external_exports2.object({ path: external_exports2.string().max(500), expected: external_exports2.string().max(1e5).optional() }).strict();
+var extractSchema = external_exports2.object({ variable: external_exports2.string().max(200), jsonPath: external_exports2.string().max(500) }).strict();
+var planRequestSchema = external_exports2.object({
+  label: external_exports2.string().max(1e5).optional(),
+  method: external_exports2.string().min(1).max(16),
+  url: external_exports2.string().min(1).max(1e5),
+  headers: external_exports2.array(headerSchema).max(200).optional(),
+  body: external_exports2.string().max(2e6).optional(),
+  status: external_exports2.number().int().min(0).optional(),
+  contains: external_exports2.array(external_exports2.string().max(1e5)).max(200).optional(),
+  jsonPath: external_exports2.array(jsonPathSchema).max(200).optional(),
+  extract: external_exports2.array(extractSchema).max(200).optional()
+}).strict();
+var planInputSchema = external_exports2.object({
+  requests: external_exports2.array(planRequestSchema).max(5e3),
+  users: external_exports2.number().int().min(0).optional(),
+  durationSeconds: external_exports2.number().int().min(0).optional()
+}).strict();
 function splitUrl(raw) {
   const text4 = raw.trim();
   const hash = text4.indexOf("#");
@@ -100457,10 +100476,16 @@ function runCompare(ctx) {
 
 // ../packages/resource-schemas/src/miniperf-switch.ts
 var testId3 = external_exports2.string().regex(/^tst-[a-f0-9]{10}$/);
+var planComparisonRequest = external_exports2.object({
+  legacy: planInputSchema,
+  native: planInputSchema,
+  acknowledgeDifferences: external_exports2.boolean().optional()
+}).strict();
 var switchRequest = external_exports2.object({
   nativeTestId: testId3,
   readerVersion: external_exports2.number().int().min(1).max(1e3),
-  reason: external_exports2.string().trim().min(1).max(200).optional()
+  reason: external_exports2.string().trim().min(1).max(200).optional(),
+  comparison: planComparisonRequest.optional()
 }).strict();
 var rollbackRequest = external_exports2.object({ reason: external_exports2.string().trim().min(1).max(200).optional() }).strict();
 var event = external_exports2.object({
