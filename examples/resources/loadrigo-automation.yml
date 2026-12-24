@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://maxoperf.com/schemas/resources/v1/loadrigo-automation.json
 version: 1
 kind: loadrigo-automation
 name: Daily results summary

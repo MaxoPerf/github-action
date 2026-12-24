@@ -15,7 +15,7 @@ inputs:
     description: "Default MaxoPerf project for test files without projectId"
     required: false
   command:
-    description: "run | push | apply | plan | export | validate (push = apply)"
+    description: "run | push | apply | plan | export | validate | prepared-review | approve-prepared | decline-prepared | preparation-status | preparation-receipt (push = apply)"
     required: false
     default: "run"
   paths:
@@ -27,6 +27,26 @@ inputs:
   test-ids:
     description: "run: existing test ids or maxoperf://test/... URIs to run, newline or comma separated"
     required: false
+  miniperf-approval-file:
+    description: "run: absolute path outside the checkout to a private JSON approval (mode 600) for one reviewed saved test ID. Never commit or print this file."
+    required: false
+  run-id:
+    description: "Existing MiniPerf run ID for preparation commands"
+    required: false
+  review-key:
+    description: "Exact review-key from prepared-review, required for decisions and optional for preparation-receipt"
+    required: false
+  request-id:
+    description: "UUID for one approval or decline. Reuse it only for an explicit retry of that decision."
+    required: false
+  authorize-preparation:
+    description: "Allow the reviewed preparation budget for a launch"
+    required: false
+    default: "false"
+  authorize-live:
+    description: "approve-prepared: allow the reviewed live operations, evidence sharing and spending"
+    required: false
+    default: "false"
   tags:
     description: "run: run every existing test carrying ANY of these tags, newline or comma separated"
     required: false
@@ -110,6 +130,12 @@ outputs:
     description: "JSON array: name, testId, runId, status, passed, reportUrl"
   plan:
     description: "command plan: the CLI's plan JSON (cli-output-plan, carries schemaVersion)"
+  export:
+    description: "command export: the resource YAML"
+  preparation:
+    description: "MiniPerf preparation command JSON for the selected run, including the review, decision, status or operation receipt"
+  review-key:
+    description: "command prepared-review: key for this exact review and quote"
   schema-version:
     description: "schemaVersion of the CLI's JSON output behind results/plan"
   test-id:
@@ -121,7 +147,7 @@ outputs:
   report-url:
     description: "First run report link"
   passed:
-    description: "true when every run passed"
+    description: "For run, true when every run passed. For preparation commands, true on success, including an intentional decline."
 runs:
   using: "node24"
   main: "dist/index.js"

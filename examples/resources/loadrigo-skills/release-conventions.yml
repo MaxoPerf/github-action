@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://maxoperf.com/schemas/resources/v1/loadrigo-skill.json
 version: 1
 kind: loadrigo-skill
 skillKind: memory

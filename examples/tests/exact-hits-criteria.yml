@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://maxoperf.com/schemas/resources/v1/test.json
+# Require exactly five measured hits of one labelled request. "!=" fails the run on four, six or none.
+version: 1
+key: exact-hits-criteria
+name: "Example exact hit count"
+engineKind: jmeter
+entrypoint: examples/tests/scripts/api.jmx
+loadProfile: { virtualUsers: 1, agentCount: 1, rampUpSeconds: 0, durationSeconds: 30, maxVirtualUsersPerRunner: 1 }
+locationPlan: { rows: [{ kind: managed, cloudProvider: aws, region: us-east-1, runnerCount: 1, weight: 1 }] }
+failureCriteria:
+  - subject: hits
+    label: Run list
+    condition: "!="
+    threshold: 5
+    endOnly: true
+tags: [example, jmeter, gate]

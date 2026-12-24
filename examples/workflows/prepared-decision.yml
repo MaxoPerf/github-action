@@ -1,0 +1,64 @@
+# Inspect the operations and quote privately first with
+# `maxoperf miniperf prepared-review --run RUN_ID --json`
+# Protect the miniperf environment and put MAXOPERF_API_KEY there.
+name: Decide a reviewed MiniPerf run
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Existing MiniPerf run ID
+        required: true
+        type: string
+      decision:
+        description: Check status or submit one reviewed decision
+        type: choice
+        options: [status, approve, decline]
+        default: status
+      review_key:
+        description: Exact reviewKey you inspected (required for decisions)
+        type: string
+      request_id:
+        description: New UUID for one decision (retain for an identical retry)
+        type: string
+      authorize_live:
+        description: Approve the reviewed live operations, evidence sharing and spending
+        type: boolean
+        default: false
+
+permissions: {}
+jobs:
+  decide:
+    runs-on: ubuntu-latest
+    environment: miniperf
+    steps:
+      - if: inputs.decision == 'approve'
+        uses: MaxoPerf/github-action@v1
+        with:
+          api-key: ${{ secrets.MAXOPERF_API_KEY }}
+          account-id: ${{ vars.MAXOPERF_ACCOUNT_ID }}
+          command: approve-prepared
+          run-id: ${{ inputs.run_id }}
+          review-key: ${{ inputs.review_key }}
+          request-id: ${{ inputs.request_id }}
+          authorize-live: ${{ inputs.authorize_live }}
+      - if: inputs.decision == 'decline'
+        uses: MaxoPerf/github-action@v1
+        with:
+          api-key: ${{ secrets.MAXOPERF_API_KEY }}
+          account-id: ${{ vars.MAXOPERF_ACCOUNT_ID }}
+          command: decline-prepared
+          run-id: ${{ inputs.run_id }}
+          review-key: ${{ inputs.review_key }}
+          request-id: ${{ inputs.request_id }}
+      - id: status
+        if: always()
+        uses: MaxoPerf/github-action@v1
+        with:
+          api-key: ${{ secrets.MAXOPERF_API_KEY }}
+          account-id: ${{ vars.MAXOPERF_ACCOUNT_ID }}
+          command: preparation-status
+          run-id: ${{ inputs.run_id }}
+      - if: always() && steps.status.outcome == 'success'
+        env:
+          STATE: ${{ fromJSON(steps.status.outputs.preparation).miniPerfPreparation.state || 'absent' }}
+        run: printf 'Preparation state is %s\n' "$STATE" >> "$GITHUB_STEP_SUMMARY"

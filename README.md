@@ -107,6 +107,23 @@ The status badge and the metrics come from the run's executive summary. Run-over
 Complete workflows (PR gate, after deploy, nightly, matrix, reusable, and more) and test files are in
 [`examples/`](examples/README.md).
 
+## Review a prepared MiniPerf run
+
+If a saved test needs review after preparation, start it with `wait: false`. Use the returned
+`run-id` for the steps below. Leave paths, test IDs, targets and overrides empty in these steps.
+
+1. Run `prepared-review` and inspect the `preparation` output privately. Check the resolved
+   operations, origins, effects, preparation charges and live limits. Keep the matching `review-key`.
+2. In a separate [manual workflow](examples/workflows/prepared-decision.yml), choose
+   `approve-prepared` or `decline-prepared`. Supply that key and a new `request-id`. Set
+   `authorize-live: true` only when you accept the quoted live operations, evidence sharing and
+   spending. A changed review requires a fresh decision.
+3. If the reply is lost, check `preparation-status` and fetch the review again. Reuse the same
+   request ID only for an identical retry. Use `preparation-receipt` with the original review
+   key to check the actual calls and effects.
+
+Keep review JSON and receipts out of public logs and pull request comments.
+
 ## Inputs
 
 | Input | Required | Default | Description |
@@ -114,9 +131,15 @@ Complete workflows (PR gate, after deploy, nightly, matrix, reusable, and more) 
 | `api-key` | yes | | MaxoPerf API key (`mpak_...`); pass it via secrets |
 | `account-id` | yes | | MaxoPerf account id |
 | `project-id` | no | | Default project for test files without `projectId` |
-| `command` | no | `run` | `run` (apply what the selected tests need, then run), `push`/`apply` (sync only), `plan`, `export`, `validate` |
+| `command` | no | `run` | `run` (apply what the selected tests need, then run), `push`/`apply` (sync only), `plan`, `export`, `validate` or a [preparation command](#review-a-prepared-miniperf-run) |
 | `paths` | no | every resource under `.maxoperf/` | Newline-separated files or globs; one path runs one test. `tests` is the same input (kept from v1) |
 | `test-ids` | no | | `run`: existing test ids or `maxoperf://test/...` URIs, newline or comma separated |
+| `miniperf-approval-file` | no | | For one saved test, absolute path to the private launch approval file outside the checkout (mode 600) |
+| `run-id` | for preparation commands | | Existing MiniPerf run |
+| `review-key` | for decisions | | Exact key from the reviewed selection and quote. Optional for `preparation-receipt` |
+| `request-id` | for decisions | | UUID for one approval or decline |
+| `authorize-preparation` | for launch preparation | `false` | Approve the preparation budget in the reviewed launch quote |
+| `authorize-live` | for live approval | `false` | Approve the live scope in the reviewed quote |
 | `tags` | no | | `run`: every existing test carrying ANY of these tags |
 | `no-apply` | no | `false` | `run`: skip applying the selected tests' dependencies (needs an earlier apply) |
 | `target`, `source`, `workspace-id`, `vars`, `no-adopt`, `allow-restart`, `lock-timeout` | no | | The CLI flags of the same name (`vars` = one `KEY=VALUE` per line) |
@@ -138,9 +161,12 @@ Complete workflows (PR gate, after deploy, nightly, matrix, reusable, and more) 
 | --- | --- |
 | `results` | JSON array: name, testId, runId, status, passed, reportUrl |
 | `plan` | `command: plan`: the CLI's plan JSON (`schemaVersion`, `changes`, `pending`) |
+| `export` | Resource YAML from `export` |
+| `preparation` | Successful preparation command's JSON review and quote, decision receipt, state or operation receipt |
+| `review-key` | Key returned by `prepared-review` for the exact review and quote |
 | `schema-version` | `schemaVersion` of the CLI JSON behind `results`/`plan` |
 | `test-id`, `run-id`, `status`, `report-url` | Values of the first test |
-| `passed` | `true` when every run passed |
+| `passed` | `true` when every run passed. For preparation commands, `true` means the command succeeded, including an intentional decline |
 
 ## Security notes
 

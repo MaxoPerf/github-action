@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=https://maxoperf.com/schemas/resources/v1/test.json
+# Apply stores the test. Review the saved revision before approving a run.
+version: 1
+schemaVersion: '1.13'
+type: http-control-version
+name: Order readiness
+testKind: functional-api
+key: builder-http-control
+authoringMode: interactive
+interactiveKind: http
+loadProfile: { virtualUsers: 1, agentCount: 1, rampUpSeconds: 0, loadStopMode: iterations, iterations: 1 }
+locationPlan:
+  rows: [{ kind: managed, cloudProvider: aws, region: us-east-1, runnerCount: 1, weight: 1 }]
+httpRequests:
+  version: 2
+  requests:
+    - { id: order, method: GET, url: 'https://shop.example/orders/17', headers: [] }
+    - { id: receipt, method: GET, url: 'https://shop.example/orders/17/receipt', headers: [] }
+    - { id: status, method: GET, url: 'https://shop.example/orders/17/status', headers: [] }
+  localFlows:
+    shipping:
+      engine: http
+      parameters: {}
+      returns: { ready: boolean }
+      steps:
+        - { requestId: order }
+        - { id: check, decide: { ai: 'Has the order shipped?' }, save: ready }
+  order:
+    - { id: lookup, use: shipping, with: {}, save: { ready: canShip } }
+    - id: route
+      if: '${canShip}'
+      then: [{ requestId: receipt }]
+      else: [{ requestId: status }]

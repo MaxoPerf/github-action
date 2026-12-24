@@ -38,6 +38,7 @@ Not on GitHub? Deploy hooks give other CD systems the same run-after-deploy trig
 | Drift check | [`drift-check.yml`](workflows/drift-check.yml) | `plan` with `exit-code: true` fails (exit 4) on pending changes | `schedule` |
 | Trigger by tag | [`trigger-by-tag.yml`](workflows/trigger-by-tag.yml) | Runs every console test with a tag given as an input | `workflow_dispatch` |
 | Trigger by test id | [`trigger-by-test-id.yml`](workflows/trigger-by-test-id.yml) | `test-ids` as `maxoperf://test/...` URIs or ids | `workflow_dispatch` |
+| Decide a prepared run | [`prepared-decision.yml`](workflows/prepared-decision.yml) | Check status or approve or decline an independently reviewed selection | `workflow_dispatch` |
 | Nightly by tag | [`nightly-by-tag.yml`](workflows/nightly-by-tag.yml) | Runs every test tagged `nightly` | `schedule` |
 | Bootstrap pull | [`bootstrap-pull.yml`](workflows/bootstrap-pull.yml) | `command: export` prints a resource file from an existing account | `workflow_dispatch` |
 | Secrets from GitHub | [`secrets-from-github.yml`](workflows/secrets-from-github.yml) | A `valueFrom: {env}` secret fed from a GitHub secret | `push` to main |
@@ -89,9 +90,11 @@ Test kinds and scenarios (each declares an explicit `key:`; the first line is th
 | [`perf-jmeter-miniperf-criteria.yml`](tests/perf-jmeter-miniperf-criteria.yml) | JMeter through a MiniPerf file with `passfail` criteria (object and short form) |
 | [`direct-locust.yml`](tests/direct-locust.yml) | Direct Locust run |
 | [`direct-jmeter-criteria.yml`](tests/direct-jmeter-criteria.yml) | Direct JMeter run with failure criteria |
+| [`exact-hits-criteria.yml`](tests/exact-hits-criteria.yml) | Require an exact hit count with the `!=` condition |
 | [`functional-api.yml`](tests/functional-api.yml) | Functional API check; `loadProfile` is still required (the functional minimum) |
 | [`browser-playwright.yml`](tests/browser-playwright.yml) | Browser test, Playwright |
 | [`browser-selenium.yml`](tests/browser-selenium.yml) | Browser test, Selenium, several browsers |
+| [`builder-http-control.yml`](tests/builder-http-control.yml) | HTTP test with a typed decision returned from a local flow. Use `command: plan` and `command: apply` to sync it. |
 | [`builder-http.yml`](tests/builder-http.yml) | Builder test: HTTP request model kept in git |
 | [`builder-browser.yml`](tests/builder-browser.yml) | Builder test: browser steps kept in git |
 | [`builder-browser-ai-version.yml`](tests/builder-browser-ai-version.yml) | AI-step snapshot with an authored Runtime AI assertion |
@@ -100,7 +103,7 @@ Test kinds and scenarios (each declares an explicit `key:`; the first line is th
 | [`test-with-attachments.yml`](tests/test-with-attachments.yml) | Schedules, notification rules, dependencies, data bindings, virtual services, EUX probe |
 | [`test-secrets-config.yml`](tests/test-secrets-config.yml) | Config and secret bindings by URI, with an aliased env name |
 
-A file with `aiStepVersion` uses `schemaVersion: '1.2'` and `type: browser-ai-version`.
+The assertion example with `aiStepVersion` uses `schemaVersion: '1.2'` and `type: browser-ai-version`.
 MaxoPerf stores it as a single test. Older CLI and Action releases reject this file type, so use a
 release that supports AI-step snapshots.
 
@@ -118,8 +121,8 @@ To import only a snapshot into an existing test, run
 
 After the Action applies the file, use the CLI with a credential that has test editor access.
 Set `TEST_ID` and `VERSION_ID` to the destination test and the imported version you want to review.
-Every test is authorized for Runtime AI, so there is nothing to approve. Check that Runtime AI can run
-for the test (`availability`) before you activate.
+Check that Runtime AI can run for the test (`availability`) before you activate.
+The assertion example uses the existing authorization. Decision controls require explicit approval.
 
 ```bash
 maxoperf step-version test "$TEST_ID" "$VERSION_ID"
@@ -132,6 +135,18 @@ When the quote returns bounds for the reviewed version, set `command: run`, poin
 the same test file, and set `no-apply: true`. The Action verifies that the declared version is
 active before starting the run. To see redacted outcomes and timings, use
 `maxoperf runtime-ai-results run RUN_ID`.
+
+### Review and approve a saved decision test
+
+Apply `builder-http-control.yml` separately. Inspect its saved revision with
+`maxoperf runtime-ai-quote test TEST` and review the decision budget, driver,
+evidence origins and synchronized start requirement. For an explicitly approved
+paid launch use `command: run` with that one saved ID in `test-ids`. Set
+`miniperf-approval-file` to an absolute path in the runner's private temporary
+directory containing the reviewed interactive approval JSON (mode 600).
+Keep it outside the checkout, remove it when finished and never log it.
+Leave paths, tags and overrides empty. A stale approval needs a fresh review.
+If the response is lost, check run history before starting again.
 
 ## Resource kinds
 
@@ -161,6 +176,9 @@ directory) and adjust the repo-root-relative `file:` / `entrypoint` paths. Files
 | notification-rule | [`notification-rule.yml`](resources/notification-rule.yml) |
 | deploy-hook | [`deploy-hook.yml`](resources/deploy-hook.yml) |
 | apm-integration | [`apm-integration.yml`](resources/apm-integration.yml) |
+| loadrigo-automation | [`loadrigo-automation.yml`](resources/loadrigo-automation.yml) |
+| loadrigo-mcp-server | [`loadrigo-mcp-server.yml`](resources/loadrigo-mcp-server.yml) |
+| loadrigo-skill | [`loadrigo-skill.yml`](resources/loadrigo-skill.yml), [release conventions skill in a collection](resources/loadrigo-skills/release-conventions.yml) |
 | git-connection | [`git-connection.yml`](resources/git-connection.yml) |
 | private-datacenter | [`private-datacenter.yml`](resources/private-datacenter.yml) |
 | browser-fleet | [`browser-fleet.yml`](resources/browser-fleet.yml) |
