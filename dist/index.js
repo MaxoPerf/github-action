@@ -65590,6 +65590,52 @@ function storedOfShown(row2) {
   return row2["authoringMode"] === "interactive" && row2["usesBrowser"] === true ? "selenium" : LEGACY_ENGINE_KIND;
 }
 
+// ../packages/test-config/src/integer-allocation.ts
+function splitIntegerEvenly(total2, parts) {
+  assertIntegerTotal(total2);
+  if (!Number.isSafeInteger(parts) || parts <= 0) {
+    throw new RangeError("The number of parts must be a positive safe integer");
+  }
+  const base7 = Math.floor(total2 / parts);
+  const remainder = total2 % parts;
+  return Array.from({ length: parts }, (_, index) => base7 + Number(index < remainder));
+}
+function splitIntegerByWeight(total2, weights) {
+  assertIntegerTotal(total2);
+  if (weights.length === 0 && total2 === 0) return [];
+  if (weights.some((weight) => !Number.isFinite(weight) || weight < 0)) {
+    throw new RangeError("Weights must be finite and nonnegative");
+  }
+  const decimals = weights.map((weight) => {
+    const [digits, exponent2 = "0"] = weight.toString().split("e");
+    const [whole, fraction = ""] = digits.split(".");
+    return { units: BigInt(whole + fraction), exponent: Number(exponent2) - fraction.length };
+  });
+  const exponent = Math.min(...decimals.map((decimal) => decimal.exponent));
+  const scaled = decimals.map(
+    (decimal) => decimal.units * 10n ** BigInt(decimal.exponent - exponent)
+  );
+  const sum = scaled.reduce((left, right) => left + right, 0n);
+  if (sum === 0n) throw new RangeError("At least one weight must be positive");
+  const quotas = scaled.map((weight, index) => {
+    const numerator = BigInt(total2) * weight;
+    return { index, floor: Number(numerator / sum), remainder: numerator % sum };
+  });
+  const shares = quotas.map((quota) => quota.floor);
+  const remainder = total2 - shares.reduce((left, right) => left + right, 0);
+  quotas.sort((left, right) => {
+    if (left.remainder === right.remainder) return left.index - right.index;
+    return left.remainder > right.remainder ? -1 : 1;
+  });
+  for (const { index } of quotas.slice(0, remainder)) shares[index]++;
+  return shares;
+}
+function assertIntegerTotal(total2) {
+  if (!Number.isSafeInteger(total2) || total2 < 0) {
+    throw new RangeError("The total must be a nonnegative safe integer");
+  }
+}
+
 // ../packages/test-config/src/steps-engine.ts
 var STEPS_EXECUTORS = /* @__PURE__ */ new Set(["http", "browser", "journey", "miniperf"]);
 function isStepsFile(yamlText, opts = {}) {
@@ -77567,6 +77613,15 @@ var browserModel = external_exports2.lazy(() => external_exports2.intersection(
   variant
 ));
 
+// ../packages/resource-schemas/src/kinds/test/use-call.ts
+function readUseCall(text5) {
+  const body9 = /^\s*use\s+(\S[\s\S]*)$/i.exec(text5)?.[1]?.trimEnd();
+  if (body9 === void 0) return null;
+  const args = /\swith\s+(?=[A-Za-z_]\w*\s*=)/i.exec(body9);
+  if (args) return { name: body9.slice(0, args.index).trim(), certain: true };
+  return { name: body9, certain: /^[^\s$]+$/.test(body9) };
+}
+
 // ../packages/resource-schemas/src/kinds/test/local-flows.ts
 var isParameter = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 var primitive = (v) => isParameter(v) ? v.parameter : Array.isArray(v) ? "string" : v;
@@ -78182,7 +78237,7 @@ var promptFields = external_exports2.strictObject({
 var browserPromptStep = external_exports2.strictObject({
   id,
   action: external_exports2.literal("aiPrompt"),
-  ai: external_exports2.union([managedInstruction.refine((text5) => !/^\s*use\s+/i.test(text5), "Use a typed flow call"), promptFields]),
+  ai: external_exports2.union([managedInstruction.refine((text5) => !readUseCall(text5)?.certain, "Use a typed flow call (use: <flow>) or write the instruction as ai.instruction"), promptFields]),
   ...promptOptions,
   save: destination.optional()
 });
@@ -79859,7 +79914,7 @@ var v113 = {
 var v1_default13 = v113;
 
 // ../packages/resource-schemas/src/kinds/test/index.ts
-var entry14 = { ...defineKind("test", { 1: v1_default13 }), schemaVersion: "1.18.0" };
+var entry14 = { ...defineKind("test", { 1: v1_default13 }), schemaVersion: "1.19.0" };
 
 // ../packages/resource-schemas/src/kinds/virtual-service/v1.ts
 var NO_MATCH_POLICIES = ["passthrough", "respond", "reject", "notFound"];
@@ -80764,6 +80819,15 @@ function compileOnRunUnsupportedReason(model) {
   return sourced.length === steps2.length ? null : "the test has hand-built steps that belong to no AI line";
 }
 
+// ../packages/test-config/src/use-line.ts
+function classifyUseLine(text5, flowNames) {
+  const call2 = readUseCall(text5);
+  if (!call2) return "sentence";
+  const exists = flowNames !== void 0 && [...flowNames].some((n) => n.toLowerCase() === call2.name.toLowerCase());
+  if (call2.certain) return flowNames === void 0 || exists ? "flow" : "missing-flow";
+  return exists ? "flow" : "sentence";
+}
+
 // ../packages/test-config/src/miniperf-compile-lines.ts
 var record3 = (value3) => !!value3 && typeof value3 === "object" && !Array.isArray(value3);
 function formDestination(value3) {
@@ -80891,7 +80955,8 @@ function freshInstruction(line, members, sources) {
   const directives = line["guidance"] ?? sources[0]?.guidance ?? [];
   if (!Array.isArray(directives) || directives.some((d2) => typeof d2 !== "string" || !d2.trim()) || /\b(?:type|enter|fill)\b.*\b(?:password|passcode|secret|access token|api key)\b/i.test(
     String(line["text"])
-  ) || /^\s*(?:call\s+[\w-]+\.|use\s+)/i.test(String(line["text"])) || [line["text"], ...directives].some(
+  ) || /^\s*call\s+[\w-]+\./i.test(String(line["text"])) || // The names on the steps tell a call of a several-word flow from a sentence. Lines inside a flow carry them too.
+  classifyUseLine(String(line["text"]), sources.flatMap((s) => s.flow?.name ?? [])) !== "sentence" || [line["text"], ...directives].some(
     (t) => /\$\{|@[\w-]+|\b(?:bearer|basic)\s+\S+|\b(?:authorization|token|password|passcode|secret|api[-_ ]?key|cookie)\s*[:=]|https?:\/\/\S*[?#@]/i.test(
       t
     )
@@ -91881,52 +91946,6 @@ var DATA_EOF_CAPABILITY_EXECUTORS = Object.keys(
   DATA_EOF_CAPABILITY_REGISTRY
 );
 
-// ../packages/test-config/src/integer-allocation.ts
-function splitIntegerEvenly(total2, parts) {
-  assertIntegerTotal(total2);
-  if (!Number.isSafeInteger(parts) || parts <= 0) {
-    throw new RangeError("The number of parts must be a positive safe integer");
-  }
-  const base7 = Math.floor(total2 / parts);
-  const remainder = total2 % parts;
-  return Array.from({ length: parts }, (_, index) => base7 + Number(index < remainder));
-}
-function splitIntegerByWeight(total2, weights) {
-  assertIntegerTotal(total2);
-  if (weights.length === 0 && total2 === 0) return [];
-  if (weights.some((weight) => !Number.isFinite(weight) || weight < 0)) {
-    throw new RangeError("Weights must be finite and nonnegative");
-  }
-  const decimals = weights.map((weight) => {
-    const [digits, exponent2 = "0"] = weight.toString().split("e");
-    const [whole, fraction = ""] = digits.split(".");
-    return { units: BigInt(whole + fraction), exponent: Number(exponent2) - fraction.length };
-  });
-  const exponent = Math.min(...decimals.map((decimal) => decimal.exponent));
-  const scaled = decimals.map(
-    (decimal) => decimal.units * 10n ** BigInt(decimal.exponent - exponent)
-  );
-  const sum = scaled.reduce((left, right) => left + right, 0n);
-  if (sum === 0n) throw new RangeError("At least one weight must be positive");
-  const quotas = scaled.map((weight, index) => {
-    const numerator = BigInt(total2) * weight;
-    return { index, floor: Number(numerator / sum), remainder: numerator % sum };
-  });
-  const shares = quotas.map((quota) => quota.floor);
-  const remainder = total2 - shares.reduce((left, right) => left + right, 0);
-  quotas.sort((left, right) => {
-    if (left.remainder === right.remainder) return left.index - right.index;
-    return left.remainder > right.remainder ? -1 : 1;
-  });
-  for (const { index } of quotas.slice(0, remainder)) shares[index]++;
-  return shares;
-}
-function assertIntegerTotal(total2) {
-  if (!Number.isSafeInteger(total2) || total2 < 0) {
-    throw new RangeError("The total must be a nonnegative safe integer");
-  }
-}
-
 // ../packages/test-config/src/startup-vu-allocation.ts
 function invalid2(constraint, rowId) {
   return { version: 1, kind: "invalid", constraint, ...rowId !== void 0 ? { rowId } : {} };
@@ -95938,6 +95957,1414 @@ async function runFromInputs(inputs2, { runCli, env, stderr, ...cliDeps }, extra
   };
 }
 
+// ../packages/cli/src/core/miniperf-approval.ts
+var import_node_fs3 = require("node:fs");
+var import_node_path3 = require("node:path");
+
+// ../packages/run-failure-causes/src/phrases.ts
+function runnerPhrase(ctx) {
+  const label5 = ctx.runnerLabel?.trim();
+  return label5 ? `Runner ${label5}` : "A runner";
+}
+function regionPhrase(ctx) {
+  const region = ctx.region?.trim();
+  const provider = ctx.provider?.trim();
+  if (region && provider) {
+    return `${region} (${provider})`;
+  }
+  return region ?? provider ?? "the selected location";
+}
+function userPhrase(ctx) {
+  return ctx.userDisplayName?.trim() || "a team member";
+}
+function optionalReasonSuffix(ctx) {
+  const reason = ctx.cancelReason?.trim();
+  return reason ? `: ${reason}` : "";
+}
+function quotaPairPhrase(ctx) {
+  if (ctx.consumed !== void 0 && ctx.included !== void 0) {
+    return ` (${ctx.consumed} of ${ctx.included} included)`;
+  }
+  return "";
+}
+
+// ../packages/run-failure-causes/src/catalog-builders.ts
+var CONTINUED_ON_OTHERS = " The test continued on the remaining runners. Results reflect the load that completed successfully.";
+var LOAD_TIP = " Consider reducing load per runner or adding runners if this recurs.";
+function perRunnerWarningEntry(input) {
+  const tip = input.tip ?? LOAD_TIP;
+  return {
+    cause: input.cause,
+    category: input.category,
+    severity: "warning",
+    tolerablePerRunner: true,
+    terminalStatus: "failed",
+    title: input.title,
+    summarizeWarning: (ctx) => `${input.singleRunnerEvent(ctx)}${ctx.noRunnersContinued ? "" : CONTINUED_ON_OTHERS}${tip}`,
+    summarize: (ctx) => `${input.allRunnersEvent(ctx)}${tip}`
+  };
+}
+function runnerWarning(cause, title, singleRunnerEvent, allRunnersEvent, tip) {
+  return perRunnerWarningEntry({
+    cause,
+    category: "runner",
+    title,
+    singleRunnerEvent,
+    allRunnersEvent,
+    tip
+  });
+}
+function platformRunnerWarning(cause, title, singleRunnerEvent, allRunnersEvent) {
+  return perRunnerWarningEntry({
+    cause,
+    category: "platform",
+    title,
+    singleRunnerEvent,
+    allRunnersEvent
+  });
+}
+function allRunnersPhrase(ctx, fallback) {
+  const planned2 = ctx.plannedRunners;
+  if (planned2 === 1) {
+    return "The runner";
+  }
+  if (planned2 !== void 0 && planned2 > 0) {
+    return `All ${planned2} runners`;
+  }
+  return fallback;
+}
+
+// ../packages/run-failure-causes/src/catalog.ts
+function criterionLine(ctx, fallback) {
+  return ctx.criterionSummary?.trim() || fallback;
+}
+function errorEntry(entry29) {
+  return { ...entry29, severity: "error", tolerablePerRunner: false };
+}
+function cancelledEntry(entry29) {
+  return { ...entry29, severity: "cancelled", tolerablePerRunner: false };
+}
+function oneRunnerScope(ctx, lower, upper) {
+  if (ctx.allRunnersAffected !== false) return upper;
+  const label5 = ctx.runnerLabel?.trim();
+  return `On ${label5 ? `runner ${label5}` : "one runner"}, ${lower}`;
+}
+var RUN_FAILURE_CAUSE_CATALOG = [
+  errorEntry({ cause: "k6_script_load_exceeded", category: "limits", terminalStatus: "failed", title: "Script load exceeded the declared limits", summarize: () => "The script requested more load than the declared limits allow." }),
+  errorEntry({ cause: "k6_version_unavailable", category: "runner", terminalStatus: "failed", title: "k6 version not available on this runner", summarize: () => "The requested k6 version is not available. Update the runner image." }),
+  errorEntry({ cause: "k6_segment_count_mismatch", category: "runner", terminalStatus: "failed", title: "Not every load segment was ready", summarize: () => "The run failed instead of releasing only part of the script's load." }),
+  errorEntry({
+    cause: "criteria_breach_global",
+    category: "sla",
+    terminalStatus: "failed",
+    title: "Pass/fail criteria not met",
+    summarize: (ctx) => criterionLine(
+      ctx,
+      "This run did not meet your pass/fail criteria when results from all runners were combined."
+    )
+  }),
+  errorEntry({
+    cause: "criteria_breach_local",
+    category: "sla",
+    terminalStatus: "failed",
+    title: "Pass/fail criteria not met",
+    summarize: (ctx) => criterionLine(
+      ctx,
+      `${runnerPhrase(ctx)} stopped because a pass/fail criterion was exceeded.`
+    )
+  }),
+  errorEntry({
+    cause: "criteria_breach_end_of_run",
+    category: "sla",
+    terminalStatus: "failed",
+    title: "Pass/fail criteria not met",
+    summarize: (ctx) => criterionLine(
+      ctx,
+      "This run did not meet your pass/fail criteria at the end of the test."
+    )
+  }),
+  errorEntry({
+    cause: "monitor_breach",
+    category: "sla",
+    terminalStatus: "failed",
+    title: "Linked monitor degraded",
+    summarize: (ctx) => {
+      const name7 = ctx.monitorName?.trim();
+      return name7 ? `This run was stopped because the linked monitor \u201C${name7}\u201D fell below its health threshold during the test.` : "This run was stopped because a linked monitor fell below its health threshold during the test.";
+    }
+  }),
+  cancelledEntry({
+    cause: "user_cancelled_graceful",
+    category: "cancelled",
+    terminalStatus: "cancelled",
+    title: "Cancelled",
+    summarize: (ctx) => `This run was cancelled at the request of ${userPhrase(ctx)}. Load was allowed to stop gracefully.`
+  }),
+  cancelledEntry({
+    cause: "user_cancelled_kill",
+    category: "cancelled",
+    terminalStatus: "cancelled",
+    title: "Stopped",
+    summarize: (ctx) => `This run was stopped immediately at the request of ${userPhrase(ctx)}.`
+  }),
+  cancelledEntry({
+    cause: "user_cancelled_with_reason",
+    category: "cancelled",
+    terminalStatus: "cancelled",
+    title: "Cancelled",
+    summarize: (ctx) => `This run was cancelled at the request of ${userPhrase(ctx)}${optionalReasonSuffix(ctx)}.`
+  }),
+  cancelledEntry({
+    cause: "api_cancelled",
+    category: "cancelled",
+    terminalStatus: "cancelled",
+    title: "Cancelled",
+    // The API can ask for either kind of stop, and this cause does not say which one it was.
+    summarize: () => "This run was cancelled through the API."
+  }),
+  cancelledEntry({
+    cause: "schedule_cancelled",
+    category: "cancelled",
+    terminalStatus: "cancelled",
+    title: "Cancelled by schedule",
+    summarize: () => "This run was cancelled according to its schedule before it could finish."
+  }),
+  errorEntry({
+    cause: "sync_start_delivery_lost",
+    category: "runner",
+    terminalStatus: "failed",
+    title: "Runner start unconfirmed",
+    summarize: () => "The runners finished before every runner confirmed receipt of the start command."
+  }),
+  cancelledEntry({
+    cause: "sync_start_timeout",
+    category: "cancelled",
+    terminalStatus: "cancelled",
+    title: "Runners not ready",
+    // TASK-1608 — the cap minutes travel in the cancel reason (`sync_start_timeout:<N>m`).
+    summarize: (ctx) => {
+      const minutes = /^sync_start_timeout:(\d+)m$/.exec(ctx.cancelReason?.trim() ?? "")?.[1];
+      return `Runners were not all ready within ${minutes ?? "the allowed number of"} minutes; run cancelled.`;
+    }
+  }),
+  // TASK-1796 — hard stop of a free-plan run started from the Claude connector.
+  cancelledEntry({
+    cause: "connector_time_limit",
+    category: "cancelled",
+    terminalStatus: "cancelled",
+    title: "Stopped: time limit for free connector runs",
+    summarize: () => "Free-plan runs started from the Claude connector are cancelled 30 minutes after they are created."
+  }),
+  cancelledEntry({
+    cause: "operator_internal_kill",
+    category: "cancelled",
+    terminalStatus: "cancelled",
+    title: "Stopped",
+    summarize: () => "This run was stopped by MaxoPerf operations to protect platform stability or your account."
+  }),
+  // TASK-1137 — unified quota-stop cause. `mapQuotaToCause` now collapses every
+  // hard-cap breach to this one cause; the three legacy causes below stay in the
+  // catalog only so historical runs keep rendering.
+  cancelledEntry({
+    cause: "quota_exhausted",
+    category: "limits",
+    terminalStatus: "cancelled",
+    title: "Plan quota exhausted",
+    summarize: (ctx) => {
+      const meter2 = ctx.meterDisplayName?.trim() || "usage allowance";
+      const plan2 = ctx.planSku?.trim();
+      const on2 = plan2 ? ` on ${plan2}` : "";
+      return `This run was stopped because your ${meter2} for this billing period was exhausted${quotaPairPhrase(ctx)}${on2} \u2014 upgrade your plan to continue.`;
+    }
+  }),
+  cancelledEntry({
+    cause: "quota_vu_rate_shutdown",
+    category: "limits",
+    terminalStatus: "cancelled",
+    title: "Plan limit reached",
+    summarize: (ctx) => `This run was stopped because your plan\u2019s virtual-user rate limit was reached${quotaPairPhrase(ctx)}.`
+  }),
+  cancelledEntry({
+    cause: "quota_concurrency_shutdown",
+    category: "limits",
+    terminalStatus: "cancelled",
+    title: "Plan limit reached",
+    summarize: (ctx) => `This run was stopped because your plan\u2019s concurrent virtual-user limit was exceeded${quotaPairPhrase(ctx)}.`
+  }),
+  cancelledEntry({
+    cause: "quota_meter_shutdown",
+    category: "limits",
+    terminalStatus: "cancelled",
+    title: "Plan limit reached",
+    summarize: (ctx) => {
+      const meter2 = ctx.meterDisplayName?.trim() || "usage allowance";
+      return `This run was stopped because your ${meter2} for this billing period was exhausted${quotaPairPhrase(ctx)}.`;
+    }
+  }),
+  errorEntry({
+    cause: "provisioning_no_capacity",
+    category: "provisioning",
+    terminalStatus: "failed",
+    title: "Runners unavailable",
+    summarize: (ctx) => {
+      const where = ctx.pdcName?.trim() || ctx.locationName?.trim();
+      return where ? `${where} had no free runner capacity. Try again later, or run on your own private location.` : `We could not allocate runners in ${regionPhrase(ctx)}. Try again later, or run on your own private location.`;
+    }
+  }),
+  errorEntry({
+    cause: "provisioning_quota",
+    category: "provisioning",
+    terminalStatus: "failed",
+    title: "Capacity limit reached",
+    summarize: (ctx) => `We could not allocate runners in ${regionPhrase(ctx)} because the cloud capacity limit for that location was reached.`
+  }),
+  errorEntry({
+    cause: "provisioning_auth",
+    category: "provisioning",
+    terminalStatus: "failed",
+    title: "Runner allocation failed",
+    summarize: () => "We could not allocate runners because cloud credentials or permissions for this location are invalid. Please review your cloud connection settings."
+  }),
+  errorEntry({
+    cause: "provisioning_invalid_spec",
+    category: "provisioning",
+    terminalStatus: "failed",
+    title: "Invalid runner configuration",
+    summarize: (ctx) => `We could not allocate runners in ${regionPhrase(ctx)} because the runner image, region, or specification is not valid.`
+  }),
+  errorEntry({
+    cause: "provisioning_byoc_offline",
+    category: "provisioning",
+    terminalStatus: "failed",
+    title: "Private location unavailable",
+    summarize: (ctx) => {
+      const pdc = ctx.pdcName?.trim() || ctx.locationName?.trim() || "your private location";
+      return `We could not start runners in ${pdc}. The location is offline or could not retrieve the runner image.`;
+    }
+  }),
+  errorEntry({
+    cause: "provisioning_timeout",
+    category: "provisioning",
+    terminalStatus: "failed",
+    title: "Runners not ready in time",
+    summarize: () => "Runners did not become ready within the allowed time. Please try again or choose a different location."
+  }),
+  errorEntry({
+    cause: "provisioning_transient_exhausted",
+    category: "provisioning",
+    terminalStatus: "failed",
+    title: "Runner allocation failed",
+    summarize: (ctx) => `We could not allocate runners in ${regionPhrase(ctx)} after several attempts because of repeated temporary errors. Please try again later.`
+  }),
+  errorEntry({
+    cause: "provisioning_internal",
+    category: "provisioning",
+    terminalStatus: "failed",
+    title: "Runner allocation failed",
+    summarize: () => "We could not allocate runners because of an unexpected platform error. Please try again or contact support if this continues."
+  }),
+  errorEntry({
+    cause: "provisioning_partial",
+    category: "provisioning",
+    terminalStatus: "failed",
+    title: "Insufficient runners allocated",
+    summarize: (ctx) => {
+      const allocated = ctx.allocatedRunners ?? 0;
+      const planned2 = ctx.plannedRunners ?? allocated;
+      return `Only ${allocated} of ${planned2} planned runners could be allocated. This run was not started with partial capacity.`;
+    }
+  }),
+  errorEntry({
+    cause: "provisioning_fleet_unavailable",
+    category: "provisioning",
+    terminalStatus: "failed",
+    title: "Runner service unavailable",
+    summarize: () => "Runner allocation is temporarily unavailable. Please wait a moment and try again."
+  }),
+  // TASK-1488 SUBTASK-03 — a test dependency (virtual service, tunnel or browser fleet) never
+  // reached `ready` within the prepare deadline, or errored/was rejected mid-prepare. The message
+  // (`ctx.dependencyMessage`) already names the dependency and why, so the summary echoes it.
+  errorEntry({
+    cause: "dependency_unavailable",
+    category: "provisioning",
+    terminalStatus: "failed",
+    title: "Dependency unavailable",
+    summarize: (ctx) => ctx.dependencyMessage?.trim() || "This run could not start because one of its dependencies (a virtual service, tunnel or browser fleet) was not available."
+  }),
+  errorEntry({
+    cause: "compile_on_run_failed",
+    category: "provisioning",
+    terminalStatus: "failed",
+    title: "Steps could not be compiled",
+    summarize: (ctx) => ctx.compileMessage?.trim() || "The steps of this test could not be compiled before the run. No load was generated."
+  }),
+  runnerWarning(
+    "runner_out_of_memory",
+    "Runner out of memory",
+    (ctx) => `${runnerPhrase(ctx)} ran out of memory and stopped.`,
+    (ctx) => `${allRunnersPhrase(ctx, "All runners")} ran out of memory during the test.`
+  ),
+  runnerWarning(
+    "runner_disk_exhausted",
+    "Runner storage full",
+    (ctx) => `${runnerPhrase(ctx)} ran out of disk space while recording results.`,
+    (ctx) => `${allRunnersPhrase(ctx, "All runners")} ran out of disk space while recording results.`
+  ),
+  runnerWarning(
+    "runner_heartbeat_lost",
+    "Runner unresponsive",
+    (ctx) => `${runnerPhrase(ctx)} stopped responding during the test.`,
+    (ctx) => `${allRunnersPhrase(ctx, "All runners")} stopped responding during the test.`
+  ),
+  runnerWarning(
+    "runner_engine_exit_error",
+    "Test engine error",
+    (ctx) => {
+      const code = ctx.exitCode !== void 0 && ctx.exitCode !== null ? ` (exit code ${ctx.exitCode})` : "";
+      return `${runnerPhrase(ctx)} stopped because the test engine reported an error${code}.`;
+    },
+    (ctx) => {
+      const code = ctx.exitCode !== void 0 && ctx.exitCode !== null ? ` (exit code ${ctx.exitCode})` : "";
+      return `${allRunnersPhrase(ctx, "All runners")} stopped because the test engine reported an error${code}.`;
+    },
+    // TASK-1483: this cause is a generic engine exit with no confirmed platform cause — point the
+    // customer at their own engine output instead of the "reduce load" tip (SPEC D11).
+    " See the run's Logs tab for the engine's own error."
+  ),
+  runnerWarning(
+    "runner_engine_signal_kill",
+    "Runner stopped unexpectedly",
+    (ctx) => {
+      const signal = ctx.signal?.trim();
+      const detail = signal ? ` (${signal})` : "";
+      return `${runnerPhrase(ctx)} was stopped unexpectedly${detail}.`;
+    },
+    (ctx) => {
+      const signal = ctx.signal?.trim();
+      const detail = signal ? ` (${signal})` : "";
+      return `${allRunnersPhrase(ctx, "All runners")} ${ctx.plannedRunners === 1 ? "was" : "were"} stopped unexpectedly${detail}.`;
+    }
+  ),
+  runnerWarning(
+    "runner_boot_failed",
+    "Runner failed to start",
+    (ctx) => `${runnerPhrase(ctx)} stopped before the test produced performance results.`,
+    (ctx) => `${allRunnersPhrase(ctx, "All runners")} stopped before the test produced performance results.`
+  ),
+  runnerWarning(
+    "runner_install_tools_failed",
+    "Test tools could not be installed",
+    (ctx) => `${runnerPhrase(ctx)} could not install the tools required for this test engine.`,
+    (ctx) => `${allRunnersPhrase(ctx, "All runners")} could not install the tools required for this test engine.`
+  ),
+  runnerWarning(
+    "runner_outpost_finish_failed",
+    "Private runner reported failure",
+    // Two producers: a legacy claim-next engine that really exited non-zero (`outpost_finish_failed`)
+    // and an agent whose finish callback was rejected (`finish failed: …`) — the copy must hold for both.
+    (ctx) => `${runnerPhrase(ctx)} in your private location reported a failure, or could not report its result to MaxoPerf.`,
+    (ctx) => `${allRunnersPhrase(ctx, "All private runners")} reported a failure, or could not report their result to MaxoPerf.`,
+    " Check the runner logs in your private location."
+  ),
+  // TASK-1417 — error, not a per-runner warning: a hang is never a load symptom to tolerate,
+  // and (via errorEntry) it carries no "reduce load" tip.
+  errorEntry({
+    cause: "runner_engine_hang_after_completion",
+    category: "runner",
+    terminalStatus: "failed",
+    title: "Engine did not exit after the test finished",
+    summarize: (ctx) => `${ctx.allRunnersAffected ? allRunnersPhrase(ctx, "All runners") : runnerPhrase(ctx)} kept running after the test's planned duration because the test engine process did not exit, so the platform stopped it.`
+  }),
+  // TASK-1406 — engine-outcome causes. Only `playwright_no_tests_found` may name an engine: the
+  // rest are classified from Selenium outcomes too (D17), so their copy stays engine-neutral.
+  errorEntry({
+    cause: "playwright_no_tests_found",
+    category: "runner",
+    terminalStatus: "failed",
+    title: "Playwright found no tests",
+    summarize: () => "Playwright collected 0 tests from your script. Make sure it has test() blocks and that the file name matches testMatch."
+  }),
+  errorEntry({
+    cause: "script_load_error",
+    category: "runner",
+    terminalStatus: "failed",
+    title: "Script failed to load",
+    summarize: () => "Your script could not be loaded (a syntax or runtime error while importing it). See the error detail for the failing line."
+  }),
+  errorEntry({
+    cause: "script_dependency_missing",
+    category: "runner",
+    terminalStatus: "failed",
+    title: "Missing script dependency",
+    summarize: () => "A module your script imports is not available on the runner. Upload it with the test or remove the import."
+  }),
+  errorEntry({
+    cause: "browser_launch_failed",
+    category: "runner",
+    terminalStatus: "failed",
+    title: "Browser failed to start",
+    summarize: (ctx) => `The browser could not be launched on ${runnerPhrase(ctx).toLowerCase()}.`
+  }),
+  errorEntry({
+    cause: "browser_navigation_timeout",
+    category: "runner",
+    terminalStatus: "failed",
+    title: "Page navigation timed out",
+    summarize: (ctx) => `${oneRunnerScope(ctx, "every", "Every")} attempt timed out navigating to the target. If you wait for 'networkidle', prefer 'load' plus a wait for a specific element.`
+  }),
+  errorEntry({
+    cause: "target_unreachable",
+    category: "runner",
+    terminalStatus: "failed",
+    title: "Target unreachable",
+    summarize: () => "The runner could not reach the target (DNS lookup failed or the connection was refused). Check the URL and that it is reachable from the internet."
+  }),
+  errorEntry({
+    cause: "script_error_all_iterations",
+    category: "runner",
+    terminalStatus: "failed",
+    title: "Script never passed",
+    summarize: (ctx) => {
+      const attempts2 = ctx.attempts && ctx.attempts > 0 ? `${oneRunnerScope(ctx, "all", "All")} ${ctx.attempts} attempts` : `${oneRunnerScope(ctx, "every", "Every")} attempt`;
+      const kind = ctx.topErrorKind?.trim();
+      return `${attempts2} of your script failed.${kind ? ` Most common error: ${kind.replace(/_/g, " ")}.` : ""}`;
+    }
+  }),
+  errorEntry({
+    cause: "engine_no_results",
+    category: "runner",
+    terminalStatus: "failed",
+    title: "Test produced no results",
+    summarize: () => "The test engine ran but did not report any samples, or stopped reporting them. Check the run logs and runner CPU."
+  }),
+  errorEntry({
+    cause: "engine_config_error",
+    category: "runner",
+    terminalStatus: "failed",
+    title: "Invalid test configuration",
+    summarize: () => "MiniPerf rejected the test configuration. See the error detail for the setting it could not accept."
+  }),
+  runnerWarning(
+    "runner_overloaded",
+    "Runner overloaded",
+    (ctx) => `${runnerPhrase(ctx)} ran out of CPU or memory running its browsers and stopped responding.`,
+    (ctx) => `${allRunnersPhrase(ctx, "All runners")} ran out of CPU or memory running ${ctx.plannedRunners === 1 ? "its" : "their"} browsers and stopped responding.`,
+    " Lower the browsers per runner or choose a larger runner size."
+  ),
+  runnerWarning(
+    "k6_script_abort",
+    "Script aborted the test",
+    (ctx) => `${runnerPhrase(ctx)} was aborted by script: ${ctx.engineMessage ?? "exec.test.abort() was called"}.`,
+    (ctx) => `The test was aborted by script: ${ctx.engineMessage ?? "exec.test.abort() was called"}`,
+    ""
+  ),
+  runnerWarning(
+    "k6_thresholds_breached",
+    "Script thresholds failed",
+    (ctx) => `${runnerPhrase(ctx)} failed the script's own k6 thresholds: ${ctx.engineMessage ?? "see the engine logs"}.`,
+    (ctx) => `The script's own k6 thresholds failed: ${ctx.engineMessage ?? "see the engine logs"}`,
+    ""
+  ),
+  errorEntry({
+    cause: "stopped_by_member_script_abort",
+    category: "composite",
+    terminalStatus: "failed",
+    title: "Stopped by another member",
+    summarize: () => "Stopped before any runner started: another member's script aborted the test, which stops the whole VarioTest."
+  }),
+  errorEntry({
+    cause: "runner_bundle_invalid",
+    category: "runner",
+    terminalStatus: "failed",
+    title: "Invalid test bundle",
+    summarize: (ctx) => `${runnerPhrase(ctx)} could not start because the test bundle is invalid or incomplete.`
+  }),
+  errorEntry({
+    cause: "runner_config_env_error",
+    category: "runner",
+    terminalStatus: "failed",
+    title: "Configuration error",
+    summarize: (ctx) => `${runnerPhrase(ctx)} could not start because required configuration or secrets are missing.`
+  }),
+  platformRunnerWarning(
+    "reconciler_allocation_released",
+    "Runner allocation lost",
+    (ctx) => `${runnerPhrase(ctx)} lost its infrastructure allocation while the test was still active.`,
+    (ctx) => `${allRunnersPhrase(ctx, "All runners")} lost their infrastructure allocation while the test was still active.`
+  ),
+  platformRunnerWarning(
+    "reconciler_allocation_failed",
+    "Runner allocation failed",
+    (ctx) => `Infrastructure allocation for ${runnerPhrase(ctx).toLowerCase()} did not succeed.`,
+    (ctx) => `${allRunnersPhrase(ctx, "All runners")} could not retain a valid infrastructure allocation.`
+  ),
+  platformRunnerWarning(
+    "reconciler_orphan_runner",
+    "Runner orphaned",
+    (ctx) => `${runnerPhrase(ctx)} could not be matched to active infrastructure and was marked as unavailable.`,
+    (ctx) => `${allRunnersPhrase(ctx, "All runners")} could not be matched to active infrastructure.`
+  ),
+  platformRunnerWarning(
+    "reconciler_heartbeat_timeout",
+    "Runner unresponsive",
+    (ctx) => `${runnerPhrase(ctx)} did not send health signals within the expected interval.`,
+    (ctx) => `${allRunnersPhrase(ctx, "All runners")} did not send health signals within the expected interval.`
+  ),
+  cancelledEntry({
+    cause: "reconciler_stopping_drain_timeout",
+    category: "platform",
+    terminalStatus: "cancelled",
+    title: "Stop timed out",
+    summarize: () => "This run was taking longer than expected to stop; the platform completed the shutdown to avoid leaving it active indefinitely."
+  }),
+  errorEntry({
+    cause: "orchestration_workflow_failed",
+    category: "platform",
+    terminalStatus: "failed",
+    title: "Run could not be completed",
+    summarize: () => "This run could not be completed. Please try again, or contact support if the problem persists."
+  }),
+  cancelledEntry({
+    cause: "orchestration_cancel_graceful_timeout",
+    category: "platform",
+    terminalStatus: "cancelled",
+    title: "Cancel timed out",
+    summarize: () => "This run was cancelled, but not all runners stopped within the graceful period; remaining runners were stopped to finish the cancellation."
+  }),
+  cancelledEntry({
+    cause: "orchestration_cancel_unresponsive",
+    category: "platform",
+    terminalStatus: "cancelled",
+    title: "Cancel completed forcefully",
+    summarize: () => "This run was cancelled, but one or more runners did not acknowledge the stop request; they were stopped to complete the cancellation."
+  }),
+  errorEntry({
+    cause: "bundle_render_failed",
+    category: "platform",
+    terminalStatus: "failed",
+    title: "Test bundle could not be prepared",
+    summarize: () => "The execution bundle for this test could not be prepared from your files. Review the test configuration and file uploads."
+  }),
+  errorEntry({
+    cause: "bundle_merge_conflict",
+    category: "platform",
+    terminalStatus: "failed",
+    title: "Test configuration invalid",
+    summarize: () => "The test configuration could not be merged into a valid execution file. Review your MiniPerf or engine scripts."
+  }),
+  errorEntry({
+    cause: "secrets_resolution_failed",
+    category: "platform",
+    terminalStatus: "failed",
+    title: "Secrets could not be loaded",
+    summarize: () => "This run could not start because one or more required secrets could not be loaded. Review secret bindings on the test."
+  }),
+  errorEntry({
+    cause: "vario_child_failed",
+    category: "composite",
+    terminalStatus: "failed",
+    title: "Scenario run failed",
+    summarize: (ctx) => {
+      const name7 = ctx.childRunName?.trim();
+      return name7 ? `This composite run failed because the scenario \u201C${name7}\u201D did not succeed.` : "This composite run failed because one of its scenario runs did not succeed.";
+    }
+  }),
+  cancelledEntry({
+    cause: "vario_all_children_cancelled",
+    category: "composite",
+    terminalStatus: "cancelled",
+    title: "All scenarios cancelled",
+    summarize: () => "This composite run was cancelled because all of its scenario runs were cancelled."
+  }),
+  errorEntry({
+    cause: "unknown",
+    category: "unknown",
+    terminalStatus: "failed",
+    title: "Run unsuccessful",
+    summarize: () => "This run did not complete successfully."
+  })
+];
+var START_BLOCKED_REASON_CATALOG = [
+  {
+    reason: "test_validation_failed",
+    category: "platform",
+    title: "Test validation failed",
+    summarize: () => "This test cannot be run until its files pass validation. Open the Files tab, resolve the reported issues, and try again."
+  },
+  {
+    reason: "test_validation_unknown",
+    category: "platform",
+    title: "Test not ready",
+    summarize: () => "This test does not have a valid entrypoint file yet. Upload an entrypoint and wait for validation to complete."
+  },
+  {
+    reason: "browser_test_no_steps",
+    category: "platform",
+    title: "Test has no steps",
+    summarize: () => "This browser test has no steps to run yet. Add at least one step to its first scenario, then run it again."
+  },
+  {
+    reason: "quota_runs_exhausted",
+    category: "limits",
+    title: "Test run allowance exhausted",
+    summarize: (ctx) => `You have used the test runs included in your plan for this period${quotaPairPhrase(ctx)}. Upgrade your plan or wait for the next billing period.`
+  },
+  {
+    // TASK-1137 — canonical vu_hours start-block reason (emitted going forward).
+    reason: "quota_vu_hours_exhausted",
+    category: "limits",
+    title: "Virtual user-hours quota exhausted",
+    summarize: (ctx) => `You have used the virtual user-hours included in your plan for this period${quotaPairPhrase(ctx)}. Upgrade your plan or wait for the next billing period.`
+  },
+  {
+    // Legacy string — kept parseable for stored runs / older clients (accept-old).
+    reason: "quota_vu_minutes_exhausted",
+    category: "limits",
+    title: "Virtual-user minutes exhausted",
+    summarize: (ctx) => `You have used the virtual-user minutes included in your plan for this period${quotaPairPhrase(ctx)}.`
+  },
+  {
+    reason: "concurrency_limit_reached",
+    category: "limits",
+    title: "Concurrent run limit reached",
+    summarize: () => "Your account already has the maximum number of runs in progress. Wait for a run to finish or upgrade your plan."
+  },
+  {
+    reason: "plan_entitlement_missing",
+    category: "limits",
+    title: "Plan upgrade required",
+    summarize: (ctx) => {
+      const feature = ctx.entitlementName?.trim();
+      return feature ? `This test requires \u201C${feature}\u201D, which is not included in your current plan.` : "This test requires a capability that is not included in your current plan.";
+    }
+  },
+  {
+    reason: "location_unavailable",
+    category: "provisioning",
+    title: "Location unavailable",
+    summarize: (ctx) => {
+      const loc = ctx.locationName?.trim() || regionPhrase(ctx);
+      return `The execution location \u201C${loc}\u201D is not available. Choose another location and try again.`;
+    }
+  },
+  {
+    reason: "billing_account_suspended",
+    category: "limits",
+    title: "Account billing issue",
+    summarize: () => "New runs cannot be started until billing on your account is resolved. Open Billing in the console for details."
+  },
+  {
+    reason: "openfga_denied",
+    category: "platform",
+    title: "Permission denied",
+    summarize: () => "You do not have permission to start a run for this test. Ask a workspace administrator to grant access."
+  }
+];
+var runCauseById = new Map(RUN_FAILURE_CAUSE_CATALOG.map((row2) => [row2.cause, row2]));
+var startBlockedById = new Map(START_BLOCKED_REASON_CATALOG.map((row2) => [row2.reason, row2]));
+var RUN_FAILURE_CAUSE_IDS = RUN_FAILURE_CAUSE_CATALOG.map((r) => r.cause);
+var START_BLOCKED_REASON_IDS = START_BLOCKED_REASON_CATALOG.map((r) => r.reason);
+var RUN_FAILURE_WARNING_CAUSE_IDS = RUN_FAILURE_CAUSE_CATALOG.filter(
+  (r) => r.severity === "warning"
+).map((r) => r.cause);
+
+// ../packages/resource-schemas/src/validate-refs.ts
+function collect(node, segs2, at3, out2, nest2) {
+  if (!segs2.length) return void out2.push([at3, node]);
+  const [head, ...rest] = segs2;
+  const arr2 = head.endsWith("[]");
+  const name7 = arr2 ? head.slice(0, -2) : head;
+  const child = node && typeof node === "object" ? node[name7] : void 0;
+  const here = at3 ? `${at3}.${name7}` : name7;
+  if (child === void 0) return;
+  if (!arr2) return collect(child, rest, here, out2);
+  const visit2 = (list6, base7) => list6.forEach((c, i) => {
+    collect(c, rest, `${base7}[${i}]`, out2);
+    for (const k of nest2 ?? []) {
+      const inner = c?.[k];
+      if (Array.isArray(inner)) visit2(inner, `${base7}[${i}].${k}`);
+    }
+  });
+  if (Array.isArray(child)) visit2(child, here);
+}
+function validateRefs(kind, value3) {
+  const errors = [];
+  for (const ref2 of KIND_META.find((k) => k.kind === kind)?.refs ?? []) {
+    const found = [];
+    collect(value3, ref2.path.split("."), "", found, ref2.nest);
+    for (const [path, v] of found) {
+      if (typeof v !== "string" || !v.startsWith("maxoperf://")) continue;
+      const r = parseUri(v, { kinds: ref2.kinds, field: path });
+      if (!r.ok) errors.push(r.error);
+    }
+  }
+  return errors;
+}
+
+// ../packages/resource-schemas/src/envelope.ts
+var isObj4 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+function parseResourceYaml(text5, path) {
+  const docs2 = [];
+  const anchored = /* @__PURE__ */ new Set();
+  try {
+    loadAll(
+      text5,
+      (doc) => {
+        docs2.push(doc);
+      },
+      {
+        schema: JSON_SCHEMA,
+        listener(event2, state) {
+          if (event2 === "close" && "anchor" in state && typeof state.anchor === "string" && "documents" in state && Array.isArray(state.documents)) {
+            anchored.add(state.documents.length);
+          }
+        }
+      }
+    );
+  } catch (e) {
+    return { ok: false, errors: [`${path}: invalid YAML: ${e.message.split("\n")[0]}`] };
+  }
+  const present2 = docs2.map((doc, index) => ({ doc, index })).filter(({ doc }) => doc !== void 0 && doc !== null);
+  const errors = [];
+  const warnings2 = [];
+  const resources = [];
+  present2.forEach(({ doc, index }, i) => {
+    const prefix = present2.length > 1 ? `${path} (document ${i + 1}): ` : `${path}: `;
+    if (!isObj4(doc)) return void errors.push(`${prefix}must be a YAML mapping`);
+    const http2 = doc["httpRequests"];
+    if (anchored.has(index) && (isObj4(http2) && http2["version"] === 2 || (doc["type"] === "browser-control-version" || inspectBrowserDecisionControls(doc["browserSteps"]).present)))
+      return void errors.push(`${prefix}decision controls cannot use YAML anchors or aliases`);
+    const kind = doc["kind"] === void 0 ? "test" : doc["kind"];
+    const entry29 = typeof kind === "string" ? entryFor(kind) : void 0;
+    if (!entry29)
+      return void errors.push(
+        `${prefix}unknown kind '${String(kind)}' (known kinds: ${kindNames().join(", ")})`
+      );
+    const supported = Object.keys(entry29.versions).map(Number);
+    if (typeof doc["version"] !== "number" || !supported.includes(doc["version"])) {
+      return void errors.push(
+        `${prefix}version must be one of [${supported.join(", ")}] (got ${JSON.stringify(doc["version"])})`
+      );
+    }
+    const version4 = doc["version"];
+    const schema21 = entry29.versions[version4].schema;
+    let input = doc;
+    const m2 = /^1\.(\d+)$/.exec(String(doc["schemaVersion"] ?? ""));
+    const supportedMinor = Number(entry29.schemaVersion.split(".")[1]);
+    if (m2 && Number(m2[1]) > supportedMinor) {
+      const known = new Set(Object.keys(schema21.shape));
+      const extra = Object.keys(doc).filter((k) => !known.has(k));
+      input = Object.fromEntries(Object.entries(doc).filter(([k]) => known.has(k)));
+      for (const k of extra)
+        warnings2.push(
+          `${prefix}ignoring unknown key '${k}' (file schemaVersion ${doc["schemaVersion"]} is newer than this reader's 1.${supportedMinor})`
+        );
+    }
+    const r = schema21.safeParse(input);
+    if (!r.success) return void errors.push(...formatIssues(r.error.issues, prefix));
+    const value3 = r.data;
+    const refErrors = validateRefs(kind, value3);
+    if (refErrors.length) return void errors.push(...refErrors.map((e) => `${prefix}${e}`));
+    warnings2.push(
+      ...(entry29.versions[version4].warnings?.(value3) ?? []).map((w) => `${prefix}${w}`)
+    );
+    resources.push({ kind, version: version4, value: value3 });
+  });
+  if (errors.length) return { ok: false, errors };
+  if (!resources.length) return { ok: false, errors: [`${path}: no resource document found`] };
+  return { ok: true, resources, warnings: warnings2 };
+}
+
+// ../packages/resource-schemas/src/derive-key.ts
+function deriveKey(relPath) {
+  const rel = relPath.replace(/\\/g, "/").replace(/^\.\//, "");
+  const noExt = (p) => p.replace(/\.[^./]*$/, "");
+  const dirs = /* @__PURE__ */ new Set(["tests", ...Object.keys(kindDirs())]);
+  const inner = (p) => {
+    const parts = p.split("/");
+    return parts.length === 2 && dirs.has(parts[0]) ? noExt(parts[1]) : noExt(p);
+  };
+  const at3 = rel.lastIndexOf(".maxoperf/");
+  let raw;
+  if (at3 === 0) raw = inner(rel.slice(".maxoperf/".length));
+  else if (at3 > 0 && rel[at3 - 1] === "/") raw = `${rel.slice(0, at3 - 1)}/${inner(rel.slice(at3 + ".maxoperf/".length))}`;
+  else raw = noExt(rel);
+  const key = raw.replace(/\//g, "-").toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "").slice(0, 63).replace(/-$/, "");
+  if (!key) throw new Error(`cannot derive a key from '${relPath}': set an explicit key:`);
+  return key;
+}
+
+// ../packages/resource-schemas/src/ops-export.ts
+var OPS_DEFAULTS = {
+  "alert-rule": { tagFilter: [], respectMaintenance: true, enabled: true },
+  "alert-maintenance-window": { tagFilter: [] },
+  "notification-integration": { enabled: true },
+  "notification-rule": { tagFilter: [], enabled: true },
+  "deploy-hook": { urlConfigKey: "TARGET_URL", allowedOverrideKeys: [] },
+  "apm-integration": { sendMarkers: true, tags: [] },
+  "git-connection": {},
+  dashboard: { isDefault: false }
+};
+
+// ../packages/resource-schemas/src/kinds/targets/v1.ts
+var kinds = KIND_META.map((k) => k.kind).join("|");
+var placement4 = {
+  workspace: d(external_exports2.string().optional(), "Workspace NAME (overridable default) or entity id (a pin)."),
+  project: d(external_exports2.string().optional(), "Project NAME (overridable default) or entity id (a pin).")
+};
+var vars = d(
+  external_exports2.record(external_exports2.string(), external_exports2.union([external_exports2.string(), external_exports2.number(), external_exports2.boolean()])).optional(),
+  "Values for ${var.NAME} tokens in resource files. Never put secrets here: use `valueFrom: {env: NAME}`."
+);
+var targetsSchema = external_exports2.strictObject({
+  version: d(external_exports2.literal(1), "File format major version. Always 1."),
+  defaults: d(
+    external_exports2.strictObject({ ...placement4, source: d(external_exports2.string().optional(), "Ledger source id, e.g. github:acme/shop.") }).optional(),
+    "Placement and source used when no flag, target or file says otherwise."
+  ),
+  vars,
+  targets: d(
+    external_exports2.record(
+      external_exports2.string(),
+      external_exports2.strictObject({
+        account: d(external_exports2.string().optional(), "Account entity id this target deploys to."),
+        ...placement4,
+        vars,
+        adopt: d(
+          external_exports2.record(external_exports2.string().regex(new RegExp(`^maxoperf://(?:${kinds})/${KEY_PATTERN}$`)), external_exports2.string()).optional(),
+          'Binds a resource key to an existing resource id IN THIS TARGET: { "maxoperf://<kind>/<key>": "<resourceId>" }.'
+        )
+      })
+    ).optional(),
+    "Named deploy destinations (staging, prod, ...), selected with --target."
+  )
+});
+
+// ../packages/cli/src/core/engine/order.ts
+function findCycle(nodes) {
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  const state = /* @__PURE__ */ new Map();
+  const stack = [];
+  const visit2 = (id3) => {
+    if (state.get(id3) === 2) return void 0;
+    if (state.get(id3) === 1) return [...stack.slice(stack.indexOf(id3)), id3];
+    state.set(id3, 1);
+    stack.push(id3);
+    for (const d2 of byId.get(id3).deps) if (byId.has(d2)) {
+      const c = visit2(d2);
+      if (c) return c;
+    }
+    stack.pop();
+    state.set(id3, 2);
+    return void 0;
+  };
+  for (const n of nodes) {
+    const c = visit2(n.id);
+    if (c) return c;
+  }
+  return void 0;
+}
+var byTier = (a, b) => a.tier - b.tier || a.id.localeCompare(b.id);
+function waves(nodes) {
+  const done = /* @__PURE__ */ new Set();
+  const ids = new Set(nodes.map((n) => n.id));
+  let rest = [...nodes];
+  const out2 = [];
+  while (rest.length) {
+    const ready = rest.filter((n) => n.deps.every((d2) => !ids.has(d2) || done.has(d2))).sort(byTier);
+    if (!ready.length) break;
+    out2.push(ready);
+    for (const n of ready) done.add(n.id);
+    rest = rest.filter((n) => !done.has(n.id));
+  }
+  return out2;
+}
+async function runDag(nodes, cap, run3, onSkip) {
+  const ids = new Set(nodes.map((n) => n.id));
+  const state = /* @__PURE__ */ new Map();
+  const pending2 = new Map(nodes.map((n) => [n.id, n]));
+  const running = /* @__PURE__ */ new Set();
+  while (pending2.size || running.size) {
+    let progressed = true;
+    while (progressed) {
+      progressed = false;
+      for (const n of [...pending2.values()].sort(byTier)) {
+        const failed = n.deps.find((d2) => ids.has(d2) && state.get(d2) === false);
+        if (failed) {
+          pending2.delete(n.id);
+          state.set(n.id, false);
+          onSkip(n, failed);
+          progressed = true;
+        }
+      }
+    }
+    for (const n of [...pending2.values()].sort(byTier)) {
+      if (running.size >= cap) break;
+      if (!n.deps.every((d2) => !ids.has(d2) || state.get(d2) === true)) continue;
+      pending2.delete(n.id);
+      const p = run3(n).then((ok) => void state.set(n.id, ok)).finally(() => void running.delete(p));
+      running.add(p);
+    }
+    if (!running.size) break;
+    await Promise.race(running);
+  }
+  if (pending2.size) throw new ConfigError(`dependency cycle among: ${[...pending2.keys()].sort().join(", ")}`);
+}
+
+// ../packages/cli/src/core/engine/render.ts
+var OUTPUT_SCHEMA_VERSION = "1.2";
+var val = (v) => v === void 0 ? "(unset)" : JSON.stringify(v);
+var diffLine = (d2) => d2.note ?? `${d2.path}: ${val(d2.from)} -> ${val(d2.to)}`;
+function mark(i) {
+  if (i.action === "error") return "!";
+  if (i.action === "create") return "+";
+  if (i.action === "unchanged" || i.action === "retarget") return "=";
+  return "~";
+}
+function orderedItems(plan2) {
+  const live = plan2.items.filter((i) => i.action !== "error");
+  const placed = waves(live);
+  const errs = plan2.items.filter((i) => i.action === "error");
+  return errs.length ? [...placed, errs] : placed;
+}
+function renderPlan(plan2, redact = (s) => s) {
+  const out2 = [];
+  for (const w of plan2.warnings) out2.push(`warning: ${w}`);
+  for (const f of plan2.fileErrors) out2.push(`! ${f.message}`);
+  orderedItems(plan2).forEach((wave, n) => {
+    out2.push(`step ${n + 1}:`);
+    for (const i of wave) {
+      const head = `  ${mark(i)} ${i.uri}`;
+      const binds = i.binds.length ? ` -> binds ${i.binds.join(", ")}` : "";
+      if (i.action === "error") out2.push(`${head}  ${i.error.message}`);
+      else if (i.action === "create") out2.push(`${head}${binds}${i.orphanOf ? `  (new resource; old ${i.orphanOf.resourceId} becomes an orphan)` : ""}`);
+      else if (i.action === "unchanged") out2.push(`${head}  no changes${i.retarget ? `  retarget ${i.retarget.target} -> ${plan2.target}` : ""}`);
+      else {
+        const tags2 = [
+          i.action === "adopt" ? "adopt (will be pruned by this repo if removed from git)" : i.action === "revive" ? `revive ${i.revive.orphan.resourceId}` : "",
+          i.retarget ? `retarget ${i.retarget.target} -> ${plan2.target}` : "",
+          i.willRestart ? "will restart (drains current run)" : ""
+        ].filter(Boolean).join(", ");
+        out2.push(`${head}${binds}${tags2 ? `  ${tags2}` : ""}`);
+        for (const d2 of i.diffs) out2.push(`      ${diffLine(d2)}`);
+      }
+      if (i.owner) out2.push(`      owner: ${i.owner}`);
+    }
+  });
+  for (const o of plan2.orphans) {
+    const uri = `maxoperf://${o.entry.kind}/${o.baseKey}`;
+    if (o.gone) out2.push(`  ledger entry dropped (resource gone) ${uri} (old ${o.entry.resourceId})`);
+    else {
+      out2.push(`  orphan ${uri} (old ${o.entry.resourceId}) ${o.successor ? "- removed by --prune" : `kept: no live successor under ${o.baseKey}`}`);
+    }
+  }
+  for (const p of plan2.prune.filter((x2) => !x2.orphan)) out2.push(`  - maxoperf://${p.entry.kind}/${p.entry.key} (${p.entry.resourceId})  delete (prune)${p.blockedBy ? ` REFUSED: ${p.blockedBy}` : ""}${p.handler.pruneWarning ? `
+      WARNING: ${p.handler.pruneWarning}` : ""}`);
+  const count4 = (a) => plan2.items.filter((i) => i.action === a).length;
+  out2.push(`Plan: ${count4("create")} to create, ${count4("update") + count4("revive")} to update, ${count4("adopt")} to adopt, ${count4("unchanged")} unchanged, ${plan2.prune.filter((p) => !p.orphan).length} to prune, ${count4("error")} errors`);
+  return redact(out2.join("\n"));
+}
+var ACTION = { unchanged: "no-change", error: "skip" };
+function reviewedRunBounds(item2) {
+  const load4 = item2.doc.spec["loadProfile"];
+  if (item2.doc.kind !== "test" || item2.error || !isObj3(load4)) return void 0;
+  const bounds = {};
+  for (const key of ["virtualUsers", "agentCount", "durationSeconds", "iterations"]) {
+    const value3 = load4[key];
+    if (typeof value3 === "number" && Number.isFinite(value3) && value3 > 0) bounds[key] = value3;
+  }
+  if (!Object.keys(bounds).length) return void 0;
+  const stop = load4["loadStopMode"];
+  if (stop === "duration" || stop === "iterations") bounds["loadStopMode"] = stop;
+  return bounds;
+}
+function planJson(plan2, exitCode, pending2, redact = (s) => s, review) {
+  const changes = [];
+  for (const w of orderedItems(plan2)) {
+    for (const i of w) {
+      const runBounds = review ? reviewedRunBounds(i) : void 0;
+      changes.push({
+        action: i.retarget && i.action === "unchanged" ? "retarget" : ACTION[i.action] ?? i.action,
+        uri: i.uri,
+        kind: i.doc.kind,
+        key: i.doc.key,
+        name: i.doc.name,
+        ...i.binds.length ? { binds: i.binds } : {},
+        ...i.error ? { error: redact(i.error.message) } : {},
+        ...i.owner ? { owner: i.owner } : {},
+        ...i.diffs.length ? { diffs: i.diffs.map((d2) => redact(diffLine(d2))) } : {},
+        ...review ? {
+          path: i.doc.path,
+          scope: i.doc.scope,
+          ...i.diffs.length ? { reviewDiffs: i.diffs.map((diff) => diff.note !== void 0 ? { path: redact(diff.path), note: redact(diff.note) } : { path: redact(diff.path), before: redact(val(diff.from)), after: redact(val(diff.to)) }) } : {}
+        } : {},
+        ...runBounds ? { runBounds } : {}
+      });
+    }
+  }
+  for (const o of plan2.orphans) changes.push({ action: o.gone ? "skip" : "orphan", uri: `maxoperf://${o.entry.kind}/${o.baseKey}`, kind: o.entry.kind, key: o.baseKey, name: o.entry.name, resourceId: o.entry.resourceId, deletePlanned: plan2.prune.some((p) => p.orphan && p.entry === o.entry) });
+  for (const p of plan2.prune.filter((x2) => !x2.orphan)) changes.push({ action: "delete", uri: `maxoperf://${p.entry.kind}/${p.entry.key}`, kind: p.entry.kind, key: p.entry.key, name: p.entry.name, resourceId: p.entry.resourceId });
+  for (const f of plan2.fileErrors) changes.push({ action: "skip", uri: f.file, error: redact(f.message) });
+  return { schemaVersion: "1.3", command: "plan", exitCode, changes, pending: pending2, ...plan2.warnings.length ? { warnings: plan2.warnings } : {}, ...review ? { review } : {} };
+}
+function pushJson(command, results, exitCode, redact = (s) => s) {
+  const clean2 = results.map((r) => JSON.parse(redact(JSON.stringify(r))));
+  return { schemaVersion: OUTPUT_SCHEMA_VERSION, command, tests: clean2, ...clean2.some((r) => r.kind && r.kind !== "test") ? { resources: clean2.filter((r) => r.kind && r.kind !== "test") } : {}, exitCode };
+}
+
+// ../packages/cli/src/core/resources/render.ts
+function omit2(o, paths) {
+  const out2 = { ...o };
+  for (const p of paths) {
+    const [head, ...rest] = p.split(".");
+    if (!(head in out2)) continue;
+    const v = out2[head];
+    if (!rest.length) delete out2[head];
+    else if (v && typeof v === "object" && !Array.isArray(v)) out2[head] = omit2(v, [rest.join(".")]);
+  }
+  return out2;
+}
+function uriFor(kind, item2) {
+  const id3 = typeof item2["id"] === "string" ? item2["id"] : void 0;
+  const name7 = typeof item2["name"] === "string" ? item2["name"] : void 0;
+  const ledger = entryFor(kind)?.ledgerId;
+  if (id3 && ledger && "prefix" in ledger && new RegExp(`^${ledger.prefix}-[0-9a-f]{10}$`).test(id3)) return formatUri({ kind, id: id3 });
+  if (name7 && entryFor(kind)?.naturalKey.join() === "name") return formatUri({ kind, name: name7 });
+  return formatUri({ kind, key: (name7 ?? id3 ?? "unknown").toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 63) || "unknown" });
+}
+var at2 = (o, path) => path.split(".").reduce((v, k) => v && typeof v === "object" ? v[k] : void 0, o);
+var cell = (v) => v === void 0 || v === null ? "" : typeof v === "object" ? JSON.stringify(v) : String(v);
+function table(rows2, columns) {
+  const cells = [columns.map((c) => c.toUpperCase()), ...rows2.map((r) => columns.map((c) => cell(at2(r, c))))];
+  const widths = columns.map((_, i) => Math.max(...cells.map((r) => r[i].length)));
+  return `${cells.map((r) => r.map((c, i) => c.padEnd(widths[i])).join("  ").trimEnd()).join("\n")}
+`;
+}
+function listDoc(kind, items2) {
+  return {
+    schemaVersion: OUTPUT_SCHEMA_VERSION,
+    kind,
+    exitCode: 0,
+    items: items2.map((i) => ({ ...i, uri: uriFor(kind, i), resourceId: i["id"], ...typeof i["name"] === "string" ? { name: i["name"] } : {} }))
+  };
+}
+function describeDoc(kind, uri, resource, extra = {}) {
+  return { schemaVersion: OUTPUT_SCHEMA_VERSION, command: "describe", exitCode: 0, kind, uri, resource, ...extra };
+}
+function emit(format3, doc, human) {
+  return format3 === "json" ? `${JSON.stringify(doc, null, 2)}
+` : format3 === "yaml" ? dump(doc, { lineWidth: 120, noRefs: true }) : human();
+}
+
+// ../packages/cli/src/core/miniperf-approval.ts
+function approval(value3) {
+  const result = miniPerfInteractiveApproval.safeParse(value3);
+  if (!result.success)
+    throw new ConfigError(
+      "Supply a fresh reviewed MiniPerf approval with decide, evidence origins and a maximum of 30 decisions."
+    );
+  return result.data;
+}
+function checkoutContains(file4, start2) {
+  function contains(dir2) {
+    const path = (0, import_node_path3.relative)(dir2, file4);
+    return !(0, import_node_path3.isAbsolute)(path) && path !== ".." && !path.startsWith(".." + import_node_path3.sep);
+  }
+  let dir = (0, import_node_fs3.realpathSync)(start2);
+  if (contains(dir)) return true;
+  while (true) {
+    if ((0, import_node_fs3.existsSync)((0, import_node_path3.join)(dir, ".git")) && contains(dir)) return true;
+    const parent = (0, import_node_path3.dirname)(dir);
+    if (parent === dir) return false;
+    dir = parent;
+  }
+}
+function privatePath(file4, ctx) {
+  const cwd = ctx.deps.cwd ?? process.cwd();
+  return (0, import_node_path3.isAbsolute)(file4) && (0, import_node_fs3.realpathSync)((0, import_node_path3.dirname)(file4)) === (0, import_node_path3.dirname)((0, import_node_path3.resolve)(file4)) && ![cwd, (0, import_node_path3.resolve)(cwd, ctx.engine().root)].some((dir) => checkoutContains((0, import_node_path3.resolve)(file4), dir));
+}
+function approvalFile(file4, ctx) {
+  let parsed;
+  try {
+    if (!privatePath(file4, ctx) || (0, import_node_fs3.realpathSync)(file4) !== (0, import_node_path3.resolve)(file4)) throw Error();
+    const fd = (0, import_node_fs3.openSync)(
+      file4,
+      import_node_fs3.constants.O_RDONLY | import_node_fs3.constants.O_NONBLOCK | (import_node_fs3.constants.O_NOFOLLOW ?? 0)
+    );
+    try {
+      const stat2 = (0, import_node_fs3.fstatSync)(fd);
+      const limit2 = ctx.str("review-key") ? 8 * 1024 * 1024 : 65536;
+      if (!stat2.isFile() || stat2.nlink !== 1 || stat2.size > limit2 || process.platform !== "win32" && stat2.mode & 63)
+        throw Error();
+      parsed = JSON.parse((0, import_node_fs3.readFileSync)(fd, "utf8"));
+    } finally {
+      (0, import_node_fs3.closeSync)(fd);
+    }
+  } catch {
+    throw new ConfigError(
+      "Use an absolute path to a private MiniPerf approval JSON file outside the checkout (mode 600)."
+    );
+  }
+  return parsed;
+}
+function launchKey(ctx, accountId, review, selection2) {
+  return sha2563(JSON.stringify([ctx.engine().apiBase, accountId, review, selection2]));
+}
+function saveLaunchReview(ctx, snapshot, selection2) {
+  const o = ctx.engine();
+  const reviewKey = launchKey(ctx, o.accountFlag ?? o.accountId, snapshot, selection2);
+  const output = ctx.str("output");
+  if (output) {
+    try {
+      const json3 = JSON.stringify({ review: snapshot, selection: selection2 });
+      if (!privatePath(output, ctx) || Buffer.byteLength(json3) > 8 * 1024 * 1024) throw Error();
+      (0, import_node_fs3.writeFileSync)(output, json3, { flag: "wx", mode: 384 });
+    } catch {
+      throw new ConfigError(
+        "Save the review to a new absolute --output path outside the checkout (maximum 8 MiB)."
+      );
+    }
+  }
+  return { review: omit2(snapshot, ["quoteRevision"]), selection: selection2, reviewKey };
+}
+function readLaunchReview(ctx, accountId) {
+  const file4 = ctx.str("miniperf-approval-file");
+  if (!file4 || !ctx.str("review-key"))
+    throw new ConfigError(
+      "Pass --miniperf-approval-file and --review-key from miniperf launch-review."
+    );
+  const saved = approvalFile(file4, ctx);
+  const parsed = miniPerfLaunchReviewV2.safeParse(isObj3(saved) && saved.review);
+  if (!parsed.success || !isObj3(saved) || !isObj3(saved.selection) || launchKey(ctx, accountId, parsed.data, saved.selection) !== ctx.str("review-key"))
+    throw new ConfigError(
+      "The launch review or destination changed. Use miniperf launch-review again."
+    );
+  const review = parsed.data;
+  try {
+    const miniPerfLaunchApproval = createMiniPerfLaunchApproval(
+      review,
+      {
+        authorizePreparation: ctx.flag("authorize-preparation"),
+        authorizeLive: ctx.flag("authorize-live")
+      },
+      ctx.deps.now?.()
+    );
+    return { miniPerfLaunchApproval, selection: saved.selection };
+  } catch {
+    if (Date.parse(review.expiresAt) <= (ctx.deps.now?.() ?? Date.now()))
+      throw new ConfigError("The launch review expired. Use miniperf launch-review again.");
+    if (!review.preparation.estimate || !review.live.estimate)
+      throw new ConfigError("An estimate is unavailable. Retry miniperf launch-review.");
+    if (review.scope === "occurrence" && !review.preparedDigest)
+      throw new ConfigError(
+        "A schedule requires the exact prepared operations. Review the prepared steps first."
+      );
+    const flags2 = [
+      review.preparation.required && "--authorize-preparation",
+      review.preparedDigest && review.live.approvalRequired && "--authorize-live"
+    ].filter(Boolean);
+    throw new ConfigError(
+      flags2.length ? "After reviewing the costs and permissions, supply exactly " + flags2.join(" ") + "." : "This selection needs no paid consent. Omit --authorize-preparation and --authorize-live."
+    );
+  }
+}
+function runApproval(ctx, accountId, runId2) {
+  const file4 = ctx.values["miniperf-approval-file"];
+  const inline = ctx.values["miniperf-approval"];
+  if (ctx.values["review-key"] !== void 0 || ctx.flag("authorize-preparation") || ctx.flag("authorize-live")) {
+    if (["miniperf-approval", "data", "engine-kind", "recording-layout", "config-overrides"].some(
+      (f) => ctx.values[f] !== void 0
+    ) || ctx.str("sync-start") === "false")
+      throw new ConfigError(
+        "Use the reviewed launch settings without overrides or another approval."
+      );
+    const { miniPerfLaunchApproval, selection: selection2 } = readLaunchReview(ctx, accountId);
+    if (miniPerfLaunchApproval.scope !== "run" || !deepEqual(selection2, runId2 ? { runId: runId2, source: ctx.str("rerun-source") } : {}))
+      throw new ConfigError("Review the exact run or rerun source again.");
+    return { miniPerfLaunchApproval, ...ctx.flag("without-visit") && { withoutVisit: true } };
+  }
+  if (ctx.flag("without-visit"))
+    throw new ConfigError("--without-visit belongs to a reviewed launch: supply --review-key.");
+  if (file4 !== void 0 && inline !== void 0)
+    throw new ConfigError("Choose one MiniPerf approval input.");
+  if (typeof file4 === "string") {
+    const value3 = approvalFile(file4, ctx);
+    if (isObj3(value3) && "review" in value3)
+      throw new ConfigError("Supply --review-key from miniperf launch-review.");
+    return { miniPerfApproval: approval(value3) };
+  }
+  if (typeof inline === "string") return { miniPerfApproval: approval(JSON.parse(inline)) };
+  return void 0;
+}
+var reviewedClient = (c) => createClient({ ...c.o, accountId: c.hctx.accountId, singleAttempt: true });
+var uncertain = "Could not confirm launch. Check the run history before retrying.";
+function launchFailure(error40, operation2 = "launch") {
+  const status = error40 instanceof ApiError ? error40.status : 0;
+  const body9 = error40 instanceof ApiError && error40.body;
+  if (operation2 === "launch" && error40 instanceof ApiError && error40.code === "RUN_START_BLOCKED" && [402, 403, 409].includes(status)) {
+    const blocked = isObj3(body9) && body9.startBlockedReason;
+    const reason2 = START_BLOCKED_REASON_IDS.find(
+      (id3) => id3 === (isObj3(blocked) ? blocked.reason : blocked)
+    );
+    throw new ApiError(
+      `HTTP ${status} RUN_START_BLOCKED: Launch refused${reason2 ? " (" + reason2 + ")" : ""}.`,
+      status,
+      error40.code
+    );
+  }
+  const reason = isObj3(body9) && body9["reason"];
+  const conflict = status === 409 && Object.values(miniPerfControlConflicts).find((entry29) => entry29.reason === reason);
+  if (!conflict && [401, 403, 409, 410].includes(status))
+    throw new ApiError(
+      "HTTP " + status + " Request refused. Check access and review the current selection before retrying.",
+      status
+    );
+  const driver = miniPerfControlDriver.shape.driver.safeParse(isObj3(body9) && body9.driver);
+  const guidance2 = conflict ? conflict.reason + (driver.success ? " (" + driver.data + ")" : "") + ". " + conflict.message + " Review the selected revision again." : operation2 === "schedule" ? "Could not confirm schedule creation. Inspect saved schedules before retrying." : uncertain;
+  throw new ApiError((status ? "HTTP " + status + " " : "") + guidance2, status);
+}
+function confirmedLaunch(value3) {
+  if (!isObj3(value3) || typeof value3.runId !== "string" || !/^run-[a-f0-9]{10}$/.test(value3.runId) || typeof value3.status !== "string" || ![
+    "queued",
+    "allocating",
+    "starting",
+    "running",
+    "passed",
+    "failed",
+    "cancelled",
+    "stopping"
+  ].includes(value3.status))
+    throw new ApiError(uncertain, 0);
+  return { runId: value3.runId, status: value3.status };
+}
+
+// ../packages/cli/src/core/run-lifecycle.ts
+var TERMINAL = /* @__PURE__ */ new Set(["passed", "failed", "cancelled"]);
+var POLL_MS = 1e4;
+function unjudgedReason(c) {
+  if (c.status === "breached") return null;
+  if (c.notEvaluatedReason) return c.notEvaluatedReason;
+  if (c.status === "ok") return null;
+  return c.status === "unknown" ? "not reported" : c.status === "no-data" ? "no_data" : c.status;
+}
+var blankRun = () => ({ runId: null, status: null, passed: false, criteria: [], failureExplanation: null, reportUrl: null });
+async function startRun(c, a) {
+  const launch = a.extraBody?.miniPerfLaunchApproval;
+  const reviewed = a.extraBody?.miniPerfApproval !== void 0 || launch !== void 0;
+  if (launch !== void 0) {
+    const parsed = miniPerfLaunchApprovalV2.safeParse(launch);
+    if (!parsed.success || parsed.data.scope !== "run" || parsed.data.testId !== a.testId || a.extraBody?.miniPerfApproval !== void 0)
+      throw new ConfigError("The launch approval must match this test.");
+  }
+  const client = reviewed ? reviewedClient(c) : c.client;
+  const started = await client.request("POST", a.smoke ? "/v1/runs/smoke" : "/v1/runs", {
+    headers: {
+      "Idempotency-Key": a.startKey ?? idempotencyKey(a.ci, a.keyName),
+      // This CLI reads a review with the evidence of a visit (the server starts without the visit for a client that does not say so).
+      ...reviewed ? { "x-maxoperf-visit-review": "1" } : {},
+      ...a.smoke?.tunnel ? { "x-maxoperf-smoke-tunnel-token": a.smoke.tunnel.token } : {}
+    },
+    body: a.smoke ? {
+      testId: a.testId,
+      workspaceId: a.smoke.workspaceId,
+      projectId: a.smoke.projectId,
+      locationId: a.smoke.locationId,
+      ...a.smoke.tunnel ? { tunnelId: a.smoke.tunnel.id } : {}
+    } : {
+      testId: a.testId,
+      ...a.extraBody,
+      ...a.configOverrides && Object.keys(a.configOverrides).length ? { configOverrides: a.configOverrides } : {},
+      ...!reviewed && a.ci ? { ciContext: a.ci.ctx } : {}
+    },
+    transportRetries: 3,
+    ...reviewed && { signal: AbortSignal.timeout(3e4) },
+    // not the caller's `signal`: an in-flight start is awaited (its run id is needed to cancel it); only a 429 wait is cut
+    throttleSignal: a.abortSignal
+  }).catch((error40) => {
+    if (reviewed) launchFailure(error40);
+    throw error40;
+  });
+  if (reviewed) confirmedLaunch(started.data);
+  return { runId: started.data.runId, status: started.data.status, reportUrl: `${a.consoleBase}/runs/${started.data.runId}` };
+}
+async function rerunRun(c, runId2, payload) {
+  const path = "/v1/runs/" + encodeURIComponent(runId2) + "/rerun";
+  if (!isObj3(payload) || !("miniPerfApproval" in payload || "miniPerfLaunchApproval" in payload))
+    return (await c.client.request("POST", path, { body: payload })).data;
+  if (payload.source !== "run_snapshot" && payload.source !== "current_test")
+    throw new ConfigError("Choose the exact source reviewed for this rerun.");
+  const body9 = "miniPerfLaunchApproval" in payload ? payload : { ...payload, miniPerfApproval: approval(payload.miniPerfApproval) };
+  const headers = { "Idempotency-Key": idempotencyKey(c.ci, runId2), "x-maxoperf-visit-review": "1" };
+  const { data: data3 } = await reviewedClient(c).request("POST", path, { body: body9, headers, signal: AbortSignal.timeout(3e4) }).catch(launchFailure);
+  return confirmedLaunch(data3);
+}
+async function waitForRun(client, state, o) {
+  const sleep = o.sleep ?? ((ms) => delay(ms, o.signal));
+  const now = o.now ?? Date.now;
+  const deadline = now() + o.timeoutMinutes * 6e4;
+  while (!TERMINAL.has(state.status ?? "") && !o.signal?.aborted) {
+    if (now() >= deadline) throw new ApiError(`timed out after ${o.timeoutMinutes} min waiting for run ${state.runId} (status ${state.status})`, 0);
+    await orAbort(sleep(POLL_MS), o.signal);
+    if (o.signal?.aborted) return;
+    const reply = await orAbort(client.request("GET", `/v1/runs/${state.runId}`, { transportRetries: 3, signal: o.signal }), o.signal);
+    if (!reply || o.signal?.aborted) return;
+    const d2 = reply.data;
+    state.status = d2.status;
+    if (d2.miniPerfPreparation !== void 0 && !TERMINAL.has(d2.status)) {
+      const indicator = miniPerfPreparationIndicatorV2.safeParse(d2.miniPerfPreparation);
+      if (!indicator.success) throw new ApiError("Unrecognized preparation state. Check the run detail.", 0);
+      if (indicator.data.state === "pending")
+        throw new ApiError("Review prepared steps with `maxoperf miniperf prepared-review --run " + state.runId + "` before continuing this run.", 0);
+    }
+    state.failureExplanation = d2.failureExplanation ?? null;
+    state.criteria = (d2.criteria ?? []).map((c) => ({
+      ...typeof c.criterionId === "string" && c.criterionId ? { criterionId: c.criterionId } : {},
+      label: String(c.summary || c.label || c.criterionId || ""),
+      status: String(c.status),
+      observedValue: typeof c.observedValue === "number" ? c.observedValue : null,
+      threshold: typeof c.threshold === "number" ? c.threshold : null,
+      ...typeof c.notEvaluatedReason === "string" ? { notEvaluatedReason: c.notEvaluatedReason } : {}
+    }));
+  }
+}
+var runErrorKind = (e) => e instanceof ConfigError || e instanceof ApiError && e.isConfigError && e.code !== "RUN_START_BLOCKED" ? "config" : "api";
+var runExitCode = (f) => f.config ? 2 : f.api ? 3 : f.gated ? 1 : 0;
+var CANCEL_TIMEOUT_MS = 5e3;
+async function bounded(call2) {
+  const ac = new AbortController();
+  let timer;
+  const late2 = new Promise((_, reject2) => {
+    timer = setTimeout(() => {
+      reject2(new ApiError("timed out", 0));
+      ac.abort();
+    }, CANCEL_TIMEOUT_MS);
+    timer.unref?.();
+  });
+  try {
+    return await Promise.race([call2(ac.signal), late2]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+async function cancelRun(client, state) {
+  if (TERMINAL.has(state.status ?? "")) return true;
+  try {
+    const reply = await bounded((signal) => client.request("POST", `/v1/runs/${state.runId}/cancel`, { body: { mode: "graceful", reason: "CI job aborted" }, signal }));
+    const status = reply.data?.status ?? "";
+    state.status = TERMINAL.has(status) ? status : "cancelled";
+    return true;
+  } catch {
+    try {
+      const { status } = (await bounded((signal) => client.request("GET", `/v1/runs/${state.runId}`, { signal }))).data;
+      if (!TERMINAL.has(status)) return false;
+      state.status = status;
+      return true;
+    } catch {
+      return false;
+    }
+  }
+}
+
 // ../packages/cli/src/core/summary.ts
 var INCOMPLETE = /* @__PURE__ */ new Set(["errored", "cancelled", "in progress", "not run"]);
 var DOCS_CRITERIA_URL = "https://maxoperf.com/docs/integrations/criteria-and-assets/";
@@ -95954,9 +97381,9 @@ var INCOMPLETE_ROWS = 50;
 var PASSING_ROWS = 50;
 var REPORT_URL_MAX = 300;
 var escapeMd = (s) => s.replace(/\\/g, "\\\\").replace(/`/g, "\\`").replace(/\*/g, "\\*").replace(/_/g, "\\_").replace(/\[/g, "\\[").replace(/\]/g, "\\]").replace(/</g, "\\<").replace(/>/g, "\\>");
-var cell = (s) => escapeMd(s).replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
+var cell2 = (s) => escapeMd(s).replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
 var clip = (s, n) => s.length > n ? `${s.slice(0, n - 1)}\u2026` : s;
-var text3 = (s, n) => cell(clip(s ?? "", n));
+var text3 = (s, n) => cell2(clip(s ?? "", n));
 var plain = (s, n) => clip(s ?? "", n).replace(/\r?\n/g, " ");
 function safeUrl(raw) {
   if (!raw) return null;
@@ -96015,22 +97442,28 @@ function metricsFragment(r) {
   if (k.maxUsers !== null) bits.push(`${Math.round(k.maxUsers)} peak VUs`);
   return bits.length ? bits.join(", ") : null;
 }
+function statusCell(c) {
+  if (c.status === "breached") return "Breached";
+  const reason = unjudgedReason(c);
+  if (!reason) return "Passed";
+  return reason === "not reported" ? reason : `not evaluated (${text3(reason, 40)})`;
+}
 function checksTable(r) {
   if (!r.criteria.length) return [];
   const ordered = [...r.criteria].sort((a, b) => (a.status === "breached" ? 0 : 1) - (b.status === "breached" ? 0 : 1));
   const shown = ordered.slice(0, CHECK_ROWS);
   const lines2 = ["| Check | Result | Limit | Status |", "| --- | ---: | ---: | --- |"];
   for (const c of shown) {
-    lines2.push(`| ${text3(c.label, 200)} | ${numericCell(c.observedValue)} | ${numericCell(c.threshold)} | ${c.status === "breached" ? "Breached" : c.notEvaluatedReason ? `not evaluated (${text3(c.notEvaluatedReason, 40)})` : "Passed"} |`);
+    lines2.push(`| ${text3(c.label, 200)} | ${numericCell(c.observedValue)} | ${numericCell(c.threshold)} | ${statusCell(c)} |`);
   }
   if (ordered.length > shown.length) lines2.push(`| \u2026and ${ordered.length - shown.length} more checks | | | |`);
   return lines2;
 }
-var notEvaluated = (r) => r.criteria.filter((c) => c.notEvaluatedReason);
+var notEvaluated = (r) => r.criteria.filter((c) => unjudgedReason(c));
 function notEvaluatedLine(r, render2 = text3) {
   const skipped = notEvaluated(r);
   if (!skipped.length) return null;
-  const named2 = skipped.slice(0, 3).map((c) => `${render2(c.label, 200)} (${render2(c.notEvaluatedReason, 40)})`);
+  const named2 = skipped.slice(0, 3).map((c) => `${render2(c.label, 200)} (${render2(unjudgedReason(c), 40)})`);
   return `${skipped.length} criteria not evaluated: ${named2.join("; ")}${skipped.length > named2.length ? "; \u2026" : ""}`;
 }
 function magnitude(r) {
@@ -96369,185 +97802,13 @@ async function postCliPrComment(a) {
   }
 }
 
-// ../packages/resource-schemas/src/validate-refs.ts
-function collect(node, segs2, at3, out2, nest2) {
-  if (!segs2.length) return void out2.push([at3, node]);
-  const [head, ...rest] = segs2;
-  const arr2 = head.endsWith("[]");
-  const name7 = arr2 ? head.slice(0, -2) : head;
-  const child = node && typeof node === "object" ? node[name7] : void 0;
-  const here = at3 ? `${at3}.${name7}` : name7;
-  if (child === void 0) return;
-  if (!arr2) return collect(child, rest, here, out2);
-  const visit2 = (list6, base7) => list6.forEach((c, i) => {
-    collect(c, rest, `${base7}[${i}]`, out2);
-    for (const k of nest2 ?? []) {
-      const inner = c?.[k];
-      if (Array.isArray(inner)) visit2(inner, `${base7}[${i}].${k}`);
-    }
-  });
-  if (Array.isArray(child)) visit2(child, here);
-}
-function validateRefs(kind, value3) {
-  const errors = [];
-  for (const ref2 of KIND_META.find((k) => k.kind === kind)?.refs ?? []) {
-    const found = [];
-    collect(value3, ref2.path.split("."), "", found, ref2.nest);
-    for (const [path, v] of found) {
-      if (typeof v !== "string" || !v.startsWith("maxoperf://")) continue;
-      const r = parseUri(v, { kinds: ref2.kinds, field: path });
-      if (!r.ok) errors.push(r.error);
-    }
-  }
-  return errors;
-}
-
-// ../packages/resource-schemas/src/envelope.ts
-var isObj4 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
-function parseResourceYaml(text5, path) {
-  const docs2 = [];
-  const anchored = /* @__PURE__ */ new Set();
-  try {
-    loadAll(
-      text5,
-      (doc) => {
-        docs2.push(doc);
-      },
-      {
-        schema: JSON_SCHEMA,
-        listener(event2, state) {
-          if (event2 === "close" && "anchor" in state && typeof state.anchor === "string" && "documents" in state && Array.isArray(state.documents)) {
-            anchored.add(state.documents.length);
-          }
-        }
-      }
-    );
-  } catch (e) {
-    return { ok: false, errors: [`${path}: invalid YAML: ${e.message.split("\n")[0]}`] };
-  }
-  const present2 = docs2.map((doc, index) => ({ doc, index })).filter(({ doc }) => doc !== void 0 && doc !== null);
-  const errors = [];
-  const warnings2 = [];
-  const resources = [];
-  present2.forEach(({ doc, index }, i) => {
-    const prefix = present2.length > 1 ? `${path} (document ${i + 1}): ` : `${path}: `;
-    if (!isObj4(doc)) return void errors.push(`${prefix}must be a YAML mapping`);
-    const http2 = doc["httpRequests"];
-    if (anchored.has(index) && (isObj4(http2) && http2["version"] === 2 || (doc["type"] === "browser-control-version" || inspectBrowserDecisionControls(doc["browserSteps"]).present)))
-      return void errors.push(`${prefix}decision controls cannot use YAML anchors or aliases`);
-    const kind = doc["kind"] === void 0 ? "test" : doc["kind"];
-    const entry29 = typeof kind === "string" ? entryFor(kind) : void 0;
-    if (!entry29)
-      return void errors.push(
-        `${prefix}unknown kind '${String(kind)}' (known kinds: ${kindNames().join(", ")})`
-      );
-    const supported = Object.keys(entry29.versions).map(Number);
-    if (typeof doc["version"] !== "number" || !supported.includes(doc["version"])) {
-      return void errors.push(
-        `${prefix}version must be one of [${supported.join(", ")}] (got ${JSON.stringify(doc["version"])})`
-      );
-    }
-    const version4 = doc["version"];
-    const schema21 = entry29.versions[version4].schema;
-    let input = doc;
-    const m2 = /^1\.(\d+)$/.exec(String(doc["schemaVersion"] ?? ""));
-    const supportedMinor = Number(entry29.schemaVersion.split(".")[1]);
-    if (m2 && Number(m2[1]) > supportedMinor) {
-      const known = new Set(Object.keys(schema21.shape));
-      const extra = Object.keys(doc).filter((k) => !known.has(k));
-      input = Object.fromEntries(Object.entries(doc).filter(([k]) => known.has(k)));
-      for (const k of extra)
-        warnings2.push(
-          `${prefix}ignoring unknown key '${k}' (file schemaVersion ${doc["schemaVersion"]} is newer than this reader's 1.${supportedMinor})`
-        );
-    }
-    const r = schema21.safeParse(input);
-    if (!r.success) return void errors.push(...formatIssues(r.error.issues, prefix));
-    const value3 = r.data;
-    const refErrors = validateRefs(kind, value3);
-    if (refErrors.length) return void errors.push(...refErrors.map((e) => `${prefix}${e}`));
-    warnings2.push(
-      ...(entry29.versions[version4].warnings?.(value3) ?? []).map((w) => `${prefix}${w}`)
-    );
-    resources.push({ kind, version: version4, value: value3 });
-  });
-  if (errors.length) return { ok: false, errors };
-  if (!resources.length) return { ok: false, errors: [`${path}: no resource document found`] };
-  return { ok: true, resources, warnings: warnings2 };
-}
-
-// ../packages/resource-schemas/src/derive-key.ts
-function deriveKey(relPath) {
-  const rel = relPath.replace(/\\/g, "/").replace(/^\.\//, "");
-  const noExt = (p) => p.replace(/\.[^./]*$/, "");
-  const dirs = /* @__PURE__ */ new Set(["tests", ...Object.keys(kindDirs())]);
-  const inner = (p) => {
-    const parts = p.split("/");
-    return parts.length === 2 && dirs.has(parts[0]) ? noExt(parts[1]) : noExt(p);
-  };
-  const at3 = rel.lastIndexOf(".maxoperf/");
-  let raw;
-  if (at3 === 0) raw = inner(rel.slice(".maxoperf/".length));
-  else if (at3 > 0 && rel[at3 - 1] === "/") raw = `${rel.slice(0, at3 - 1)}/${inner(rel.slice(at3 + ".maxoperf/".length))}`;
-  else raw = noExt(rel);
-  const key = raw.replace(/\//g, "-").toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "").slice(0, 63).replace(/-$/, "");
-  if (!key) throw new Error(`cannot derive a key from '${relPath}': set an explicit key:`);
-  return key;
-}
-
-// ../packages/resource-schemas/src/ops-export.ts
-var OPS_DEFAULTS = {
-  "alert-rule": { tagFilter: [], respectMaintenance: true, enabled: true },
-  "alert-maintenance-window": { tagFilter: [] },
-  "notification-integration": { enabled: true },
-  "notification-rule": { tagFilter: [], enabled: true },
-  "deploy-hook": { urlConfigKey: "TARGET_URL", allowedOverrideKeys: [] },
-  "apm-integration": { sendMarkers: true, tags: [] },
-  "git-connection": {},
-  dashboard: { isDefault: false }
-};
-
-// ../packages/resource-schemas/src/kinds/targets/v1.ts
-var kinds = KIND_META.map((k) => k.kind).join("|");
-var placement4 = {
-  workspace: d(external_exports2.string().optional(), "Workspace NAME (overridable default) or entity id (a pin)."),
-  project: d(external_exports2.string().optional(), "Project NAME (overridable default) or entity id (a pin).")
-};
-var vars = d(
-  external_exports2.record(external_exports2.string(), external_exports2.union([external_exports2.string(), external_exports2.number(), external_exports2.boolean()])).optional(),
-  "Values for ${var.NAME} tokens in resource files. Never put secrets here: use `valueFrom: {env: NAME}`."
-);
-var targetsSchema = external_exports2.strictObject({
-  version: d(external_exports2.literal(1), "File format major version. Always 1."),
-  defaults: d(
-    external_exports2.strictObject({ ...placement4, source: d(external_exports2.string().optional(), "Ledger source id, e.g. github:acme/shop.") }).optional(),
-    "Placement and source used when no flag, target or file says otherwise."
-  ),
-  vars,
-  targets: d(
-    external_exports2.record(
-      external_exports2.string(),
-      external_exports2.strictObject({
-        account: d(external_exports2.string().optional(), "Account entity id this target deploys to."),
-        ...placement4,
-        vars,
-        adopt: d(
-          external_exports2.record(external_exports2.string().regex(new RegExp(`^maxoperf://(?:${kinds})/${KEY_PATTERN}$`)), external_exports2.string()).optional(),
-          'Binds a resource key to an existing resource id IN THIS TARGET: { "maxoperf://<kind>/<key>": "<resourceId>" }.'
-        )
-      })
-    ).optional(),
-    "Named deploy destinations (staging, prod, ...), selected with --target."
-  )
-});
-
 // ../packages/cli/src/core/engine/apply.ts
 var import_node_crypto6 = require("node:crypto");
 
 // ../packages/cli/src/core/file-source.ts
-var import_node_fs3 = require("node:fs");
+var import_node_fs4 = require("node:fs");
 var import_promises = require("node:fs/promises");
-var import_node_path3 = require("node:path");
+var import_node_path4 = require("node:path");
 var DiskFileSource = class {
   constructor(root) {
     this.root = root;
@@ -96560,7 +97821,7 @@ var DiskFileSource = class {
     const walk5 = async (base7) => {
       let entries;
       try {
-        entries = await (0, import_promises.readdir)((0, import_node_path3.join)((0, import_node_path3.resolve)(this.root), base7), { withFileTypes: true });
+        entries = await (0, import_promises.readdir)((0, import_node_path4.join)((0, import_node_path4.resolve)(this.root), base7), { withFileTypes: true });
       } catch {
         return;
       }
@@ -96590,25 +97851,25 @@ var DiskFileSource = class {
     await (0, import_promises.mkdir)(this.root, { recursive: true });
     const realRoot = await (0, import_promises.realpath)(this.root);
     const inside = (p) => {
-      const back = (0, import_node_path3.relative)(realRoot, p);
-      return !(back === ".." || back.startsWith(`..${import_node_path3.sep}`) || (0, import_node_path3.isAbsolute)(back));
+      const back = (0, import_node_path4.relative)(realRoot, p);
+      return !(back === ".." || back.startsWith(`..${import_node_path4.sep}`) || (0, import_node_path4.isAbsolute)(back));
     };
-    let anc = (0, import_node_path3.dirname)(abs);
+    let anc = (0, import_node_path4.dirname)(abs);
     for (; ; ) {
       try {
         if (!inside(await (0, import_promises.realpath)(anc))) out2();
         break;
       } catch (e) {
         if (e instanceof ConfigError) throw e;
-        const up = (0, import_node_path3.dirname)(anc);
+        const up = (0, import_node_path4.dirname)(anc);
         if (up === anc) throw e;
         anc = up;
       }
     }
-    await (0, import_promises.mkdir)((0, import_node_path3.dirname)(abs), { recursive: true });
-    if (!inside(await (0, import_promises.realpath)((0, import_node_path3.dirname)(abs)))) out2();
+    await (0, import_promises.mkdir)((0, import_node_path4.dirname)(abs), { recursive: true });
+    if (!inside(await (0, import_promises.realpath)((0, import_node_path4.dirname)(abs)))) out2();
     if ((await (0, import_promises.lstat)(abs).catch(() => void 0))?.isSymbolicLink()) out2();
-    const fh = await (0, import_promises.open)(abs, import_node_fs3.constants.O_WRONLY | import_node_fs3.constants.O_CREAT | import_node_fs3.constants.O_TRUNC | import_node_fs3.constants.O_NOFOLLOW).catch((e) => {
+    const fh = await (0, import_promises.open)(abs, import_node_fs4.constants.O_WRONLY | import_node_fs4.constants.O_CREAT | import_node_fs4.constants.O_TRUNC | import_node_fs4.constants.O_NOFOLLOW).catch((e) => {
       if (e.code === "ELOOP") return out2();
       throw e;
     });
@@ -97158,7 +98419,7 @@ var privateDatacenterHandler = {
 };
 
 // ../packages/cli/src/core/kinds/data-entity.ts
-var import_node_path4 = require("node:path");
+var import_node_path5 = require("node:path");
 
 // ../packages/cli/src/core/engine/types.ts
 var PartialWrite = class extends ApiError {
@@ -97248,7 +98509,7 @@ async function syncVariants(ctx, entityId, doc, liveVariants, prev) {
       if (spec !== void 0) specs[name7] = sha2563(JSON.stringify(spec));
       if (v["sourceKind"] === "csv" && typeof v["file"] === "string") {
         const bytes2 = await readVariantFile(ctx, doc, v["file"]);
-        if (live["csvSha256Hex"] !== sha2563(bytes2)) await uploadVariantCsv(ctx, entityId, live["id"], (0, import_node_path4.basename)(v["file"]), bytes2);
+        if (live["csvSha256Hex"] !== sha2563(bytes2)) await uploadVariantCsv(ctx, entityId, live["id"], (0, import_node_path5.basename)(v["file"]), bytes2);
       }
     }
     for (const l of liveVariants) {
@@ -97306,7 +98567,7 @@ var dataEntityHandler = {
 };
 
 // ../packages/cli/src/core/kinds/dataset.ts
-var import_node_path5 = require("node:path");
+var import_node_path6 = require("node:path");
 var wsBase2 = (ws2) => `/v1/workspaces/${requireWorkspace(ws2, "dataset")}`;
 var COLUMN_DEFAULTS = { inferredType: "string", privacy: "plain" };
 var pending = (id3) => typeof id3 !== "string" || id3.startsWith("<");
@@ -97360,7 +98621,7 @@ async function readCsv(ctx, doc) {
 }
 async function uploadCsv(ctx, ws2, csv) {
   const existing = await listAll2(ctx, `${wsBase2(ws2)}/csv-files`, (b) => b["items"]);
-  const plain2 = (0, import_node_path5.basename)(csv.path);
+  const plain2 = (0, import_node_path6.basename)(csv.path);
   const taken = new Set(existing.map((f) => String(f["filename"]).toLowerCase()));
   const filename = taken.has(plain2.toLowerCase()) ? plain2.replace(/(\.csv)?$/i, `-${csv.sha.slice(0, 8)}.csv`) : plain2;
   const text5 = csv.bytes.toString("utf8");
@@ -97505,7 +98766,7 @@ var secretHandler = {
 };
 
 // ../packages/cli/src/core/assets.ts
-var import_node_path6 = require("node:path");
+var import_node_path7 = require("node:path");
 
 // ../packages/cli/src/core/upload.ts
 var import_node_crypto3 = require("node:crypto");
@@ -97555,9 +98816,9 @@ var MAX_DEPTH = 5;
 var isGlob = (p) => /[*?{]/.test(p);
 var isMiniperfYaml = (p) => /\.ya?ml$/i.test(p);
 var external = (r) => /^[a-z][a-z0-9+.-]*:\/\//i.test(r) || r.includes("${");
-var norm = (p) => import_node_path6.posix.normalize(p).replace(/^\.\//, "");
+var norm = (p) => import_node_path7.posix.normalize(p).replace(/^\.\//, "");
 var isClassicConfig = (p) => /\.(?:ya?ml|json)$/i.test(p);
-var candidates = (ref2, fromFile) => [norm(ref2), norm(import_node_path6.posix.join(import_node_path6.posix.dirname(fromFile), ref2))];
+var candidates = (ref2, fromFile) => [norm(ref2), norm(import_node_path7.posix.join(import_node_path7.posix.dirname(fromFile), ref2))];
 function checkClassicEntrypoint(path, bytes2) {
   if (!isClassicConfig(path)) return;
   const text5 = bytes2.toString("utf8");
@@ -97604,7 +98865,7 @@ async function discoverAssets(fs, doc) {
   const out2 = /* @__PURE__ */ new Map();
   const add = async (path, role2, from) => {
     if (out2.has(path)) return;
-    const filename = import_node_path6.posix.basename(path);
+    const filename = import_node_path7.posix.basename(path);
     let bytes2;
     try {
       bytes2 = await fs.read(path);
@@ -97651,15 +98912,15 @@ async function discoverAssets(fs, doc) {
   const entryFile = assets.find((f) => f.role === "entrypoint");
   const tree2 = !!entryFile && (doc.spec["engineKind"] === "k6" || isMiniperfYaml(entryFile.path) && entryInfo?.executor === "k6");
   if (tree2 && entryFile) {
-    let root = import_node_path6.posix.dirname(entryFile.path);
+    let root = import_node_path7.posix.dirname(entryFile.path);
     if (isMiniperfYaml(entryFile.path)) {
-      const outside = assets.find((f) => import_node_path6.posix.relative(root, f.path).startsWith("../"));
+      const outside = assets.find((f) => import_node_path7.posix.relative(root, f.path).startsWith("../"));
       if (outside) throw new ConfigError(`${doc.path}: asset '${outside.path}' is outside the entrypoint directory; keep files within the YAML bundle root`);
     } else if (assets.some((f) => /\.[jt]s$/i.test(f.path) && /['"]\.\.\//.test(f.bytes.toString("utf8")))) {
-      while (assets.some((f) => import_node_path6.posix.relative(root, f.path).startsWith("../"))) root = import_node_path6.posix.dirname(root);
+      while (assets.some((f) => import_node_path7.posix.relative(root, f.path).startsWith("../"))) root = import_node_path7.posix.dirname(root);
     }
     for (const f of assets) {
-      const rel = import_node_path6.posix.relative(root, f.path);
+      const rel = import_node_path7.posix.relative(root, f.path);
       if (rel.includes("/") && !rel.startsWith("../")) {
         const normalized = normalizeBundlePath(rel);
         if (!normalized.ok) throw new ConfigError(`${doc.path}: invalid asset path '${rel}': ${normalized.reason}`);
@@ -98879,7 +100140,7 @@ var arr = (v) => Array.isArray(v) ? v : [];
 var str4 = (v) => typeof v === "string" ? v : "";
 var LIVE_STATES = ["running", "deploying"];
 var DEPLOY_WAIT_MS = 12 * 6e4;
-var POLL_MS = 5e3;
+var POLL_MS2 = 5e3;
 function subset(want, live) {
   if (want === void 0) return true;
   if (want === null) return live === null || live === void 0;
@@ -99372,7 +100633,7 @@ async function deployAndWait(ctx, id3, name7) {
     if (v.state === "running") return;
     if (v.state !== "deploying") throw new ApiError(`virtual service '${name7}' did not become ready: state ${v.state}${v.lastDeployError ? ` (${v.lastDeployError})` : ""}`, 0);
     if (now() - start2 >= limit2) throw new ApiError(`virtual service '${name7}' was still deploying after ${Math.round(limit2 / 1e3)}s; apply gave up waiting (the platform's deploy timeout applies)`, 0);
-    await sleep(POLL_MS);
+    await sleep(POLL_MS2);
   }
 }
 function patchBody(want, live) {
@@ -100154,7 +101415,7 @@ async function prepare(o, opts = {}) {
 }
 
 // ../packages/cli/src/core/engine/discover.ts
-var import_node_path7 = require("node:path");
+var import_node_path8 = require("node:path");
 
 // ../packages/cli/src/core/engine/natural.ts
 var ENVELOPE = ["version", "kind", "key", "id", "schemaVersion", "workspace", "project", "projectId"];
@@ -100218,7 +101479,7 @@ function assetPaths(path, spec) {
   const out2 = [];
   for (const v of [spec["entrypoint"], spec["file"], ...Array.isArray(spec["assets"]) ? spec["assets"] : []]) {
     if (typeof v !== "string") continue;
-    out2.push(import_node_path7.posix.normalize(v), import_node_path7.posix.normalize(import_node_path7.posix.join(import_node_path7.posix.dirname(path), v)));
+    out2.push(import_node_path8.posix.normalize(v), import_node_path8.posix.normalize(import_node_path8.posix.join(import_node_path8.posix.dirname(path), v)));
   }
   return out2;
 }
@@ -100352,77 +101613,6 @@ function removePaths(doc, paths) {
     if (isObj3(node)) delete node[segs2[segs2.length - 1]];
   }
   return out2;
-}
-
-// ../packages/cli/src/core/engine/order.ts
-function findCycle(nodes) {
-  const byId = new Map(nodes.map((n) => [n.id, n]));
-  const state = /* @__PURE__ */ new Map();
-  const stack = [];
-  const visit2 = (id3) => {
-    if (state.get(id3) === 2) return void 0;
-    if (state.get(id3) === 1) return [...stack.slice(stack.indexOf(id3)), id3];
-    state.set(id3, 1);
-    stack.push(id3);
-    for (const d2 of byId.get(id3).deps) if (byId.has(d2)) {
-      const c = visit2(d2);
-      if (c) return c;
-    }
-    stack.pop();
-    state.set(id3, 2);
-    return void 0;
-  };
-  for (const n of nodes) {
-    const c = visit2(n.id);
-    if (c) return c;
-  }
-  return void 0;
-}
-var byTier = (a, b) => a.tier - b.tier || a.id.localeCompare(b.id);
-function waves(nodes) {
-  const done = /* @__PURE__ */ new Set();
-  const ids = new Set(nodes.map((n) => n.id));
-  let rest = [...nodes];
-  const out2 = [];
-  while (rest.length) {
-    const ready = rest.filter((n) => n.deps.every((d2) => !ids.has(d2) || done.has(d2))).sort(byTier);
-    if (!ready.length) break;
-    out2.push(ready);
-    for (const n of ready) done.add(n.id);
-    rest = rest.filter((n) => !done.has(n.id));
-  }
-  return out2;
-}
-async function runDag(nodes, cap, run3, onSkip) {
-  const ids = new Set(nodes.map((n) => n.id));
-  const state = /* @__PURE__ */ new Map();
-  const pending2 = new Map(nodes.map((n) => [n.id, n]));
-  const running = /* @__PURE__ */ new Set();
-  while (pending2.size || running.size) {
-    let progressed = true;
-    while (progressed) {
-      progressed = false;
-      for (const n of [...pending2.values()].sort(byTier)) {
-        const failed = n.deps.find((d2) => ids.has(d2) && state.get(d2) === false);
-        if (failed) {
-          pending2.delete(n.id);
-          state.set(n.id, false);
-          onSkip(n, failed);
-          progressed = true;
-        }
-      }
-    }
-    for (const n of [...pending2.values()].sort(byTier)) {
-      if (running.size >= cap) break;
-      if (!n.deps.every((d2) => !ids.has(d2) || state.get(d2) === true)) continue;
-      pending2.delete(n.id);
-      const p = run3(n).then((ok) => void state.set(n.id, ok)).finally(() => void running.delete(p));
-      running.add(p);
-    }
-    if (!running.size) break;
-    await Promise.race(running);
-  }
-  if (pending2.size) throw new ConfigError(`dependency cycle among: ${[...pending2.keys()].sort().join(", ")}`);
 }
 
 // ../packages/cli/src/core/engine/refs.ts
@@ -101441,1165 +102631,6 @@ async function resolveAddress(o, uri) {
   addr.id = live.id;
   addr.comparable = h.toComparable(live);
   return addr;
-}
-
-// ../packages/cli/src/core/miniperf-approval.ts
-var import_node_fs4 = require("node:fs");
-var import_node_path8 = require("node:path");
-
-// ../packages/run-failure-causes/src/phrases.ts
-function runnerPhrase(ctx) {
-  const label5 = ctx.runnerLabel?.trim();
-  return label5 ? `Runner ${label5}` : "A runner";
-}
-function regionPhrase(ctx) {
-  const region = ctx.region?.trim();
-  const provider = ctx.provider?.trim();
-  if (region && provider) {
-    return `${region} (${provider})`;
-  }
-  return region ?? provider ?? "the selected location";
-}
-function userPhrase(ctx) {
-  return ctx.userDisplayName?.trim() || "a team member";
-}
-function optionalReasonSuffix(ctx) {
-  const reason = ctx.cancelReason?.trim();
-  return reason ? `: ${reason}` : "";
-}
-function quotaPairPhrase(ctx) {
-  if (ctx.consumed !== void 0 && ctx.included !== void 0) {
-    return ` (${ctx.consumed} of ${ctx.included} included)`;
-  }
-  return "";
-}
-
-// ../packages/run-failure-causes/src/catalog-builders.ts
-var CONTINUED_ON_OTHERS = " The test continued on the remaining runners. Results reflect the load that completed successfully.";
-var LOAD_TIP = " Consider reducing load per runner or adding runners if this recurs.";
-function perRunnerWarningEntry(input) {
-  const tip = input.tip ?? LOAD_TIP;
-  return {
-    cause: input.cause,
-    category: input.category,
-    severity: "warning",
-    tolerablePerRunner: true,
-    terminalStatus: "failed",
-    title: input.title,
-    summarizeWarning: (ctx) => `${input.singleRunnerEvent(ctx)}${ctx.noRunnersContinued ? "" : CONTINUED_ON_OTHERS}${tip}`,
-    summarize: (ctx) => `${input.allRunnersEvent(ctx)}${tip}`
-  };
-}
-function runnerWarning(cause, title, singleRunnerEvent, allRunnersEvent, tip) {
-  return perRunnerWarningEntry({
-    cause,
-    category: "runner",
-    title,
-    singleRunnerEvent,
-    allRunnersEvent,
-    tip
-  });
-}
-function platformRunnerWarning(cause, title, singleRunnerEvent, allRunnersEvent) {
-  return perRunnerWarningEntry({
-    cause,
-    category: "platform",
-    title,
-    singleRunnerEvent,
-    allRunnersEvent
-  });
-}
-function allRunnersPhrase(ctx, fallback) {
-  const planned2 = ctx.plannedRunners;
-  if (planned2 === 1) {
-    return "The runner";
-  }
-  if (planned2 !== void 0 && planned2 > 0) {
-    return `All ${planned2} runners`;
-  }
-  return fallback;
-}
-
-// ../packages/run-failure-causes/src/catalog.ts
-function criterionLine(ctx, fallback) {
-  return ctx.criterionSummary?.trim() || fallback;
-}
-function errorEntry(entry29) {
-  return { ...entry29, severity: "error", tolerablePerRunner: false };
-}
-function cancelledEntry(entry29) {
-  return { ...entry29, severity: "cancelled", tolerablePerRunner: false };
-}
-function oneRunnerScope(ctx, lower, upper) {
-  if (ctx.allRunnersAffected !== false) return upper;
-  const label5 = ctx.runnerLabel?.trim();
-  return `On ${label5 ? `runner ${label5}` : "one runner"}, ${lower}`;
-}
-var RUN_FAILURE_CAUSE_CATALOG = [
-  errorEntry({ cause: "k6_script_load_exceeded", category: "limits", terminalStatus: "failed", title: "Script load exceeded the declared limits", summarize: () => "The script requested more load than the declared limits allow." }),
-  errorEntry({ cause: "k6_version_unavailable", category: "runner", terminalStatus: "failed", title: "k6 version not available on this runner", summarize: () => "The requested k6 version is not available. Update the runner image." }),
-  errorEntry({ cause: "k6_segment_count_mismatch", category: "runner", terminalStatus: "failed", title: "Not every load segment was ready", summarize: () => "The run failed instead of releasing only part of the script's load." }),
-  errorEntry({
-    cause: "criteria_breach_global",
-    category: "sla",
-    terminalStatus: "failed",
-    title: "Pass/fail criteria not met",
-    summarize: (ctx) => criterionLine(
-      ctx,
-      "This run did not meet your pass/fail criteria when results from all runners were combined."
-    )
-  }),
-  errorEntry({
-    cause: "criteria_breach_local",
-    category: "sla",
-    terminalStatus: "failed",
-    title: "Pass/fail criteria not met",
-    summarize: (ctx) => criterionLine(
-      ctx,
-      `${runnerPhrase(ctx)} stopped because a pass/fail criterion was exceeded.`
-    )
-  }),
-  errorEntry({
-    cause: "criteria_breach_end_of_run",
-    category: "sla",
-    terminalStatus: "failed",
-    title: "Pass/fail criteria not met",
-    summarize: (ctx) => criterionLine(
-      ctx,
-      "This run did not meet your pass/fail criteria at the end of the test."
-    )
-  }),
-  errorEntry({
-    cause: "monitor_breach",
-    category: "sla",
-    terminalStatus: "failed",
-    title: "Linked monitor degraded",
-    summarize: (ctx) => {
-      const name7 = ctx.monitorName?.trim();
-      return name7 ? `This run was stopped because the linked monitor \u201C${name7}\u201D fell below its health threshold during the test.` : "This run was stopped because a linked monitor fell below its health threshold during the test.";
-    }
-  }),
-  cancelledEntry({
-    cause: "user_cancelled_graceful",
-    category: "cancelled",
-    terminalStatus: "cancelled",
-    title: "Cancelled",
-    summarize: (ctx) => `This run was cancelled at the request of ${userPhrase(ctx)}. Load was allowed to stop gracefully.`
-  }),
-  cancelledEntry({
-    cause: "user_cancelled_kill",
-    category: "cancelled",
-    terminalStatus: "cancelled",
-    title: "Stopped",
-    summarize: (ctx) => `This run was stopped immediately at the request of ${userPhrase(ctx)}.`
-  }),
-  cancelledEntry({
-    cause: "user_cancelled_with_reason",
-    category: "cancelled",
-    terminalStatus: "cancelled",
-    title: "Cancelled",
-    summarize: (ctx) => `This run was cancelled at the request of ${userPhrase(ctx)}${optionalReasonSuffix(ctx)}.`
-  }),
-  cancelledEntry({
-    cause: "api_cancelled",
-    category: "cancelled",
-    terminalStatus: "cancelled",
-    title: "Cancelled",
-    // The API can ask for either kind of stop, and this cause does not say which one it was.
-    summarize: () => "This run was cancelled through the API."
-  }),
-  cancelledEntry({
-    cause: "schedule_cancelled",
-    category: "cancelled",
-    terminalStatus: "cancelled",
-    title: "Cancelled by schedule",
-    summarize: () => "This run was cancelled according to its schedule before it could finish."
-  }),
-  errorEntry({
-    cause: "sync_start_delivery_lost",
-    category: "runner",
-    terminalStatus: "failed",
-    title: "Runner start unconfirmed",
-    summarize: () => "The runners finished before every runner confirmed receipt of the start command."
-  }),
-  cancelledEntry({
-    cause: "sync_start_timeout",
-    category: "cancelled",
-    terminalStatus: "cancelled",
-    title: "Runners not ready",
-    // TASK-1608 — the cap minutes travel in the cancel reason (`sync_start_timeout:<N>m`).
-    summarize: (ctx) => {
-      const minutes = /^sync_start_timeout:(\d+)m$/.exec(ctx.cancelReason?.trim() ?? "")?.[1];
-      return `Runners were not all ready within ${minutes ?? "the allowed number of"} minutes; run cancelled.`;
-    }
-  }),
-  // TASK-1796 — hard stop of a free-plan run started from the Claude connector.
-  cancelledEntry({
-    cause: "connector_time_limit",
-    category: "cancelled",
-    terminalStatus: "cancelled",
-    title: "Stopped: time limit for free connector runs",
-    summarize: () => "Free-plan runs started from the Claude connector are cancelled 30 minutes after they are created."
-  }),
-  cancelledEntry({
-    cause: "operator_internal_kill",
-    category: "cancelled",
-    terminalStatus: "cancelled",
-    title: "Stopped",
-    summarize: () => "This run was stopped by MaxoPerf operations to protect platform stability or your account."
-  }),
-  // TASK-1137 — unified quota-stop cause. `mapQuotaToCause` now collapses every
-  // hard-cap breach to this one cause; the three legacy causes below stay in the
-  // catalog only so historical runs keep rendering.
-  cancelledEntry({
-    cause: "quota_exhausted",
-    category: "limits",
-    terminalStatus: "cancelled",
-    title: "Plan quota exhausted",
-    summarize: (ctx) => {
-      const meter2 = ctx.meterDisplayName?.trim() || "usage allowance";
-      const plan2 = ctx.planSku?.trim();
-      const on2 = plan2 ? ` on ${plan2}` : "";
-      return `This run was stopped because your ${meter2} for this billing period was exhausted${quotaPairPhrase(ctx)}${on2} \u2014 upgrade your plan to continue.`;
-    }
-  }),
-  cancelledEntry({
-    cause: "quota_vu_rate_shutdown",
-    category: "limits",
-    terminalStatus: "cancelled",
-    title: "Plan limit reached",
-    summarize: (ctx) => `This run was stopped because your plan\u2019s virtual-user rate limit was reached${quotaPairPhrase(ctx)}.`
-  }),
-  cancelledEntry({
-    cause: "quota_concurrency_shutdown",
-    category: "limits",
-    terminalStatus: "cancelled",
-    title: "Plan limit reached",
-    summarize: (ctx) => `This run was stopped because your plan\u2019s concurrent virtual-user limit was exceeded${quotaPairPhrase(ctx)}.`
-  }),
-  cancelledEntry({
-    cause: "quota_meter_shutdown",
-    category: "limits",
-    terminalStatus: "cancelled",
-    title: "Plan limit reached",
-    summarize: (ctx) => {
-      const meter2 = ctx.meterDisplayName?.trim() || "usage allowance";
-      return `This run was stopped because your ${meter2} for this billing period was exhausted${quotaPairPhrase(ctx)}.`;
-    }
-  }),
-  errorEntry({
-    cause: "provisioning_no_capacity",
-    category: "provisioning",
-    terminalStatus: "failed",
-    title: "Runners unavailable",
-    summarize: (ctx) => {
-      const where = ctx.pdcName?.trim() || ctx.locationName?.trim();
-      return where ? `${where} had no free runner capacity. Try again later, or run on your own private location.` : `We could not allocate runners in ${regionPhrase(ctx)}. Try again later, or run on your own private location.`;
-    }
-  }),
-  errorEntry({
-    cause: "provisioning_quota",
-    category: "provisioning",
-    terminalStatus: "failed",
-    title: "Capacity limit reached",
-    summarize: (ctx) => `We could not allocate runners in ${regionPhrase(ctx)} because the cloud capacity limit for that location was reached.`
-  }),
-  errorEntry({
-    cause: "provisioning_auth",
-    category: "provisioning",
-    terminalStatus: "failed",
-    title: "Runner allocation failed",
-    summarize: () => "We could not allocate runners because cloud credentials or permissions for this location are invalid. Please review your cloud connection settings."
-  }),
-  errorEntry({
-    cause: "provisioning_invalid_spec",
-    category: "provisioning",
-    terminalStatus: "failed",
-    title: "Invalid runner configuration",
-    summarize: (ctx) => `We could not allocate runners in ${regionPhrase(ctx)} because the runner image, region, or specification is not valid.`
-  }),
-  errorEntry({
-    cause: "provisioning_byoc_offline",
-    category: "provisioning",
-    terminalStatus: "failed",
-    title: "Private location unavailable",
-    summarize: (ctx) => {
-      const pdc = ctx.pdcName?.trim() || ctx.locationName?.trim() || "your private location";
-      return `We could not start runners in ${pdc}. The location is offline or could not retrieve the runner image.`;
-    }
-  }),
-  errorEntry({
-    cause: "provisioning_timeout",
-    category: "provisioning",
-    terminalStatus: "failed",
-    title: "Runners not ready in time",
-    summarize: () => "Runners did not become ready within the allowed time. Please try again or choose a different location."
-  }),
-  errorEntry({
-    cause: "provisioning_transient_exhausted",
-    category: "provisioning",
-    terminalStatus: "failed",
-    title: "Runner allocation failed",
-    summarize: (ctx) => `We could not allocate runners in ${regionPhrase(ctx)} after several attempts because of repeated temporary errors. Please try again later.`
-  }),
-  errorEntry({
-    cause: "provisioning_internal",
-    category: "provisioning",
-    terminalStatus: "failed",
-    title: "Runner allocation failed",
-    summarize: () => "We could not allocate runners because of an unexpected platform error. Please try again or contact support if this continues."
-  }),
-  errorEntry({
-    cause: "provisioning_partial",
-    category: "provisioning",
-    terminalStatus: "failed",
-    title: "Insufficient runners allocated",
-    summarize: (ctx) => {
-      const allocated = ctx.allocatedRunners ?? 0;
-      const planned2 = ctx.plannedRunners ?? allocated;
-      return `Only ${allocated} of ${planned2} planned runners could be allocated. This run was not started with partial capacity.`;
-    }
-  }),
-  errorEntry({
-    cause: "provisioning_fleet_unavailable",
-    category: "provisioning",
-    terminalStatus: "failed",
-    title: "Runner service unavailable",
-    summarize: () => "Runner allocation is temporarily unavailable. Please wait a moment and try again."
-  }),
-  // TASK-1488 SUBTASK-03 — a test dependency (virtual service, tunnel or browser fleet) never
-  // reached `ready` within the prepare deadline, or errored/was rejected mid-prepare. The message
-  // (`ctx.dependencyMessage`) already names the dependency and why, so the summary echoes it.
-  errorEntry({
-    cause: "dependency_unavailable",
-    category: "provisioning",
-    terminalStatus: "failed",
-    title: "Dependency unavailable",
-    summarize: (ctx) => ctx.dependencyMessage?.trim() || "This run could not start because one of its dependencies (a virtual service, tunnel or browser fleet) was not available."
-  }),
-  errorEntry({
-    cause: "compile_on_run_failed",
-    category: "provisioning",
-    terminalStatus: "failed",
-    title: "Steps could not be compiled",
-    summarize: (ctx) => ctx.compileMessage?.trim() || "The steps of this test could not be compiled before the run. No load was generated."
-  }),
-  runnerWarning(
-    "runner_out_of_memory",
-    "Runner out of memory",
-    (ctx) => `${runnerPhrase(ctx)} ran out of memory and stopped.`,
-    (ctx) => `${allRunnersPhrase(ctx, "All runners")} ran out of memory during the test.`
-  ),
-  runnerWarning(
-    "runner_disk_exhausted",
-    "Runner storage full",
-    (ctx) => `${runnerPhrase(ctx)} ran out of disk space while recording results.`,
-    (ctx) => `${allRunnersPhrase(ctx, "All runners")} ran out of disk space while recording results.`
-  ),
-  runnerWarning(
-    "runner_heartbeat_lost",
-    "Runner unresponsive",
-    (ctx) => `${runnerPhrase(ctx)} stopped responding during the test.`,
-    (ctx) => `${allRunnersPhrase(ctx, "All runners")} stopped responding during the test.`
-  ),
-  runnerWarning(
-    "runner_engine_exit_error",
-    "Test engine error",
-    (ctx) => {
-      const code = ctx.exitCode !== void 0 && ctx.exitCode !== null ? ` (exit code ${ctx.exitCode})` : "";
-      return `${runnerPhrase(ctx)} stopped because the test engine reported an error${code}.`;
-    },
-    (ctx) => {
-      const code = ctx.exitCode !== void 0 && ctx.exitCode !== null ? ` (exit code ${ctx.exitCode})` : "";
-      return `${allRunnersPhrase(ctx, "All runners")} stopped because the test engine reported an error${code}.`;
-    },
-    // TASK-1483: this cause is a generic engine exit with no confirmed platform cause — point the
-    // customer at their own engine output instead of the "reduce load" tip (SPEC D11).
-    " See the run's Logs tab for the engine's own error."
-  ),
-  runnerWarning(
-    "runner_engine_signal_kill",
-    "Runner stopped unexpectedly",
-    (ctx) => {
-      const signal = ctx.signal?.trim();
-      const detail = signal ? ` (${signal})` : "";
-      return `${runnerPhrase(ctx)} was stopped unexpectedly${detail}.`;
-    },
-    (ctx) => {
-      const signal = ctx.signal?.trim();
-      const detail = signal ? ` (${signal})` : "";
-      return `${allRunnersPhrase(ctx, "All runners")} ${ctx.plannedRunners === 1 ? "was" : "were"} stopped unexpectedly${detail}.`;
-    }
-  ),
-  runnerWarning(
-    "runner_boot_failed",
-    "Runner failed to start",
-    (ctx) => `${runnerPhrase(ctx)} stopped before the test produced performance results.`,
-    (ctx) => `${allRunnersPhrase(ctx, "All runners")} stopped before the test produced performance results.`
-  ),
-  runnerWarning(
-    "runner_install_tools_failed",
-    "Test tools could not be installed",
-    (ctx) => `${runnerPhrase(ctx)} could not install the tools required for this test engine.`,
-    (ctx) => `${allRunnersPhrase(ctx, "All runners")} could not install the tools required for this test engine.`
-  ),
-  runnerWarning(
-    "runner_outpost_finish_failed",
-    "Private runner reported failure",
-    // Two producers: a legacy claim-next engine that really exited non-zero (`outpost_finish_failed`)
-    // and an agent whose finish callback was rejected (`finish failed: …`) — the copy must hold for both.
-    (ctx) => `${runnerPhrase(ctx)} in your private location reported a failure, or could not report its result to MaxoPerf.`,
-    (ctx) => `${allRunnersPhrase(ctx, "All private runners")} reported a failure, or could not report their result to MaxoPerf.`,
-    " Check the runner logs in your private location."
-  ),
-  // TASK-1417 — error, not a per-runner warning: a hang is never a load symptom to tolerate,
-  // and (via errorEntry) it carries no "reduce load" tip.
-  errorEntry({
-    cause: "runner_engine_hang_after_completion",
-    category: "runner",
-    terminalStatus: "failed",
-    title: "Engine did not exit after the test finished",
-    summarize: (ctx) => `${ctx.allRunnersAffected ? allRunnersPhrase(ctx, "All runners") : runnerPhrase(ctx)} kept running after the test's planned duration because the test engine process did not exit, so the platform stopped it.`
-  }),
-  // TASK-1406 — engine-outcome causes. Only `playwright_no_tests_found` may name an engine: the
-  // rest are classified from Selenium outcomes too (D17), so their copy stays engine-neutral.
-  errorEntry({
-    cause: "playwright_no_tests_found",
-    category: "runner",
-    terminalStatus: "failed",
-    title: "Playwright found no tests",
-    summarize: () => "Playwright collected 0 tests from your script. Make sure it has test() blocks and that the file name matches testMatch."
-  }),
-  errorEntry({
-    cause: "script_load_error",
-    category: "runner",
-    terminalStatus: "failed",
-    title: "Script failed to load",
-    summarize: () => "Your script could not be loaded (a syntax or runtime error while importing it). See the error detail for the failing line."
-  }),
-  errorEntry({
-    cause: "script_dependency_missing",
-    category: "runner",
-    terminalStatus: "failed",
-    title: "Missing script dependency",
-    summarize: () => "A module your script imports is not available on the runner. Upload it with the test or remove the import."
-  }),
-  errorEntry({
-    cause: "browser_launch_failed",
-    category: "runner",
-    terminalStatus: "failed",
-    title: "Browser failed to start",
-    summarize: (ctx) => `The browser could not be launched on ${runnerPhrase(ctx).toLowerCase()}.`
-  }),
-  errorEntry({
-    cause: "browser_navigation_timeout",
-    category: "runner",
-    terminalStatus: "failed",
-    title: "Page navigation timed out",
-    summarize: (ctx) => `${oneRunnerScope(ctx, "every", "Every")} attempt timed out navigating to the target. If you wait for 'networkidle', prefer 'load' plus a wait for a specific element.`
-  }),
-  errorEntry({
-    cause: "target_unreachable",
-    category: "runner",
-    terminalStatus: "failed",
-    title: "Target unreachable",
-    summarize: () => "The runner could not reach the target (DNS lookup failed or the connection was refused). Check the URL and that it is reachable from the internet."
-  }),
-  errorEntry({
-    cause: "script_error_all_iterations",
-    category: "runner",
-    terminalStatus: "failed",
-    title: "Script never passed",
-    summarize: (ctx) => {
-      const attempts2 = ctx.attempts && ctx.attempts > 0 ? `${oneRunnerScope(ctx, "all", "All")} ${ctx.attempts} attempts` : `${oneRunnerScope(ctx, "every", "Every")} attempt`;
-      const kind = ctx.topErrorKind?.trim();
-      return `${attempts2} of your script failed.${kind ? ` Most common error: ${kind.replace(/_/g, " ")}.` : ""}`;
-    }
-  }),
-  errorEntry({
-    cause: "engine_no_results",
-    category: "runner",
-    terminalStatus: "failed",
-    title: "Test produced no results",
-    summarize: () => "The test engine ran but did not report any samples, or stopped reporting them. Check the run logs and runner CPU."
-  }),
-  errorEntry({
-    cause: "engine_config_error",
-    category: "runner",
-    terminalStatus: "failed",
-    title: "Invalid test configuration",
-    summarize: () => "MiniPerf rejected the test configuration. See the error detail for the setting it could not accept."
-  }),
-  runnerWarning(
-    "runner_overloaded",
-    "Runner overloaded",
-    (ctx) => `${runnerPhrase(ctx)} ran out of CPU or memory running its browsers and stopped responding.`,
-    (ctx) => `${allRunnersPhrase(ctx, "All runners")} ran out of CPU or memory running ${ctx.plannedRunners === 1 ? "its" : "their"} browsers and stopped responding.`,
-    " Lower the browsers per runner or choose a larger runner size."
-  ),
-  runnerWarning(
-    "k6_script_abort",
-    "Script aborted the test",
-    (ctx) => `${runnerPhrase(ctx)} was aborted by script: ${ctx.engineMessage ?? "exec.test.abort() was called"}.`,
-    (ctx) => `The test was aborted by script: ${ctx.engineMessage ?? "exec.test.abort() was called"}`,
-    ""
-  ),
-  runnerWarning(
-    "k6_thresholds_breached",
-    "Script thresholds failed",
-    (ctx) => `${runnerPhrase(ctx)} failed the script's own k6 thresholds: ${ctx.engineMessage ?? "see the engine logs"}.`,
-    (ctx) => `The script's own k6 thresholds failed: ${ctx.engineMessage ?? "see the engine logs"}`,
-    ""
-  ),
-  errorEntry({
-    cause: "stopped_by_member_script_abort",
-    category: "composite",
-    terminalStatus: "failed",
-    title: "Stopped by another member",
-    summarize: () => "Stopped before any runner started: another member's script aborted the test, which stops the whole VarioTest."
-  }),
-  errorEntry({
-    cause: "runner_bundle_invalid",
-    category: "runner",
-    terminalStatus: "failed",
-    title: "Invalid test bundle",
-    summarize: (ctx) => `${runnerPhrase(ctx)} could not start because the test bundle is invalid or incomplete.`
-  }),
-  errorEntry({
-    cause: "runner_config_env_error",
-    category: "runner",
-    terminalStatus: "failed",
-    title: "Configuration error",
-    summarize: (ctx) => `${runnerPhrase(ctx)} could not start because required configuration or secrets are missing.`
-  }),
-  platformRunnerWarning(
-    "reconciler_allocation_released",
-    "Runner allocation lost",
-    (ctx) => `${runnerPhrase(ctx)} lost its infrastructure allocation while the test was still active.`,
-    (ctx) => `${allRunnersPhrase(ctx, "All runners")} lost their infrastructure allocation while the test was still active.`
-  ),
-  platformRunnerWarning(
-    "reconciler_allocation_failed",
-    "Runner allocation failed",
-    (ctx) => `Infrastructure allocation for ${runnerPhrase(ctx).toLowerCase()} did not succeed.`,
-    (ctx) => `${allRunnersPhrase(ctx, "All runners")} could not retain a valid infrastructure allocation.`
-  ),
-  platformRunnerWarning(
-    "reconciler_orphan_runner",
-    "Runner orphaned",
-    (ctx) => `${runnerPhrase(ctx)} could not be matched to active infrastructure and was marked as unavailable.`,
-    (ctx) => `${allRunnersPhrase(ctx, "All runners")} could not be matched to active infrastructure.`
-  ),
-  platformRunnerWarning(
-    "reconciler_heartbeat_timeout",
-    "Runner unresponsive",
-    (ctx) => `${runnerPhrase(ctx)} did not send health signals within the expected interval.`,
-    (ctx) => `${allRunnersPhrase(ctx, "All runners")} did not send health signals within the expected interval.`
-  ),
-  cancelledEntry({
-    cause: "reconciler_stopping_drain_timeout",
-    category: "platform",
-    terminalStatus: "cancelled",
-    title: "Stop timed out",
-    summarize: () => "This run was taking longer than expected to stop; the platform completed the shutdown to avoid leaving it active indefinitely."
-  }),
-  errorEntry({
-    cause: "orchestration_workflow_failed",
-    category: "platform",
-    terminalStatus: "failed",
-    title: "Run could not be completed",
-    summarize: () => "This run could not be completed. Please try again, or contact support if the problem persists."
-  }),
-  cancelledEntry({
-    cause: "orchestration_cancel_graceful_timeout",
-    category: "platform",
-    terminalStatus: "cancelled",
-    title: "Cancel timed out",
-    summarize: () => "This run was cancelled, but not all runners stopped within the graceful period; remaining runners were stopped to finish the cancellation."
-  }),
-  cancelledEntry({
-    cause: "orchestration_cancel_unresponsive",
-    category: "platform",
-    terminalStatus: "cancelled",
-    title: "Cancel completed forcefully",
-    summarize: () => "This run was cancelled, but one or more runners did not acknowledge the stop request; they were stopped to complete the cancellation."
-  }),
-  errorEntry({
-    cause: "bundle_render_failed",
-    category: "platform",
-    terminalStatus: "failed",
-    title: "Test bundle could not be prepared",
-    summarize: () => "The execution bundle for this test could not be prepared from your files. Review the test configuration and file uploads."
-  }),
-  errorEntry({
-    cause: "bundle_merge_conflict",
-    category: "platform",
-    terminalStatus: "failed",
-    title: "Test configuration invalid",
-    summarize: () => "The test configuration could not be merged into a valid execution file. Review your MiniPerf or engine scripts."
-  }),
-  errorEntry({
-    cause: "secrets_resolution_failed",
-    category: "platform",
-    terminalStatus: "failed",
-    title: "Secrets could not be loaded",
-    summarize: () => "This run could not start because one or more required secrets could not be loaded. Review secret bindings on the test."
-  }),
-  errorEntry({
-    cause: "vario_child_failed",
-    category: "composite",
-    terminalStatus: "failed",
-    title: "Scenario run failed",
-    summarize: (ctx) => {
-      const name7 = ctx.childRunName?.trim();
-      return name7 ? `This composite run failed because the scenario \u201C${name7}\u201D did not succeed.` : "This composite run failed because one of its scenario runs did not succeed.";
-    }
-  }),
-  cancelledEntry({
-    cause: "vario_all_children_cancelled",
-    category: "composite",
-    terminalStatus: "cancelled",
-    title: "All scenarios cancelled",
-    summarize: () => "This composite run was cancelled because all of its scenario runs were cancelled."
-  }),
-  errorEntry({
-    cause: "unknown",
-    category: "unknown",
-    terminalStatus: "failed",
-    title: "Run unsuccessful",
-    summarize: () => "This run did not complete successfully."
-  })
-];
-var START_BLOCKED_REASON_CATALOG = [
-  {
-    reason: "test_validation_failed",
-    category: "platform",
-    title: "Test validation failed",
-    summarize: () => "This test cannot be run until its files pass validation. Open the Files tab, resolve the reported issues, and try again."
-  },
-  {
-    reason: "test_validation_unknown",
-    category: "platform",
-    title: "Test not ready",
-    summarize: () => "This test does not have a valid entrypoint file yet. Upload an entrypoint and wait for validation to complete."
-  },
-  {
-    reason: "browser_test_no_steps",
-    category: "platform",
-    title: "Test has no steps",
-    summarize: () => "This browser test has no steps to run yet. Add at least one step to its first scenario, then run it again."
-  },
-  {
-    reason: "quota_runs_exhausted",
-    category: "limits",
-    title: "Test run allowance exhausted",
-    summarize: (ctx) => `You have used the test runs included in your plan for this period${quotaPairPhrase(ctx)}. Upgrade your plan or wait for the next billing period.`
-  },
-  {
-    // TASK-1137 — canonical vu_hours start-block reason (emitted going forward).
-    reason: "quota_vu_hours_exhausted",
-    category: "limits",
-    title: "Virtual user-hours quota exhausted",
-    summarize: (ctx) => `You have used the virtual user-hours included in your plan for this period${quotaPairPhrase(ctx)}. Upgrade your plan or wait for the next billing period.`
-  },
-  {
-    // Legacy string — kept parseable for stored runs / older clients (accept-old).
-    reason: "quota_vu_minutes_exhausted",
-    category: "limits",
-    title: "Virtual-user minutes exhausted",
-    summarize: (ctx) => `You have used the virtual-user minutes included in your plan for this period${quotaPairPhrase(ctx)}.`
-  },
-  {
-    reason: "concurrency_limit_reached",
-    category: "limits",
-    title: "Concurrent run limit reached",
-    summarize: () => "Your account already has the maximum number of runs in progress. Wait for a run to finish or upgrade your plan."
-  },
-  {
-    reason: "plan_entitlement_missing",
-    category: "limits",
-    title: "Plan upgrade required",
-    summarize: (ctx) => {
-      const feature = ctx.entitlementName?.trim();
-      return feature ? `This test requires \u201C${feature}\u201D, which is not included in your current plan.` : "This test requires a capability that is not included in your current plan.";
-    }
-  },
-  {
-    reason: "location_unavailable",
-    category: "provisioning",
-    title: "Location unavailable",
-    summarize: (ctx) => {
-      const loc = ctx.locationName?.trim() || regionPhrase(ctx);
-      return `The execution location \u201C${loc}\u201D is not available. Choose another location and try again.`;
-    }
-  },
-  {
-    reason: "billing_account_suspended",
-    category: "limits",
-    title: "Account billing issue",
-    summarize: () => "New runs cannot be started until billing on your account is resolved. Open Billing in the console for details."
-  },
-  {
-    reason: "openfga_denied",
-    category: "platform",
-    title: "Permission denied",
-    summarize: () => "You do not have permission to start a run for this test. Ask a workspace administrator to grant access."
-  }
-];
-var runCauseById = new Map(RUN_FAILURE_CAUSE_CATALOG.map((row2) => [row2.cause, row2]));
-var startBlockedById = new Map(START_BLOCKED_REASON_CATALOG.map((row2) => [row2.reason, row2]));
-var RUN_FAILURE_CAUSE_IDS = RUN_FAILURE_CAUSE_CATALOG.map((r) => r.cause);
-var START_BLOCKED_REASON_IDS = START_BLOCKED_REASON_CATALOG.map((r) => r.reason);
-var RUN_FAILURE_WARNING_CAUSE_IDS = RUN_FAILURE_CAUSE_CATALOG.filter(
-  (r) => r.severity === "warning"
-).map((r) => r.cause);
-
-// ../packages/cli/src/core/engine/render.ts
-var OUTPUT_SCHEMA_VERSION = "1.2";
-var val = (v) => v === void 0 ? "(unset)" : JSON.stringify(v);
-var diffLine = (d2) => d2.note ?? `${d2.path}: ${val(d2.from)} -> ${val(d2.to)}`;
-function mark(i) {
-  if (i.action === "error") return "!";
-  if (i.action === "create") return "+";
-  if (i.action === "unchanged" || i.action === "retarget") return "=";
-  return "~";
-}
-function orderedItems(plan2) {
-  const live = plan2.items.filter((i) => i.action !== "error");
-  const placed = waves(live);
-  const errs = plan2.items.filter((i) => i.action === "error");
-  return errs.length ? [...placed, errs] : placed;
-}
-function renderPlan(plan2, redact = (s) => s) {
-  const out2 = [];
-  for (const w of plan2.warnings) out2.push(`warning: ${w}`);
-  for (const f of plan2.fileErrors) out2.push(`! ${f.message}`);
-  orderedItems(plan2).forEach((wave, n) => {
-    out2.push(`step ${n + 1}:`);
-    for (const i of wave) {
-      const head = `  ${mark(i)} ${i.uri}`;
-      const binds = i.binds.length ? ` -> binds ${i.binds.join(", ")}` : "";
-      if (i.action === "error") out2.push(`${head}  ${i.error.message}`);
-      else if (i.action === "create") out2.push(`${head}${binds}${i.orphanOf ? `  (new resource; old ${i.orphanOf.resourceId} becomes an orphan)` : ""}`);
-      else if (i.action === "unchanged") out2.push(`${head}  no changes${i.retarget ? `  retarget ${i.retarget.target} -> ${plan2.target}` : ""}`);
-      else {
-        const tags2 = [
-          i.action === "adopt" ? "adopt (will be pruned by this repo if removed from git)" : i.action === "revive" ? `revive ${i.revive.orphan.resourceId}` : "",
-          i.retarget ? `retarget ${i.retarget.target} -> ${plan2.target}` : "",
-          i.willRestart ? "will restart (drains current run)" : ""
-        ].filter(Boolean).join(", ");
-        out2.push(`${head}${binds}${tags2 ? `  ${tags2}` : ""}`);
-        for (const d2 of i.diffs) out2.push(`      ${diffLine(d2)}`);
-      }
-      if (i.owner) out2.push(`      owner: ${i.owner}`);
-    }
-  });
-  for (const o of plan2.orphans) {
-    const uri = `maxoperf://${o.entry.kind}/${o.baseKey}`;
-    if (o.gone) out2.push(`  ledger entry dropped (resource gone) ${uri} (old ${o.entry.resourceId})`);
-    else {
-      out2.push(`  orphan ${uri} (old ${o.entry.resourceId}) ${o.successor ? "- removed by --prune" : `kept: no live successor under ${o.baseKey}`}`);
-    }
-  }
-  for (const p of plan2.prune.filter((x2) => !x2.orphan)) out2.push(`  - maxoperf://${p.entry.kind}/${p.entry.key} (${p.entry.resourceId})  delete (prune)${p.blockedBy ? ` REFUSED: ${p.blockedBy}` : ""}${p.handler.pruneWarning ? `
-      WARNING: ${p.handler.pruneWarning}` : ""}`);
-  const count4 = (a) => plan2.items.filter((i) => i.action === a).length;
-  out2.push(`Plan: ${count4("create")} to create, ${count4("update") + count4("revive")} to update, ${count4("adopt")} to adopt, ${count4("unchanged")} unchanged, ${plan2.prune.filter((p) => !p.orphan).length} to prune, ${count4("error")} errors`);
-  return redact(out2.join("\n"));
-}
-var ACTION = { unchanged: "no-change", error: "skip" };
-function reviewedRunBounds(item2) {
-  const load4 = item2.doc.spec["loadProfile"];
-  if (item2.doc.kind !== "test" || item2.error || !isObj3(load4)) return void 0;
-  const bounds = {};
-  for (const key of ["virtualUsers", "agentCount", "durationSeconds", "iterations"]) {
-    const value3 = load4[key];
-    if (typeof value3 === "number" && Number.isFinite(value3) && value3 > 0) bounds[key] = value3;
-  }
-  if (!Object.keys(bounds).length) return void 0;
-  const stop = load4["loadStopMode"];
-  if (stop === "duration" || stop === "iterations") bounds["loadStopMode"] = stop;
-  return bounds;
-}
-function planJson(plan2, exitCode, pending2, redact = (s) => s, review) {
-  const changes = [];
-  for (const w of orderedItems(plan2)) {
-    for (const i of w) {
-      const runBounds = review ? reviewedRunBounds(i) : void 0;
-      changes.push({
-        action: i.retarget && i.action === "unchanged" ? "retarget" : ACTION[i.action] ?? i.action,
-        uri: i.uri,
-        kind: i.doc.kind,
-        key: i.doc.key,
-        name: i.doc.name,
-        ...i.binds.length ? { binds: i.binds } : {},
-        ...i.error ? { error: redact(i.error.message) } : {},
-        ...i.owner ? { owner: i.owner } : {},
-        ...i.diffs.length ? { diffs: i.diffs.map((d2) => redact(diffLine(d2))) } : {},
-        ...review ? {
-          path: i.doc.path,
-          scope: i.doc.scope,
-          ...i.diffs.length ? { reviewDiffs: i.diffs.map((diff) => diff.note !== void 0 ? { path: redact(diff.path), note: redact(diff.note) } : { path: redact(diff.path), before: redact(val(diff.from)), after: redact(val(diff.to)) }) } : {}
-        } : {},
-        ...runBounds ? { runBounds } : {}
-      });
-    }
-  }
-  for (const o of plan2.orphans) changes.push({ action: o.gone ? "skip" : "orphan", uri: `maxoperf://${o.entry.kind}/${o.baseKey}`, kind: o.entry.kind, key: o.baseKey, name: o.entry.name, resourceId: o.entry.resourceId, deletePlanned: plan2.prune.some((p) => p.orphan && p.entry === o.entry) });
-  for (const p of plan2.prune.filter((x2) => !x2.orphan)) changes.push({ action: "delete", uri: `maxoperf://${p.entry.kind}/${p.entry.key}`, kind: p.entry.kind, key: p.entry.key, name: p.entry.name, resourceId: p.entry.resourceId });
-  for (const f of plan2.fileErrors) changes.push({ action: "skip", uri: f.file, error: redact(f.message) });
-  return { schemaVersion: "1.3", command: "plan", exitCode, changes, pending: pending2, ...plan2.warnings.length ? { warnings: plan2.warnings } : {}, ...review ? { review } : {} };
-}
-function pushJson(command, results, exitCode, redact = (s) => s) {
-  const clean2 = results.map((r) => JSON.parse(redact(JSON.stringify(r))));
-  return { schemaVersion: OUTPUT_SCHEMA_VERSION, command, tests: clean2, ...clean2.some((r) => r.kind && r.kind !== "test") ? { resources: clean2.filter((r) => r.kind && r.kind !== "test") } : {}, exitCode };
-}
-
-// ../packages/cli/src/core/resources/render.ts
-function omit2(o, paths) {
-  const out2 = { ...o };
-  for (const p of paths) {
-    const [head, ...rest] = p.split(".");
-    if (!(head in out2)) continue;
-    const v = out2[head];
-    if (!rest.length) delete out2[head];
-    else if (v && typeof v === "object" && !Array.isArray(v)) out2[head] = omit2(v, [rest.join(".")]);
-  }
-  return out2;
-}
-function uriFor(kind, item2) {
-  const id3 = typeof item2["id"] === "string" ? item2["id"] : void 0;
-  const name7 = typeof item2["name"] === "string" ? item2["name"] : void 0;
-  const ledger = entryFor(kind)?.ledgerId;
-  if (id3 && ledger && "prefix" in ledger && new RegExp(`^${ledger.prefix}-[0-9a-f]{10}$`).test(id3)) return formatUri({ kind, id: id3 });
-  if (name7 && entryFor(kind)?.naturalKey.join() === "name") return formatUri({ kind, name: name7 });
-  return formatUri({ kind, key: (name7 ?? id3 ?? "unknown").toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 63) || "unknown" });
-}
-var at2 = (o, path) => path.split(".").reduce((v, k) => v && typeof v === "object" ? v[k] : void 0, o);
-var cell2 = (v) => v === void 0 || v === null ? "" : typeof v === "object" ? JSON.stringify(v) : String(v);
-function table(rows2, columns) {
-  const cells = [columns.map((c) => c.toUpperCase()), ...rows2.map((r) => columns.map((c) => cell2(at2(r, c))))];
-  const widths = columns.map((_, i) => Math.max(...cells.map((r) => r[i].length)));
-  return `${cells.map((r) => r.map((c, i) => c.padEnd(widths[i])).join("  ").trimEnd()).join("\n")}
-`;
-}
-function listDoc(kind, items2) {
-  return {
-    schemaVersion: OUTPUT_SCHEMA_VERSION,
-    kind,
-    exitCode: 0,
-    items: items2.map((i) => ({ ...i, uri: uriFor(kind, i), resourceId: i["id"], ...typeof i["name"] === "string" ? { name: i["name"] } : {} }))
-  };
-}
-function describeDoc(kind, uri, resource, extra = {}) {
-  return { schemaVersion: OUTPUT_SCHEMA_VERSION, command: "describe", exitCode: 0, kind, uri, resource, ...extra };
-}
-function emit(format3, doc, human) {
-  return format3 === "json" ? `${JSON.stringify(doc, null, 2)}
-` : format3 === "yaml" ? dump(doc, { lineWidth: 120, noRefs: true }) : human();
-}
-
-// ../packages/cli/src/core/miniperf-approval.ts
-function approval(value3) {
-  const result = miniPerfInteractiveApproval.safeParse(value3);
-  if (!result.success)
-    throw new ConfigError(
-      "Supply a fresh reviewed MiniPerf approval with decide, evidence origins and a maximum of 30 decisions."
-    );
-  return result.data;
-}
-function checkoutContains(file4, start2) {
-  function contains(dir2) {
-    const path = (0, import_node_path8.relative)(dir2, file4);
-    return !(0, import_node_path8.isAbsolute)(path) && path !== ".." && !path.startsWith(".." + import_node_path8.sep);
-  }
-  let dir = (0, import_node_fs4.realpathSync)(start2);
-  if (contains(dir)) return true;
-  while (true) {
-    if ((0, import_node_fs4.existsSync)((0, import_node_path8.join)(dir, ".git")) && contains(dir)) return true;
-    const parent = (0, import_node_path8.dirname)(dir);
-    if (parent === dir) return false;
-    dir = parent;
-  }
-}
-function privatePath(file4, ctx) {
-  const cwd = ctx.deps.cwd ?? process.cwd();
-  return (0, import_node_path8.isAbsolute)(file4) && (0, import_node_fs4.realpathSync)((0, import_node_path8.dirname)(file4)) === (0, import_node_path8.dirname)((0, import_node_path8.resolve)(file4)) && ![cwd, (0, import_node_path8.resolve)(cwd, ctx.engine().root)].some((dir) => checkoutContains((0, import_node_path8.resolve)(file4), dir));
-}
-function approvalFile(file4, ctx) {
-  let parsed;
-  try {
-    if (!privatePath(file4, ctx) || (0, import_node_fs4.realpathSync)(file4) !== (0, import_node_path8.resolve)(file4)) throw Error();
-    const fd = (0, import_node_fs4.openSync)(
-      file4,
-      import_node_fs4.constants.O_RDONLY | import_node_fs4.constants.O_NONBLOCK | (import_node_fs4.constants.O_NOFOLLOW ?? 0)
-    );
-    try {
-      const stat2 = (0, import_node_fs4.fstatSync)(fd);
-      const limit2 = ctx.str("review-key") ? 8 * 1024 * 1024 : 65536;
-      if (!stat2.isFile() || stat2.nlink !== 1 || stat2.size > limit2 || process.platform !== "win32" && stat2.mode & 63)
-        throw Error();
-      parsed = JSON.parse((0, import_node_fs4.readFileSync)(fd, "utf8"));
-    } finally {
-      (0, import_node_fs4.closeSync)(fd);
-    }
-  } catch {
-    throw new ConfigError(
-      "Use an absolute path to a private MiniPerf approval JSON file outside the checkout (mode 600)."
-    );
-  }
-  return parsed;
-}
-function launchKey(ctx, accountId, review, selection2) {
-  return sha2563(JSON.stringify([ctx.engine().apiBase, accountId, review, selection2]));
-}
-function saveLaunchReview(ctx, snapshot, selection2) {
-  const o = ctx.engine();
-  const reviewKey = launchKey(ctx, o.accountFlag ?? o.accountId, snapshot, selection2);
-  const output = ctx.str("output");
-  if (output) {
-    try {
-      const json3 = JSON.stringify({ review: snapshot, selection: selection2 });
-      if (!privatePath(output, ctx) || Buffer.byteLength(json3) > 8 * 1024 * 1024) throw Error();
-      (0, import_node_fs4.writeFileSync)(output, json3, { flag: "wx", mode: 384 });
-    } catch {
-      throw new ConfigError(
-        "Save the review to a new absolute --output path outside the checkout (maximum 8 MiB)."
-      );
-    }
-  }
-  return { review: omit2(snapshot, ["quoteRevision"]), selection: selection2, reviewKey };
-}
-function readLaunchReview(ctx, accountId) {
-  const file4 = ctx.str("miniperf-approval-file");
-  if (!file4 || !ctx.str("review-key"))
-    throw new ConfigError(
-      "Pass --miniperf-approval-file and --review-key from miniperf launch-review."
-    );
-  const saved = approvalFile(file4, ctx);
-  const parsed = miniPerfLaunchReviewV2.safeParse(isObj3(saved) && saved.review);
-  if (!parsed.success || !isObj3(saved) || !isObj3(saved.selection) || launchKey(ctx, accountId, parsed.data, saved.selection) !== ctx.str("review-key"))
-    throw new ConfigError(
-      "The launch review or destination changed. Use miniperf launch-review again."
-    );
-  const review = parsed.data;
-  try {
-    const miniPerfLaunchApproval = createMiniPerfLaunchApproval(
-      review,
-      {
-        authorizePreparation: ctx.flag("authorize-preparation"),
-        authorizeLive: ctx.flag("authorize-live")
-      },
-      ctx.deps.now?.()
-    );
-    return { miniPerfLaunchApproval, selection: saved.selection };
-  } catch {
-    if (Date.parse(review.expiresAt) <= (ctx.deps.now?.() ?? Date.now()))
-      throw new ConfigError("The launch review expired. Use miniperf launch-review again.");
-    if (!review.preparation.estimate || !review.live.estimate)
-      throw new ConfigError("An estimate is unavailable. Retry miniperf launch-review.");
-    if (review.scope === "occurrence" && !review.preparedDigest)
-      throw new ConfigError(
-        "A schedule requires the exact prepared operations. Review the prepared steps first."
-      );
-    const flags2 = [
-      review.preparation.required && "--authorize-preparation",
-      review.preparedDigest && review.live.approvalRequired && "--authorize-live"
-    ].filter(Boolean);
-    throw new ConfigError(
-      flags2.length ? "After reviewing the costs and permissions, supply exactly " + flags2.join(" ") + "." : "This selection needs no paid consent. Omit --authorize-preparation and --authorize-live."
-    );
-  }
-}
-function runApproval(ctx, accountId, runId2) {
-  const file4 = ctx.values["miniperf-approval-file"];
-  const inline = ctx.values["miniperf-approval"];
-  if (ctx.values["review-key"] !== void 0 || ctx.flag("authorize-preparation") || ctx.flag("authorize-live")) {
-    if (["miniperf-approval", "data", "engine-kind", "recording-layout", "config-overrides"].some(
-      (f) => ctx.values[f] !== void 0
-    ) || ctx.str("sync-start") === "false")
-      throw new ConfigError(
-        "Use the reviewed launch settings without overrides or another approval."
-      );
-    const { miniPerfLaunchApproval, selection: selection2 } = readLaunchReview(ctx, accountId);
-    if (miniPerfLaunchApproval.scope !== "run" || !deepEqual(selection2, runId2 ? { runId: runId2, source: ctx.str("rerun-source") } : {}))
-      throw new ConfigError("Review the exact run or rerun source again.");
-    return { miniPerfLaunchApproval, ...ctx.flag("without-visit") && { withoutVisit: true } };
-  }
-  if (ctx.flag("without-visit"))
-    throw new ConfigError("--without-visit belongs to a reviewed launch: supply --review-key.");
-  if (file4 !== void 0 && inline !== void 0)
-    throw new ConfigError("Choose one MiniPerf approval input.");
-  if (typeof file4 === "string") {
-    const value3 = approvalFile(file4, ctx);
-    if (isObj3(value3) && "review" in value3)
-      throw new ConfigError("Supply --review-key from miniperf launch-review.");
-    return { miniPerfApproval: approval(value3) };
-  }
-  if (typeof inline === "string") return { miniPerfApproval: approval(JSON.parse(inline)) };
-  return void 0;
-}
-var reviewedClient = (c) => createClient({ ...c.o, accountId: c.hctx.accountId, singleAttempt: true });
-var uncertain = "Could not confirm launch. Check the run history before retrying.";
-function launchFailure(error40, operation2 = "launch") {
-  const status = error40 instanceof ApiError ? error40.status : 0;
-  const body9 = error40 instanceof ApiError && error40.body;
-  if (operation2 === "launch" && error40 instanceof ApiError && error40.code === "RUN_START_BLOCKED" && [402, 403, 409].includes(status)) {
-    const blocked = isObj3(body9) && body9.startBlockedReason;
-    const reason2 = START_BLOCKED_REASON_IDS.find(
-      (id3) => id3 === (isObj3(blocked) ? blocked.reason : blocked)
-    );
-    throw new ApiError(
-      `HTTP ${status} RUN_START_BLOCKED: Launch refused${reason2 ? " (" + reason2 + ")" : ""}.`,
-      status,
-      error40.code
-    );
-  }
-  const reason = isObj3(body9) && body9["reason"];
-  const conflict = status === 409 && Object.values(miniPerfControlConflicts).find((entry29) => entry29.reason === reason);
-  if (!conflict && [401, 403, 409, 410].includes(status))
-    throw new ApiError(
-      "HTTP " + status + " Request refused. Check access and review the current selection before retrying.",
-      status
-    );
-  const driver = miniPerfControlDriver.shape.driver.safeParse(isObj3(body9) && body9.driver);
-  const guidance2 = conflict ? conflict.reason + (driver.success ? " (" + driver.data + ")" : "") + ". " + conflict.message + " Review the selected revision again." : operation2 === "schedule" ? "Could not confirm schedule creation. Inspect saved schedules before retrying." : uncertain;
-  throw new ApiError((status ? "HTTP " + status + " " : "") + guidance2, status);
-}
-function confirmedLaunch(value3) {
-  if (!isObj3(value3) || typeof value3.runId !== "string" || !/^run-[a-f0-9]{10}$/.test(value3.runId) || typeof value3.status !== "string" || ![
-    "queued",
-    "allocating",
-    "starting",
-    "running",
-    "passed",
-    "failed",
-    "cancelled",
-    "stopping"
-  ].includes(value3.status))
-    throw new ApiError(uncertain, 0);
-  return { runId: value3.runId, status: value3.status };
-}
-
-// ../packages/cli/src/core/run-lifecycle.ts
-var TERMINAL = /* @__PURE__ */ new Set(["passed", "failed", "cancelled"]);
-var POLL_MS2 = 1e4;
-var blankRun = () => ({ runId: null, status: null, passed: false, criteria: [], failureExplanation: null, reportUrl: null });
-async function startRun(c, a) {
-  const launch = a.extraBody?.miniPerfLaunchApproval;
-  const reviewed = a.extraBody?.miniPerfApproval !== void 0 || launch !== void 0;
-  if (launch !== void 0) {
-    const parsed = miniPerfLaunchApprovalV2.safeParse(launch);
-    if (!parsed.success || parsed.data.scope !== "run" || parsed.data.testId !== a.testId || a.extraBody?.miniPerfApproval !== void 0)
-      throw new ConfigError("The launch approval must match this test.");
-  }
-  const client = reviewed ? reviewedClient(c) : c.client;
-  const started = await client.request("POST", a.smoke ? "/v1/runs/smoke" : "/v1/runs", {
-    headers: {
-      "Idempotency-Key": a.startKey ?? idempotencyKey(a.ci, a.keyName),
-      // This CLI reads a review with the evidence of a visit (the server starts without the visit for a client that does not say so).
-      ...reviewed ? { "x-maxoperf-visit-review": "1" } : {},
-      ...a.smoke?.tunnel ? { "x-maxoperf-smoke-tunnel-token": a.smoke.tunnel.token } : {}
-    },
-    body: a.smoke ? {
-      testId: a.testId,
-      workspaceId: a.smoke.workspaceId,
-      projectId: a.smoke.projectId,
-      locationId: a.smoke.locationId,
-      ...a.smoke.tunnel ? { tunnelId: a.smoke.tunnel.id } : {}
-    } : {
-      testId: a.testId,
-      ...a.extraBody,
-      ...a.configOverrides && Object.keys(a.configOverrides).length ? { configOverrides: a.configOverrides } : {},
-      ...!reviewed && a.ci ? { ciContext: a.ci.ctx } : {}
-    },
-    transportRetries: 3,
-    ...reviewed && { signal: AbortSignal.timeout(3e4) },
-    // not the caller's `signal`: an in-flight start is awaited (its run id is needed to cancel it); only a 429 wait is cut
-    throttleSignal: a.abortSignal
-  }).catch((error40) => {
-    if (reviewed) launchFailure(error40);
-    throw error40;
-  });
-  if (reviewed) confirmedLaunch(started.data);
-  return { runId: started.data.runId, status: started.data.status, reportUrl: `${a.consoleBase}/runs/${started.data.runId}` };
-}
-async function rerunRun(c, runId2, payload) {
-  const path = "/v1/runs/" + encodeURIComponent(runId2) + "/rerun";
-  if (!isObj3(payload) || !("miniPerfApproval" in payload || "miniPerfLaunchApproval" in payload))
-    return (await c.client.request("POST", path, { body: payload })).data;
-  if (payload.source !== "run_snapshot" && payload.source !== "current_test")
-    throw new ConfigError("Choose the exact source reviewed for this rerun.");
-  const body9 = "miniPerfLaunchApproval" in payload ? payload : { ...payload, miniPerfApproval: approval(payload.miniPerfApproval) };
-  const headers = { "Idempotency-Key": idempotencyKey(c.ci, runId2), "x-maxoperf-visit-review": "1" };
-  const { data: data3 } = await reviewedClient(c).request("POST", path, { body: body9, headers, signal: AbortSignal.timeout(3e4) }).catch(launchFailure);
-  return confirmedLaunch(data3);
-}
-async function waitForRun(client, state, o) {
-  const sleep = o.sleep ?? ((ms) => delay(ms, o.signal));
-  const now = o.now ?? Date.now;
-  const deadline = now() + o.timeoutMinutes * 6e4;
-  while (!TERMINAL.has(state.status ?? "") && !o.signal?.aborted) {
-    if (now() >= deadline) throw new ApiError(`timed out after ${o.timeoutMinutes} min waiting for run ${state.runId} (status ${state.status})`, 0);
-    await orAbort(sleep(POLL_MS2), o.signal);
-    if (o.signal?.aborted) return;
-    const reply = await orAbort(client.request("GET", `/v1/runs/${state.runId}`, { transportRetries: 3, signal: o.signal }), o.signal);
-    if (!reply || o.signal?.aborted) return;
-    const d2 = reply.data;
-    state.status = d2.status;
-    if (d2.miniPerfPreparation !== void 0 && !TERMINAL.has(d2.status)) {
-      const indicator = miniPerfPreparationIndicatorV2.safeParse(d2.miniPerfPreparation);
-      if (!indicator.success) throw new ApiError("Unrecognized preparation state. Check the run detail.", 0);
-      if (indicator.data.state === "pending")
-        throw new ApiError("Review prepared steps with `maxoperf miniperf prepared-review --run " + state.runId + "` before continuing this run.", 0);
-    }
-    state.failureExplanation = d2.failureExplanation ?? null;
-    state.criteria = (d2.criteria ?? []).map((c) => ({
-      ...typeof c.criterionId === "string" && c.criterionId ? { criterionId: c.criterionId } : {},
-      label: String(c.summary || c.label || c.criterionId || ""),
-      status: String(c.status),
-      observedValue: typeof c.observedValue === "number" ? c.observedValue : null,
-      threshold: typeof c.threshold === "number" ? c.threshold : null,
-      ...typeof c.notEvaluatedReason === "string" ? { notEvaluatedReason: c.notEvaluatedReason } : {}
-    }));
-  }
-}
-var runErrorKind = (e) => e instanceof ConfigError || e instanceof ApiError && e.isConfigError && e.code !== "RUN_START_BLOCKED" ? "config" : "api";
-var runExitCode = (f) => f.config ? 2 : f.api ? 3 : f.gated ? 1 : 0;
-var CANCEL_TIMEOUT_MS = 5e3;
-async function bounded(call2) {
-  const ac = new AbortController();
-  let timer;
-  const late2 = new Promise((_, reject2) => {
-    timer = setTimeout(() => {
-      reject2(new ApiError("timed out", 0));
-      ac.abort();
-    }, CANCEL_TIMEOUT_MS);
-    timer.unref?.();
-  });
-  try {
-    return await Promise.race([call2(ac.signal), late2]);
-  } finally {
-    clearTimeout(timer);
-  }
-}
-async function cancelRun(client, state) {
-  if (TERMINAL.has(state.status ?? "")) return true;
-  try {
-    const reply = await bounded((signal) => client.request("POST", `/v1/runs/${state.runId}/cancel`, { body: { mode: "graceful", reason: "CI job aborted" }, signal }));
-    const status = reply.data?.status ?? "";
-    state.status = TERMINAL.has(status) ? status : "cancelled";
-    return true;
-  } catch {
-    try {
-      const { status } = (await bounded((signal) => client.request("GET", `/v1/runs/${state.runId}`, { signal }))).data;
-      if (!TERMINAL.has(status)) return false;
-      state.status = status;
-      return true;
-    } catch {
-      return false;
-    }
-  }
 }
 
 // ../packages/cli/src/core/run-summary.ts
@@ -109331,10 +109362,13 @@ var messageElement = (tag2, message) => `<${tag2} message="${esc2(message)}">${e
 function renderJunit(results, noWait) {
   const suites = results.map((r) => {
     const name7 = r.name ?? r.file;
-    const cases = r.criteria.map((c) => ({
-      name: c.label,
-      child: c.status === "breached" ? `<failure message="${esc2(`observed ${c.observedValue ?? "-"}, threshold ${c.threshold ?? "-"}`)}">${esc2(r.reportUrl ?? "")}</failure>` : c.notEvaluatedReason ? `<skipped message="${esc2(`not evaluated: ${c.notEvaluatedReason}`)}"/>` : ""
-    }));
+    const cases = r.criteria.map((c) => {
+      const reason = unjudgedReason(c);
+      return {
+        name: c.label,
+        child: c.status === "breached" ? `<failure message="${esc2(`observed ${c.observedValue ?? "-"}, threshold ${c.threshold ?? "-"}`)}">${esc2(r.reportUrl ?? "")}</failure>` : reason ? `<skipped message="${esc2(reason === "not reported" ? reason : `not evaluated: ${reason}`)}"/>` : ""
+      };
+    });
     const verdict = r.error ? messageElement("error", r.error) : noWait ? "<skipped/>" : r.passed ? "" : messageElement("failure", r.status ?? "not run");
     cases.push({ name: "run verdict", child: verdict });
     const count4 = (tag2) => cases.filter((c) => c.child.startsWith(`<${tag2}`)).length;
