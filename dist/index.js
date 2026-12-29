@@ -65554,6 +65554,12 @@ var jsYaml = {
 var LEGACY_ENGINE_KIND = "taurus";
 var PUBLIC_YAML_ENGINE_KIND = "miniperf-yaml";
 var SHOWN_MINIPERF = "miniperf";
+function publicEngineKind(stored) {
+  return stored === LEGACY_ENGINE_KIND || stored === PUBLIC_YAML_ENGINE_KIND ? SHOWN_MINIPERF : stored;
+}
+function isStoredMixedEngineKind(value3) {
+  return value3 === LEGACY_ENGINE_KIND || value3 === PUBLIC_YAML_ENGINE_KIND;
+}
 function storedEngineKind(value3) {
   return value3 === PUBLIC_YAML_ENGINE_KIND ? LEGACY_ENGINE_KIND : value3;
 }
@@ -103741,7 +103747,7 @@ async function readRules(root, file4) {
   });
 }
 function savedRows(data3, project, test) {
-  if (!isObj3(data3) || data3.projectId !== project || data3.id !== test || data3.engine !== "miniperf" || data3.type !== "single" || data3.authoringMode !== "upload" || data3.canEdit !== true)
+  if (!isObj3(data3) || data3.projectId !== project || data3.id !== test || data3.engine !== "miniperf" || data3.miniPerfManaged === false || data3.type !== "single" || data3.authoringMode !== "upload" || data3.canEdit !== true)
     throw new ConfigError("Expected an editable registered MiniPerf test in this project.");
   const criteria = data3.failureCriteria ?? [];
   if (!Array.isArray(criteria) || !criteria.every(isObj3))
@@ -104186,7 +104192,7 @@ async function savedHttpProject(ctx, expectedWorkspaceId) {
     client,
     testId: testId5,
     projectId: data3.projectId,
-    engine: data3.engine,
+    engine: toStoredEngineWire(data3).engine,
     member: {
       testKind: data3.testKind,
       loadProfile: data3.loadProfile,
@@ -104214,7 +104220,7 @@ function httpWorkload(saved, row2) {
     captureErrorBodies,
     failureCriteria
   } = member4;
-  if (row2.engine !== "taurus" || saved.engine !== row2.engine || row2.activeVersionId !== null || row2.versions.length || row2.draftCount || testKind !== "performance" && testKind !== "functional-api" || row2.hasEuxProbe || member4.euxProbeTestId != null || !Array.isArray(failureCriteria) || failureCriteria.length || runnerSize !== "s" && runnerSize !== "m" && runnerSize !== "l" || typeof captureErrorBodies !== "boolean")
+  if (!isStoredMixedEngineKind(row2.engine) || !isStoredMixedEngineKind(saved.engine) || row2.activeVersionId !== null || row2.versions.length || row2.draftCount || testKind !== "performance" && testKind !== "functional-api" || row2.hasEuxProbe || member4.euxProbeTestId != null || !Array.isArray(failureCriteria) || failureCriteria.length || runnerSize !== "s" && runnerSize !== "m" && runnerSize !== "l" || typeof captureErrorBodies !== "boolean")
     throw new HttpReview(
       "Review the HTTP test kind, versions, probe, runner settings and failure criteria before migration."
     );
@@ -104782,7 +104788,7 @@ function formatInventory(page) {
   const rows2 = page.tests.map((test) => ({
     test: test.testId,
     route: test.route,
-    engine: test.engine ?? "-",
+    engine: publicEngineKind(test.engine) ?? "-",
     active: test.activeVersionId ?? "-",
     versions: test.versions.length,
     drafts: test.draftCount,
