@@ -90399,8 +90399,8 @@ function projectHttpJourney(input, options2 = {}) {
         });
         const parsed = new URL(probe);
         const credentials = parsed.username || parsed.password || /^https?:\/\/[^/?#]*@/i.test(probe);
-        if (!/^https?:\/\/[^/?#]/i.test(probe) || credentials && !run3)
-          refuse("url", "Use HTTP(S) without embedded credentials");
+        if (!/^https?:\/\/[^/?#]/i.test(probe)) refuse("url", "Use an absolute HTTP(S) URL or a bound service");
+        else if (credentials && !run3) refuse("url", "Use HTTP(S) without embedded credentials");
         else if (credentials) {
           const [, scheme = "", info3, rest = ""] = /^(https?:\/\/)([^/?#]*)@(.*)$/is.exec(url2) ?? [];
           if (info3 !== void 0) {
@@ -90773,7 +90773,8 @@ var GATLING_HELPER_PATTERN_SNIPPETS = Object.freeze({
   "virtual-users": `// Concurrency \u2014 inject a fixed max pool ONCE, then let the live VU target decide how many of
 // those users are working. Users above the target idle in the else-branch and are re-admitted the
 // moment you raise it, so the run never has to be restarted to change concurrency.
-val maxPool: Int = Integer.getInteger("peakLoad", 50)
+// Results show the size of this pool as the number of users, also when fewer are working.
+val maxPool: Int = math.max(Integer.getInteger("peakLoad", 1), 50) // 50: the most users you want to raise to
 
 val scn = scenario("checkout").during(durationSec.seconds) {
   doIfOrElse(session => MaxoPerf.admitted(session.userId)) {
@@ -95277,8 +95278,24 @@ function* miniPerfStepLists(step, scan) {
 }
 
 // ../packages/test-config/src/miniperf-content.ts
-function invalid7() {
-  throw Error("Possible private material in MiniPerf project");
+function invalid7(detail) {
+  throw Object.assign(Error("Possible private material in MiniPerf project"), { detail });
+}
+var DETAIL_WINDOW = 2e3;
+function inQuery(text5, at3) {
+  let start2 = at3 + 1;
+  while (start2 && !/[\s"'`<>{}]/.test(text5[start2 - 1])) {
+    if (at3 - --start2 > DETAIL_WINDOW) return;
+  }
+  const token = /^[^\s"'`<>]*/.exec(text5.slice(start2, at3 + DETAIL_WINDOW))[0];
+  const before = token.slice(0, at3 - start2 + 1);
+  if (!before.includes("?")) return;
+  const parameter = /[?&]([\w.[\]-]*)$/.exec(before.slice(0, -1))?.[1] ?? "";
+  const name7 = parameter + /^[^=:&]*/.exec(token.slice(before.length - 1))[0];
+  if (!/^[\w.[\]-]+$/.test(name7)) return;
+  if (token.includes("@")) return;
+  const address = token.split(/[?#]/)[0].replace(/^https?:\/\/(?:\d{1,3}\.){3}\d{1,3}:\d+/, "").slice(0, 80);
+  return `The address "${address}" has a private value written into its query parameter "${name7}". Remove the value from the address, or replace it with a \${...} reference.`;
 }
 var field = String.raw`(?:\b|_)(?:authorization|(?:access|refresh|auth)?token|password|passwd|passcode|(?:client)?secret|api[-_ ]?key|cookie|private[-_ ]?key)`;
 var privateColumn = new RegExp(field + "$", "i");
@@ -95390,7 +95407,7 @@ function checkMiniPerfContent(path, text5, secrets2) {
   for (const match of scan.matchAll(assignment3)) {
     const value3 = match[1];
     if (!/^(?:[\w.-]+=)?\$$/.test(value3) && !value3.startsWith("$.") && value3 !== "secret")
-      invalid7();
+      invalid7(inQuery(scan, match.index));
   }
 }
 
@@ -95503,6 +95520,14 @@ function storedIds(rows2, stored) {
 }
 function upperSnake(s, max = 40) {
   return s.replace(/[^A-Za-z0-9]+/g, "_").replace(/^_+|_+$/g, "").toUpperCase().slice(0, max);
+}
+
+// ../packages/cli/src/core/fetch-refusing-redirects.ts
+async function fetchRefusingRedirects(input, init2, fetchImpl = fetch) {
+  const response = await fetchImpl(input, { ...init2, redirect: "manual" });
+  if (response.type !== "opaqueredirect" && ![301, 302, 303, 307, 308].includes(response.status)) return response;
+  void response.body?.cancel().catch(() => void 0);
+  throw new TypeError("fetch failed", { cause: new Error("unexpected redirect") });
 }
 
 // ../packages/cli/src/core/http.ts
@@ -95642,9 +95667,9 @@ function createClient(o) {
       let res;
       try {
         requestAttempts++;
-        res = await fetchImpl(`${o.apiBase}${path}`, {
+        const send = o.singleAttempt || opts.binary ? (input, init2) => fetchRefusingRedirects(input, init2 ?? {}, fetchImpl) : fetchImpl;
+        res = await send(`${o.apiBase}${path}`, {
           method,
-          ...(o.singleAttempt || opts.binary) && { redirect: "error" },
           headers: {
             Authorization: `Bearer ${o.apiKey}`,
             "X-Account-Id": o.accountId,
@@ -97799,7 +97824,7 @@ async function postCliPrComment(a) {
       const notes = `${api2}/projects/${project}/merge_requests/${iid}/notes`;
       await upsert({
         // fetch keeps a custom header across a cross-origin redirect: refuse redirects
-        call: (url2, method, payload) => timed(url2, { method, redirect: "error", headers: { "PRIVATE-TOKEN": token, "Content-Type": "application/json" }, ...payload ? { body: JSON.stringify(payload) } : {} }),
+        call: (url2, method, payload) => fetchRefusingRedirects(url2, { method, headers: { "PRIVATE-TOKEN": token, "Content-Type": "application/json" }, ...payload ? { body: JSON.stringify(payload) } : {} }, timed),
         list: notes,
         item: (id3) => `${notes}/${id3}`,
         updateMethod: "PUT",
@@ -104906,11 +104931,10 @@ async function downloadText(client, testId5, file4) {
     );
     if (status !== 200 || !isObj3(data3) || data3.fileId !== fileId || data3.filename !== filename || typeof data3.url !== "string" || typeof data3.expiresInSeconds !== "number" || !Number.isSafeInteger(data3.expiresInSeconds) || data3.expiresInSeconds < 1)
       throw Error();
-    const response = await client.fetchImpl(storageUrl(data3.url), {
+    const response = await fetchRefusingRedirects(storageUrl(data3.url), {
       signal,
-      credentials: "omit",
-      redirect: "error"
-    });
+      credentials: "omit"
+    }, client.fetchImpl);
     bytes2 = await readExact(response, sizeBytes);
     if (sha2563(bytes2) !== sha256Hex) throw Error();
   } catch {
