@@ -103986,7 +103986,9 @@ function projectCommand(ctx, dir) {
           PATH: ctx.env.PATH ?? process.env.PATH,
           HOME: dir,
           TMPDIR: dir,
-          SystemRoot: process.env.SystemRoot
+          SystemRoot: process.env.SystemRoot,
+          // A helper call is no use of MiniPerf, and this environment has lost the user's opt-out.
+          MINIPERF_TELEMETRY: "0"
         }
       }
     );
