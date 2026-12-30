@@ -30802,6 +30802,9 @@ var require_catalog = __commonJS({
       get effectiveManagedProviderForRow() {
         return effectiveManagedProviderForRow;
       },
+      get executionProviderFor() {
+        return executionProviderFor;
+      },
       get getManagedCloudCatalog() {
         return getManagedCloudCatalog;
       },
@@ -30863,6 +30866,9 @@ var require_catalog = __commonJS({
         return ps[0];
       }
       return null;
+    }
+    function executionProviderFor(placeId) {
+      return /^pdc-[0-9a-f]{10}$/.test(placeId) ? "byoc" : inferProviderFromRegion3(placeId);
     }
     function validateManagedProviderRegion(provider, regionId) {
       const p = catalog.providers.find((x2) => x2.id === provider);
@@ -57141,6 +57147,9 @@ var require_dist2 = __commonJS({
       get effectiveManagedProviderForRow() {
         return _catalog.effectiveManagedProviderForRow;
       },
+      get executionProviderFor() {
+        return _catalog.executionProviderFor;
+      },
       get gcpRequiresGvnic() {
         return _skucapabilities.gcpRequiresGvnic;
       },
@@ -61564,10 +61573,29 @@ var startupReceipt = observed.extend({
   pullMs: external_exports.number().int().safe().nonnegative(),
   observedAt: external_exports.string().datetime()
 }).refine(supportsMiniPerfControlDriver);
+var miniPerfLocationNotMeasured = [
+  "manifestDigest",
+  "platformDigest",
+  "pullMode",
+  "pullMs"
+];
+var locationReceipt = observed.omit({ manifestDigest: true, platformDigest: true }).extend({
+  ...identity,
+  version: external_exports.literal(1),
+  pinnedDigest: observed.shape.manifestDigest,
+  notMeasured: external_exports.array(external_exports.enum(miniPerfLocationNotMeasured)).length(4),
+  cloud: external_exports.literal("byoc"),
+  location: external_exports.string().regex(/^pdc-[0-9a-f]{10}$/),
+  observedAt: external_exports.string().datetime()
+}).refine(supportsMiniPerfControlDriver);
+var miniPerfWorkerReceipts = external_exports.object({
+  items: external_exports.array(startupReceipt).max(100),
+  locationItems: external_exports.array(locationReceipt).max(100).optional()
+}).strict();
 var miniPerfWorkerStartup = external_exports.object({
   schemaVersion: external_exports.literal(3),
   kind: external_exports.literal("workerStartup"),
-  receipt: startupReceipt
+  receipt: external_exports.union([startupReceipt, locationReceipt])
 }).strict();
 var miniPerfWorkerStartupAcknowledgement = external_exports.object({
   schemaVersion: external_exports.literal(3),
@@ -96254,6 +96282,13 @@ var RUN_FAILURE_CAUSE_CATALOG = [
     terminalStatus: "failed",
     title: "Runners not ready in time",
     summarize: () => "Runners did not become ready within the allowed time. Please try again or choose a different location."
+  }),
+  errorEntry({
+    cause: "provisioning_permission_expired",
+    category: "provisioning",
+    terminalStatus: "failed",
+    title: "Approved time ended",
+    summarize: () => "The approved time of this run ended before its runners started the test. Starting the runners counts towards this time. Start the run again with a longer maximum duration."
   }),
   errorEntry({
     cause: "provisioning_transient_exhausted",
