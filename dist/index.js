@@ -62285,7 +62285,10 @@ var miniPerfLaunchReviewV2 = launchBinding.extend({
   owners: external_exports.array(launchOwner).min(1).max(1e3).refine((rows2) => unique(rows2.map((r) => r.owner))),
   syncStartRequired: external_exports.boolean().optional(),
   preparation: quoteFields.shape.preparation,
-  live: quoteFields.shape.live
+  live: quoteFields.shape.live,
+  // Steps written as sentences that the visit compiles: such a start cannot skip the visit. Sent only to a client
+  // that asks (older ones refuse unknown fields) and not part of the quote proof or the approval.
+  compilesSentences: external_exports.boolean().optional()
 }).refine(coversCosts).refine(({ owners, preparedDigest, preparation: preparation2, live }) => {
   const unknown2 = owners.filter((o) => o.operation === null).length;
   return (preparedDigest === null ? unknown2 > 0 : unknown2 === 0) && unknown2 <= preparation2.maxCalls && preparation2.maxCalls <= owners.filter((o) => o.mode.effective !== "runtime").length && coversLiveOwners(owners, live.owners);
@@ -77439,12 +77442,20 @@ var baseShapePost10 = {
   makeJmxControllable: d(external_exports2.boolean().optional(), "Make a JMeter plan controllable live (default false).", sinceMinor),
   authoringMode: d(vocab(["upload", "interactive"]).optional(), "'upload' (default; a script file) or 'interactive' (a builder test with its models inline, no files).", sinceMinor),
   interactiveKind: d(vocab(["http", "browser"]).optional(), "Builder test flavour: 'http' (httpRequests) or 'browser' (browserSteps).", sinceMinor),
-  httpRequests: anyMap("Builder HTTP model (interactive http tests), exactly as the console stores it."),
-  browserSteps: anyMap("Builder browser model (interactive browser tests), exactly as the console stores it."),
+  httpRequests: anyMap("Builder HTTP model (interactive http tests), computed from the journey. Deprecated: use `journey`."),
+  browserSteps: anyMap("Builder browser model (interactive browser tests), computed from the journey. Deprecated: use `journey`."),
   failureCriteriaSettings: anyMap("Failure-criteria settings (evaluation options), as the API accepts them.")
 };
 function baseChecks(v, issue2) {
-  const interactive = v["authoringMode"] === "interactive";
+  const steps2 = v["type"] === MINIPERF_STEPS_FILE_TYPE;
+  const interactive = v["authoringMode"] === "interactive" || steps2;
+  if (steps2) {
+    if (v["journey"] === void 0) issue2("journey", `is required for type: ${MINIPERF_STEPS_FILE_TYPE}`);
+    if (!/^1\.(?:[2-9]\d|\d{3,})$/.test(String(v["schemaVersion"]))) issue2("schemaVersion", `must be 1.20 or newer for type: ${MINIPERF_STEPS_FILE_TYPE}`);
+    if (v["authoringMode"] !== void 0 && v["authoringMode"] !== "interactive") issue2("authoringMode", `must be 'interactive' or omitted for type: ${MINIPERF_STEPS_FILE_TYPE}`);
+    if (v["engineKind"] !== void 0) issue2("engineKind", `must be omitted for type: ${MINIPERF_STEPS_FILE_TYPE} (its steps say what runs them)`);
+    for (const k of ["browserSteps", "httpRequests", "aiStepVersion"]) if (v[k] !== void 0) issue2(k, `must be omitted for type: ${MINIPERF_STEPS_FILE_TYPE} (its steps are in journey)`);
+  } else if (v["journey"] !== void 0) issue2("journey", `needs type: ${MINIPERF_STEPS_FILE_TYPE}`);
   if (v["type"] === "vario") {
     for (const k of ["engineKind", "entrypoint", "assets", "loadProfile", "locationPlan", "privateDatacenterId"]) {
       if (v[k] !== void 0) issue2(k, "must be omitted for a vario test (its members carry engine, load and location)");
@@ -77456,7 +77467,7 @@ function baseChecks(v, issue2) {
     if (v["engineKind"] === void 0) issue2("engineKind", "is required (string)");
     if (v["entrypoint"] === void 0) issue2("entrypoint", "is required (string)");
   } else {
-    for (const k of ["entrypoint", "assets"]) if (v[k] !== void 0) issue2(k, "must be omitted for a builder test (authoringMode: interactive has no files)");
+    for (const k of steps2 ? ["entrypoint"] : ["entrypoint", "assets"]) if (v[k] !== void 0) issue2(k, "must be omitted for a builder test (authoringMode: interactive has no files)");
   }
   if (typeof v["engineKind"] === "string" && NON_BROWSER_ENGINES.includes(v["engineKind"])) {
     for (const k of ["browser", "browsers", "recordingLayout"]) {
@@ -77467,11 +77478,12 @@ function baseChecks(v, issue2) {
 var BROWSER_AI_FILE_TYPE = "browser-ai-version";
 var HTTP_CONTROL_FILE_TYPE = "http-control-version";
 var BROWSER_CONTROL_FILE_TYPE = "browser-control-version";
+var MINIPERF_STEPS_FILE_TYPE = "miniperf-steps";
 var baseShape = {
   projectId: d(reqStr("must be a string").optional(), "Project id (shipped v1 key). Placement by id; `project` (a name) is the portable form. --project overrides it."),
   type: d(
-    external_exports2.enum(["single", "vario", BROWSER_AI_FILE_TYPE, HTTP_CONTROL_FILE_TYPE, BROWSER_CONTROL_FILE_TYPE], { error: "must be 'single', 'vario' or 'browser-ai-version', or 'http-control-version', or 'browser-control-version'" }).optional(),
-    "Test file type: 'single' (default), 'vario' (composes other tests by `members`), or 'browser-ai-version' (required for an `aiStepVersion` snapshot). The snapshot type represents a single test in MaxoPerf."
+    external_exports2.enum(["single", "vario", BROWSER_AI_FILE_TYPE, HTTP_CONTROL_FILE_TYPE, BROWSER_CONTROL_FILE_TYPE, MINIPERF_STEPS_FILE_TYPE], { error: "must be 'single', 'vario' or 'browser-ai-version', or 'http-control-version', or 'browser-control-version', or 'miniperf-steps'" }).optional(),
+    "Test file type: 'single' (default), 'vario' (composes other tests by `members`), or 'browser-ai-version' (required for an `aiStepVersion` snapshot). The snapshot type represents a single test in MaxoPerf. 'miniperf-steps' is a test whose steps are in `journey`."
   ),
   engineKind: d(
     external_exports2.union([external_exports2.enum(ENGINE_KINDS), reqStr("is required (string)")], { error: "is required (string)" }).optional(),
@@ -77563,7 +77575,20 @@ var baseShape = {
     ).optional(),
     "Secrets to bind: a NAME (shipped), a maxoperf://secret URI, or `{secret: <uri>, envName}` for an aliased env var."
   ),
-  ...baseShapePost10
+  ...baseShapePost10,
+  journey: d(
+    external_exports2.looseObject(
+      {
+        yaml: d(reqStr("is required (string)"), "The text of the MiniPerf file (`miniperf.yaml`) of the test. Write it as a block (`yaml: |`), so that comments stay."),
+        files: d(external_exports2.record(external_exports2.string(), external_exports2.string()).optional(), "Further text files by name, such as local flows."),
+        lock: d(external_exports2.string().optional(), "The text of the lock: the compiled results of the sentences."),
+        platform: unk("What MaxoPerf keeps beside the text, such as the pinned versions of its flows.")
+      },
+      { error: "must be a mapping" }
+    ).optional(),
+    "The test as MiniPerf steps. Needs type: miniperf-steps and schemaVersion 1.20.",
+    since(20)
+  )
 };
 
 // ../packages/resource-schemas/src/format-errors.ts
@@ -79933,6 +79958,15 @@ var v113 = {
         else: {
           not: { required: ["type"], properties: { type: { const: BROWSER_AI_FILE_TYPE } } }
         }
+      },
+      {
+        if: { required: ["type"], properties: { type: { const: MINIPERF_STEPS_FILE_TYPE } } },
+        then: {
+          required: ["schemaVersion", "journey"],
+          properties: { schemaVersion: { type: "string", pattern: "^1\\.(?:[2-9]\\d|\\d{3,})$" }, authoringMode: { const: "interactive" } },
+          not: { anyOf: ["engineKind", "entrypoint", "browserSteps", "httpRequests", "aiStepVersion"].map((key) => ({ required: [key] })) }
+        },
+        else: { not: { required: ["journey"] } }
       }
     ],
     if: { required: ["type"], properties: { type: { const: "vario" } } },
@@ -79940,7 +79974,12 @@ var v113 = {
     else: {
       required: ["loadProfile"],
       anyOf: [{ required: ["locationPlan"] }, { required: ["privateDatacenterId"] }],
-      if: { required: ["authoringMode"], properties: { authoringMode: { const: "interactive" } } },
+      if: {
+        anyOf: [
+          { required: ["authoringMode"], properties: { authoringMode: { const: "interactive" } } },
+          { required: ["type"], properties: { type: { const: MINIPERF_STEPS_FILE_TYPE } } }
+        ]
+      },
       else: { required: ["engineKind", "entrypoint"] }
     }
   }
@@ -79948,7 +79987,7 @@ var v113 = {
 var v1_default13 = v113;
 
 // ../packages/resource-schemas/src/kinds/test/index.ts
-var entry14 = { ...defineKind("test", { 1: v1_default13 }), schemaVersion: "1.19.0" };
+var entry14 = { ...defineKind("test", { 1: v1_default13 }), schemaVersion: "1.20.0" };
 
 // ../packages/resource-schemas/src/kinds/virtual-service/v1.ts
 var NO_MATCH_POLICIES = ["passthrough", "respond", "reject", "notFound"];
@@ -104060,7 +104099,9 @@ var fields3 = /* @__PURE__ */ new Set([
   "targetRps",
   "sourceText",
   "loadOwner",
-  "browserVirtualUsers"
+  "browserVirtualUsers",
+  // The same load under its MiniPerf names. The fields above say it too.
+  "execution"
 ]);
 function integer4(field2, value3, min, max) {
   if (typeof value3 !== "number" || !Number.isSafeInteger(value3) || value3 < min || value3 > max)
